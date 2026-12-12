@@ -38,12 +38,12 @@ export const b8Seam: BeatDef = {
   rests: at.map((a) => a + (0.05 + W) / 2), // each role fully in
   manifest,
   // focus = the lit window of the miniature mountain; text on the dark left page, clear of the folds.
-  // The heading sits on the left page; the near drape (gate-l) passes over its first letters.
+  // The heading sits on the left page, clear of the near drape (gate-l), so the whole word reads.
   desktop: {
     ...desktop,
     split: 'creases',
     overlays: [
-      onLayer(desktop, 'creases', { x: 370, y: 760, w: 520, h: 200 }, head, { behind: true, track: headT }),
+      onLayer(desktop, 'creases', { x: 450, y: 760, w: 520, h: 200 }, head, { behind: true, track: headT }),
       { node: text, className: 'left-[7vw] top-[11vh] w-[min(42vw,40rem)] text-[#fff4de]', track: shown },
     ],
   },

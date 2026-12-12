@@ -88,7 +88,7 @@ export function Gauge() {
                 type="button"
                 aria-current={on ? 'location' : undefined}
                 onClick={() => scrollToS(m.s, { smooth: true })}
-                className="gauge-tick group pointer-events-auto absolute flex size-7 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#ffd27a]"
+                className="gauge-tick group pointer-events-auto absolute flex size-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#ffd27a]"
               >
                 <span aria-hidden className={`block rounded-full bg-current shadow-[0_1px_3px_rgb(0_0_0/0.7)] transition-transform duration-200 motion-reduce:transition-none ${on ? 'size-2 scale-110' : 'size-1.5 opacity-80 group-hover:scale-150'}`} />
                 <span className="gauge-label sheet absolute right-full mr-2 rounded-[2px] px-2 py-1 text-label font-semibold tracking-[0.16em] whitespace-nowrap uppercase shadow-[2px_3px_0_rgb(0_0_0/0.35)] portrait:right-auto portrait:bottom-full portrait:mr-0 portrait:mb-2">

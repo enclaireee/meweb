@@ -21,6 +21,8 @@ const spots: { label: [number, number]; items: Spot[] }[] = [
   { label: [3, 68], items: [[1, 75, 2], [24, 83, 2], [47, 75, 1], [41, 92, 3]] },
 ];
 const size = { 1: 'text-lead font-semibold', 2: 'text-body font-semibold', 3: 'text-body' };
+// Desktop words float over a busy, glowing vault: one step larger than the paper-card sizes so they stay readable.
+const sizeD = { 1: 'text-[clamp(1.5rem,1rem+1.3vw,2.25rem)] font-semibold', 2: 'text-lead font-semibold', 3: 'text-lead' };
 const OUT = 0.66; // words leave here (the dive starts at 0.68)
 const glowText = '[text-shadow:0_0_5px_rgb(20_10_0/0.85),0_0_14px_rgb(255_170_80/0.6),0_0_32px_rgb(255_140_50/0.3),0_2px_8px_rgb(0_0_0/0.75)]';
 const dot = <span className="size-2 shrink-0 rounded-full bg-[#ffd27a] shadow-[0_0_12px_4px_rgb(255_190_100/0.8)]" />;
@@ -57,8 +59,8 @@ const Label = ({ text, a }: { text: string; a: number }) => (
     </Ln>
   </At>
 );
-const Word = ({ text, a, tier, i, j }: { text: string; a: number; tier: 1 | 2 | 3; i: number; j: number }) => (
-  <At a={a} d={0.04} w={OUT - a} k="one" className={`block font-display leading-tight whitespace-nowrap ${size[tier]} ${glowText}`}>
+const Word = ({ text, a, tier, i, j, big = false }: { text: string; a: number; tier: 1 | 2 | 3; i: number; j: number; big?: boolean }) => (
+  <At a={a} d={0.04} w={OUT - a} k="one" className={`block font-display leading-tight whitespace-nowrap ${(big ? sizeD : size)[tier]} ${glowText}`}>
     <Ln i={0}><span className="float-word block" style={bob(i, j)}>{text}</span></Ln>
   </At>
 );
@@ -77,7 +79,7 @@ function SkillsDesktop() {
               const [px, py, tier] = s.items[j] ?? s.items[s.items.length - 1]!;
               return (
                 <div key={j} className="absolute" style={at(px, py)}>
-                  <Word text={x} a={g.from + 0.01 * (j + 1)} tier={tier} i={i} j={j} />
+                  <Word text={x} a={g.from + 0.01 * (j + 1)} tier={tier} i={i} j={j} big />
                 </div>
               );
             })}

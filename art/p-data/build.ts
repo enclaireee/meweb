@@ -276,7 +276,7 @@ function vaultRibs(c: Cfg, id: string): Layer {
 /* ---------- 7 water ---------- */
 function waterL(c: Cfg, g: Geo, hv: { archHole: Poly }, id: string): Layer {
   const r = R(c.k * 100 + 7), out: Frag[] = [];
-  const x0 = -170, x1 = c.W + 170, yb = c.k === 1 ? 1180 : 880, wy = c.wy;
+  const x0 = -170, x1 = c.W + 170, wy = c.wy;
   const feet: Poly[] = [...g.farRows.flat(), ...g.mid].map((q) => rect(q.x - q.w * 0.75, wy - 12, q.w * 1.5, q.base + 4 - wy + 12));
   const tier = (yBottom: number, fill: string, clip: boolean, o: PaperOpts = {}) => {
     const pl = cut(rect(x0, wy - 4, x1 - x0, yBottom - wy + 4), r, 2, 34);
@@ -352,7 +352,7 @@ const CALM_P: Calm = { x0: -170, x1: 1250, ledges: [900, 1000, 1100, 1200, 1300]
 function cardWall(c: Cfg, k: Calm, id: string): Layer {
   const r = R(c.k * 100 + 11), out: Frag[] = [], L = c.oc;
   const back = [P["mid-2"]!, mx("mid-2", "near", 0.5), P.near!, mx("near", "near-dark", 0.5), P["near-dark"]!];
-  const T = k.ledges.map((y, i) => steps(r, () => y, k.x0, k.x1, k.waterY, 6));
+  const T = k.ledges.map((y) => steps(r, () => y, k.x0, k.x1, k.waterY, 6));
   // water first
   out.push(paper(cut(rect(k.x0, k.waterY, k.x1 - k.x0, k.waterBot - k.waterY), r, 2, 34), P.near!, B.mid, L, { rm: 0.25 }));
   out.push(sheet(cut(rect(k.x0, k.waterY + (k.waterBot - k.waterY) * 0.4, k.x1 - k.x0, (k.waterBot - k.waterY) * 0.6), r, 2, 34), P["near-dark"]!, { shadow: false }));

@@ -22,11 +22,6 @@ const MID7 = cn("fold-deep", "fold-ink", 0.5);
 
 /* ---------- helpers ---------- */
 const flat = (s: Poly | Shape): Shape => (typeof s[0]?.[0] === "number" ? [s as Poly] : (s as Shape));
-const bnd = (s: Poly | Shape) => {
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (const ring of flat(s)) for (const [x, y] of ring) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  return { x0, y0, x1, y1 };
-};
 const BIG = rect(-4000, -4000, 10000, 10000);
 const inter = (a: Poly | Shape, b: Poly | Shape): Shape => difference(a, difference(BIG, b));
 const disc = (cx: number, cy: number, rad: number, n = 48) => ellipse(cx, cy, rad, rad, n);

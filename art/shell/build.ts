@@ -251,9 +251,9 @@ function scene(c: Cfg) {
   })();
 
   /* 8-10 window light, one layer per cluster */
-  const glowLayer = (id: string, depth: number, group: Win["group"], cl: [number, number, number], cr: number) => {
+  const glowLayer = (id: string, depth: number, group: Win["group"], cl: [number, number, number]) => {
     const out: Frag[] = [glow(cl[0], cl[1], cl[2], P.window!, { opacity: 0.32, core: P["window-core"]! })];
-    wins.forEach((w, i) => {
+    wins.forEach((w) => {
       if (w.group !== group) return;
       out.push(glow(w.x + w.w / 2, w.y + w.h / 2, c.slotGlow[0] * (w.spare && group === "hardware" ? 0.75 : 1), P.window!, { opacity: 0.5, core: P["window-core"]! }));
     });
@@ -269,9 +269,9 @@ function scene(c: Cfg) {
     });
     return layer(id + s, depth, ...out);
   };
-  const gWeb = glowLayer("glow-web", 8, "web", [c.clusters.web[0], c.clusters.web[1], c.clusters.web[2]], 0);
-  const gData = glowLayer("glow-data", 9, "data", c.clusters.data, 0);
-  const gHw = glowLayer("glow-hw", 10, "hardware", c.clusters.hw, 0);
+  const gWeb = glowLayer("glow-web", 8, "web", [c.clusters.web[0], c.clusters.web[1], c.clusters.web[2]]);
+  const gData = glowLayer("glow-data", 9, "data", c.clusters.data);
+  const gHw = glowLayer("glow-hw", 10, "hardware", c.clusters.hw);
 
   /* 11 mist + moon shafts */
   const mistL = layer("mist" + s, 11,
@@ -418,7 +418,6 @@ function gates(o: { W: number; sfx: string; seed: number; xl: (p: number) => num
 }
 
 /* ---------- compositions ---------- */
-const CAL_D = (x: number, y: number) => x >= 1056 && y >= 160 && y <= 940;
 const desk: Cfg = {
   W, H, sfx: "", s: 100, apex: [820, 70], bottom: 1160,
   left: [[70, 820], [115, 740], [200, 570], [320, 450], [450, 340], [590, 220], [720, 170], [820, 130], [940, 90], [1080, -60], [1160, -120]],

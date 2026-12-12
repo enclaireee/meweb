@@ -1,15 +1,8 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Source_Sans_3 } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { ui, type Lang } from '@/content';
+import { fontVars } from '../fonts';
 import '../globals.css';
-
-// Display: Cormorant at 600 over art (500 is too thin on textured paper). Body: Source Sans 3, a humanist sans whose
-// open shapes and compact width keep long Indonesian words in bounds and sit well beside Cormorant.
-const display = Cormorant_Garamond({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-display', display: 'swap' });
-// Italic as its own instance: one call with both styles breaks Turbopack dev ("queries have exactly one entry").
-const displayItalic = Cormorant_Garamond({ subsets: ['latin'], weight: '600', style: 'italic', variable: '--font-display-italic', display: 'swap' });
-const body = Source_Sans_3({ subsets: ['latin'], weight: ['400', '600'], variable: '--font-body', display: 'swap' });
 
 export const dynamicParams = false;
 export const generateStaticParams = () => [{ lang: 'en' }, { lang: 'id' }];
@@ -20,11 +13,16 @@ const INIT = `(function(d){d.classList.add('js');try{if(/^\\/(en|id)\\/?$/.test(
 
 const isLang = (l: string): l is Lang => l === 'en' || l === 'id';
 
+// Absolute URLs for og:image, canonical and hreflang. On Vercel: the production domain (preview deploys point their
+// canonical at production too); locally: the dev server.
+const site = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000';
+
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
   const title = ui.site.title[lang], description = ui.site.description[lang];
   return {
+    metadataBase: new URL(site),
     title,
     description,
     openGraph: { type: 'website', title, description, locale: lang === 'id' ? 'id_ID' : 'en_US' },
@@ -38,7 +36,7 @@ export default async function RootLayout({ children, params }: { children: React
   if (!isLang(lang)) notFound();
   return (
     // The inline script adds .js before paint (so the class differs from the server HTML).
-    <html lang={lang} className={`${display.variable} ${displayItalic.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang={lang} className={fontVars} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: INIT }} />
       </head>

@@ -4,7 +4,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  ROOT, arch, bakeLayer, bridge, column, composite, crystal, cut, difference, ellipse, fern, glow, layer, lantern, mist, mix, noise, offset,
+  ROOT, arch, bakeLayer, bridge, column, composite, crystal, cut, difference, ellipse, fern, glow, layer, lantern, mist, mix, offset,
   rect, rng, roots, ruinWall, scatter, sheet, stairs, stalactites, tower, union, vine,
   type Frag, type Layer, type Palette, type Poly, type Pt, type Rng, type Shape,
 } from "../lib/index.ts";
@@ -84,7 +84,11 @@ function steps(r: Rng, prof: (x: number) => number, x0: number, x1: number, base
   const pts: Poly = [], st: { a: number; b: number; y: number }[] = [];
   let x = x0;
   while (x < x1) { const b = Math.min(x1, x + r.range(46, 120)), y = prof((x + b) / 2) + r.range(-amp, amp); pts.push([x, y], [b, y]); st.push({ a: x, b, y }); x = b; }
-  if (dir === 1) pts.push([x1, base], [x0, base]); else pts.unshift([x0, base]), pts.push([x1, base]);
+  if (dir === 1) pts.push([x1, base], [x0, base]);
+  else {
+    pts.unshift([x0, base]);
+    pts.push([x1, base]);
+  }
   return { poly: cut(pts, r, 1.2, 40), top: (xx: number) => (st.find((s) => xx >= s.a && xx <= s.b) ?? st[st.length - 1]!).y };
 }
 

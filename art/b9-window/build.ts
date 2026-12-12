@@ -342,7 +342,7 @@ function ribsLayer(g: G): Layer {
 /* ---------- 6 window-frame ---------- */
 function frameLayer(g: G): Layer {
   const { x0, x1, apex, spring, base } = g.win, src = g.moon, OP = winPoly(g.win), cx = (x0 + x1) / 2, hw = (x1 - x0) / 2, h = spring - apex;
-  const bar = 24, inner = offset(OP, -bar), T = apex + 0.567 * (base - apex), colW = (x1 - x0 - 4 * bar) / 3;
+  const bar = 24, T = apex + 0.567 * (base - apex), colW = (x1 - x0 - 4 * bar) / 3;
   const lights: (Poly | Shape)[] = [];
   for (let i = 0; i < 3; i++) {
     const a = x0 + bar + i * (colW + bar), b = a + colW;
@@ -514,7 +514,7 @@ function gates(c: GC, src: Pt) {
       out.push(paper(inter(innerS, cut(rect(xc, -100, w, c.H + 220), rg, 1.4, 60)), tones[i % tones.length]!, pb, src, { rm, noInner: true }));
       xc += w; i++;
     }
-    const fold = Array.from({ length: 34 }, (_, k) => cut(rect(rg.range(lo, hi), -100, rg.range(10, 22), c.H + 220), rg, 1.2, 60));
+    const fold = Array.from({ length: 34 }, () => cut(rect(rg.range(lo, hi), -100, rg.range(10, 22), c.H + 220), rg, 1.2, 60));
     out.push(sheet(inter(innerS, union(...fold.filter((_, k) => k % 2 === 0))), mix(tones[0]!, tones[2]!, 0.5), { shadow: false, opacity: 0.85 }));
     out.push(sheet(inter(innerS, union(...fold.filter((_, k) => k % 2 === 1))), mix(tones[0]!, fills[0]!, 0.6), { shadow: false, opacity: 0.85 }));
     // hem band with torn top edge

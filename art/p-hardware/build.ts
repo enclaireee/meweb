@@ -4,7 +4,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gateFx } from "../ambient/gatefx.ts";
 import {
-  ROOT, arch, bakeLayer, bridge, column, composite, crystal, cut, difference, ellipse, fern, glow, layer, lantern, mist, mix, noise, offset,
+  ROOT, arch, bakeLayer, bridge, composite, crystal, cut, difference, ellipse, fern, glow, layer, lantern, mist, mix, noise, offset,
   rect, rng, roots, ruinWall, scatter, sheet, stairs, tower, union,
   type Frag, type Layer, type Palette, type Poly, type Pt, type Rng, type Shape,
 } from "../lib/index.ts";

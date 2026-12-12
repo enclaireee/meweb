@@ -258,7 +258,7 @@ export function glow(cx: number, cy: number, r: number, color: string, opts: { o
 export function stack(shape: Poly | Shape, fills: string[], inset: number, o: SheetOpts = {}): Frag[] {
   const out: Frag[] = [];
   let cur: Shape = union(shape);
-  for (const [i, fill] of fills.entries()) {
+  for (const fill of fills) {
     if (!cur.length) break;
     out.push(sheet(cur, fill, { shadow: { dx: 2, dy: 4, blur: 4, opacity: 0.4 }, ...o }));
     cur = offset(cur, -inset);
@@ -268,7 +268,7 @@ export function stack(shape: Poly | Shape, fills: string[], inset: number, o: Sh
 
 /** Soft light ray: a trapezoid from (x,y) (top width w0) widening to w1 over `len`, rotated angleDeg from straight down; fades to transparent at both ends. */
 export function shaft(x: number, y: number, w0: number, w1: number, len: number, angleDeg: number, color: string, opacity = 0.3): Frag {
-  const id = `sf${uid++}`, a = (angleDeg * Math.PI) / 180;
+  const id = `sf${uid++}`;
   const R = len + w1;
   return {
     svg: `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="0"/><stop offset=".25" stop-color="${color}" stop-opacity="${opacity}"/><stop offset=".7" stop-color="${color}" stop-opacity="${opacity * 0.6}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient>` +

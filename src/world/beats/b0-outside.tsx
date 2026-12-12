@@ -2,8 +2,8 @@
 // b0: the mountain outside, at night. Choreography comes from ../transitions (dolly toward the window,
 // dive into it at the end). Hero: the mist drifts apart and the one warm window ignites.
 // Text: the name set huge behind the far ridge (the ridge and mist pass over it), a map label by the window.
-// Opening (intro, 2.3 s): dark stage, the moon rises in, the sheets settle front to back, the name settles behind the
-// ridge, then the label and one soft pulse of the window light. Idle: stars twinkle, the mist drifts, the window flickers.
+// Opening (intro, 2.3 s): dark stage, the name rises first, the moon rises in, the sheets settle front to back in
+// front of the name, then the label and one soft pulse of the window light. Idle: stars twinkle, the mist drifts, the window flickers.
 import type { CSSProperties } from 'react';
 import type { BeatDef, Comp, LayerDef, Track } from '@/engine';
 import { scenes } from '@/content';
@@ -90,7 +90,9 @@ const portrait = comp('portrait', [556, 830]);
 // Name is there on arrival and sinks away before the dive; the label is lit from the start and leaves with it.
 const nameT: Track = [{ at: 0, opacity: 1 }, { at: 0.3, opacity: 1, y: 0 }, { at: 0.44, opacity: 1, y: 60, ease: 'in' }, { at: 0.445, opacity: 0, y: 60 }];
 const labelT: Track = [{ at: 0, opacity: 1, y: 0 }, { at: 0.32, opacity: 1, y: 0 }, { at: 0.42, opacity: 1, y: -30, ease: 'in' }, { at: 0.4202, opacity: 0, y: -30 }];
-const nameIntro: Track = [{ at: 0.64, y: 90, opacity: 0 }, { at: 0.88, y: 0, opacity: 1, ease: 'out' }];
+// The name is the first thing lit (it is the page's largest paint): it rises out of the dark from frame one, and the
+// sheets then settle in front of it.
+const nameIntro: Track = [{ at: 0, y: 40, opacity: 0 }, { at: 0.28, y: 0, opacity: 1, ease: 'out' }];
 const labelIntro: Track = [{ at: 0.82, y: 14, opacity: 0 }, { at: 1, y: 0, opacity: 1, ease: 'out' }];
 const mothIntro: Track = [{ at: 0.5, opacity: 0 }, { at: 0.85, opacity: 1 }];
 const starsIntro: Track = [{ at: 0.3, opacity: 0 }, { at: 0.55, opacity: 1 }];

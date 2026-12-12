@@ -25,7 +25,7 @@ function Letter() {
     setTimeout(() => setCopied(false), 2000);
   }, () => {});
   const links = (['linkedin', 'github', 'cv'] as const).filter((k) => c[k]);
-  const link = 'underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
+  const link = 'inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
   return (
     <div className="drop-shadow-[0_24px_30px_rgb(0_0_0/0.5)]">
       <div className="sheet flex w-[min(34rem,84vw)] rotate-[-2.2deg] flex-col gap-3 px-[clamp(1.4rem,3vw,2.6rem)] py-[clamp(1.2rem,3vw,2.4rem)] [clip-path:polygon(0_0.6%,40%_0,100%_0.8%,99.4%_60%,100%_99.4%,55%_100%,0_99%,0.5%_40%)]">
@@ -39,18 +39,18 @@ function Letter() {
           <Ln i={1}><p aria-hidden className="pt-2 font-display text-title leading-none font-semibold italic">{t(s.greeting)}</p></Ln>
           <Ln i={2}><p aria-hidden className="pt-2 font-display text-lead leading-snug">{t(s.body)}</p></Ln>
           <Ln i={3}>
-            <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-2">
+            <p className="flex flex-wrap items-center gap-x-4 pt-1">
               <a href={`mailto:${c.email}`} className={`font-display text-lead break-all font-semibold italic ${link}`}>
                 {c.email}
               </a>
-              <button type="button" onClick={copy} className={`min-h-11 cursor-pointer text-label font-semibold tracking-[0.18em] uppercase ${link}`}>
+              <button type="button" onClick={copy} className={`cursor-pointer text-label font-semibold tracking-[0.18em] uppercase ${link}`}>
                 <span aria-live="polite">{t(copied ? ui.contact.copied : ui.contact.copy)}</span>
               </button>
             </p>
           </Ln>
           {links.length > 0 && (
             <Ln i={4}>
-              <p className="flex flex-wrap gap-x-5 gap-y-1 pt-2 text-body font-semibold">
+              <p className="flex flex-wrap gap-x-5 text-body font-semibold">
                 {links.map((k) => <a key={k} href={c[k]} className={link}>{t(ui.contact[k])}</a>)}
               </p>
             </Ln>
@@ -133,7 +133,8 @@ export const b9Window: BeatDef = {
     split: 'window-frame-p',
     overlays: [
       { node: snow(2.6), rect: { x: 290, y: 230, w: 500, h: 700 }, behind: true, parallax: 0.3 },
-      onLayer(portrait, 'wall-p', { x: 170, y: 430, w: 740, h: 140 }, headP, { behind: true, track: headT }),
+      // Portrait: the label is pinned on the glass, in front of the tracery (behind it, the mullions cut the word up).
+      onLayer(portrait, 'wall-p', { x: 170, y: 430, w: 740, h: 140 }, headP, { track: headT }),
       { node: candle, rect: { x: 388, y: 880, w: 40, h: 66 }, parallax: 0.3 },
       { node: text, className: 'left-[8vw] bottom-[10svh]', track },
     ],

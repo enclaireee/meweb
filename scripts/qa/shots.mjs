@@ -147,14 +147,17 @@ async function flatShare(buf, W, H) {
     m.set(k, (m.get(k) ?? 0) + 1);
   }
   let best = 0, bk = 0;
-  for (const [k, v] of m) if (v > best) (best = v), (bk = k);
+  for (const [k, v] of m) if (v > best) {
+    best = v;
+    bk = k;
+  }
   const lum = ((bk >> 6) + ((bk >> 3) & 7) + (bk & 7)) / 21;
   return { share: best / (data.length / 3), dark: lum < 0.12 };
 }
 const lin = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const L = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-async function contrastOf(bg, texts, W, H) {
+async function contrastOf(bg, texts, W) {
   const out = [];
   const { data, info } = await sharp(bg).raw().toBuffer({ resolveWithObject: true });
   const sx = info.width / W;
@@ -228,7 +231,7 @@ async function run(browser, [w, h], lang, lane) {
       await page.waitForTimeout(50);
       const bg = await page.screenshot();
       await page.evaluate(() => document.querySelectorAll('style[data-qa]').forEach((s) => s.remove()));
-      issues.push(...(await contrastOf(bg, p.texts, w, h)));
+      issues.push(...(await contrastOf(bg, p.texts, w)));
     }
     stops.push({ i, y, issues });
   }

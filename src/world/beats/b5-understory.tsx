@@ -11,13 +11,13 @@ import { Particles } from '../Ambient';
 import { At, Kicker, Ln, SectionHeading } from '../SceneText';
 import { merge, onLayer, world } from '../transitions';
 
-// Text: fireflies gather into a big 8 (the project count) over the stag, then scatter and land in three
-// swarms sized by group, where the group names appear. Decorative: the door is the one control.
+// Text: fireflies gather into a big 8 (the project count) over the stag, beside the Projects heading, then scatter
+// and land in three swarms sized by group, where the group names appear. Decorative: the door is the one control.
 // Positions are design px; each dot reads --t (the beat's local progress) through CSS, so it is pure scroll.
 const G0 = 0.2, G1 = 0.34, S0 = 0.43, S1 = 0.53, OUT = 0.65; // gather, then scatter; text leaves at OUT (the dive starts at 0.68)
 const groups = ['web', 'data', 'hardware'] as const;
 type Pt = [number, number];
-type Plan = { rect: Rect; eight: [Pt, number, number]; swarms: Pt[]; word: Pt };
+type Plan = { rect: Rect; eight: [Pt, number, number]; swarms: Pt[] };
 function rng(seed: number) {
   return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 }
@@ -48,9 +48,6 @@ function Fireflies({ plan }: { plan: Plan }) {
           style={{ '--x0': u(f.from[0], rect.x), '--y0': u(f.from[1], rect.y), '--x1': u(f.at[0], rect.x), '--y1': u(f.at[1], rect.y), '--x2': u(f.to[0], rect.x), '--y2': u(f.to[1], rect.y), animationDelay: `${-f.delay * 2.4}s` } as CSSProperties}
         />
       ))}
-      <span className="absolute -translate-x-1/2" style={{ left: `${u(plan.word[0], rect.x)}cqw`, top: `${u(plan.word[1], rect.y)}cqw` }}>
-        <At a={G1 - 0.02} d={0.04} w={S0 - G1 + 0.02} k="one" className="beat-text block pl-[0.6em] text-[max(12px,2.4cqw)] font-semibold tracking-[0.55em] text-[#fff2c4] uppercase [text-shadow:0_0_10px_rgb(255_220_130/0.9),0_0_28px_rgb(255_190_90/0.6),0_2px_8px_rgb(0_0_0/0.75)]"><Ln i={0}>{t(scenes.b5.word)}</Ln></At>
-      </span>
       {groups.map((g, i) => {
         const [x, y] = plan.swarms[i]!;
         const a = S1 - 0.03 + 0.02 * i;
@@ -70,8 +67,8 @@ function Fireflies({ plan }: { plan: Plan }) {
     </div>
   );
 }
-const deskPlan: Plan = { rect: { x: 400, y: 120, w: 1400, h: 840 }, eight: [[880, 470], 92, 122], swarms: [[1260, 390], [1560, 520], [1300, 640]], word: [880, 820] };
-const portPlan: Plan = { rect: { x: 60, y: 260, w: 960, h: 1400 }, eight: [[690, 610], 100, 132], swarms: [[330, 1340], [760, 1420], [420, 1500]], word: [690, 990] };
+const deskPlan: Plan = { rect: { x: 400, y: 120, w: 1400, h: 840 }, eight: [[880, 470], 92, 122], swarms: [[1260, 390], [1560, 520], [1300, 640]] };
+const portPlan: Plan = { rect: { x: 60, y: 260, w: 960, h: 1400 }, eight: [[690, 610], 100, 132], swarms: [[330, 1340], [760, 1420], [420, 1500]] };
 const swarm = { d: <Fireflies plan={deskPlan} />, p: <Fireflies plan={portPlan} /> };
 function Hint() {
   const t = useT();
@@ -172,7 +169,7 @@ const portrait = comp('portrait', [580, 800], 90);
 export const b5Understory: BeatDef = {
   slug: 'b5-understory',
   screens: SCREENS,
-  rests: [(G1 + 0.02 + S0) / 2, (S1 + 0.06 + OUT) / 2], // the word, then the scattered list
+  rests: [(G1 + 0.02 + S0) / 2, (S1 + 0.06 + OUT) / 2], // the 8, then the scattered list
   manifest,
   // calm zone is the dark undergrowth on the right
   desktop: {

@@ -52,10 +52,6 @@ const span = (s: Shape, y: number): [number, number] | null => {
   return hi < lo ? null : [lo, hi];
 };
 const scaleAbout = (s: Poly | Shape, k: number, c: Pt): Shape => flat(s).map((ring) => ring.map(([x, y]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k] as Pt));
-const rotRect = (cx: number, cy: number, w: number, h: number, a: number): Poly => {
-  const c = Math.cos(a), s = Math.sin(a);
-  return ([[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]] as Pt[]).map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c] as Pt);
-};
 const interp = (pts: Pt[]) => (x: number) => {
   if (x <= pts[0]![0]) return pts[0]![1];
   for (let i = 1; i < pts.length; i++) { const a = pts[i - 1]!, b = pts[i]!; if (x <= b[0]) return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0] || 1); }
@@ -130,7 +126,7 @@ function skyLayer(): Layer {
   out.push(sheet(cut(rect(-20, 780, W + 40, H - 760), r, 3, 60), P["sky-haze"]!, { shadow: false }));
   const star = (x: number, y: number, s: number): Poly => [[x, y - s], [x + s * 0.6, y], [x, y + s], [x - s * 0.6, y]];
   const reg = [{ x0: 0, y0: 0, x1: 560, y1: 330 }, { x0: 1360, y0: 0, x1: 1920, y1: 360 }];
-  [[0.5, 0.45], [0.85, 0.5]].forEach(([op, n], k) => {
+  [[0.5, 0.45], [0.85, 0.5]].forEach(([, n], k) => {
     for (const rg of reg) out.push(plain(scatter(r, rg, Math.round(n! * 90 / 1), (x, y) => star(x, y, r.range(1.6, 3)), 18), P.star!, k ? 0.85 : 0.5));
   });
   return layer("sky", 0, ...out);

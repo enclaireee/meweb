@@ -104,7 +104,8 @@ export const b1Approach: BeatDef = {
     split: 'face-back-p',
     overlays: [
       ...stars(portrait, 'sky', { x: 100, y: 120, w: 880, h: 600 }),
-      onLayer(portrait, 'face-back-p', { x: 130, y: 440, w: 300, h: 150 }, headingP, { behind: true, track: headT }),
+      // Portrait: the paper label is pinned in front; behind, the pine and the mountain edge each cut off a letter.
+      onLayer(portrait, 'face-back-p', { x: 130, y: 440, w: 300, h: 150 }, headingP, { track: headT }),
       { node: text, className: 'left-[8vw] bottom-[8svh]' },
     ],
   },

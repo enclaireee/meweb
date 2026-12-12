@@ -96,6 +96,18 @@ Design pass "award level". These override everything above where they conflict.
 | Wayfinding | A **section gauge** (dotted line into the mountain, one tick per section, lantern at the current position) that is real navigation; districts in the projects lane. |
 | Typography | Body font **Source Sans 3**; display **Cormorant Garamond 600** over art. Five type tokens in `globals.css` `@theme`; minimum 16 px body and 12 px labels over art. |
 
+## Build decisions d (owner, 2026-12-12)
+Awwwards-rubric audit fixes. These override everything above where they conflict.
+
+| Topic | Decision |
+|---|---|
+| Opening | The **name is lit first** (it is the largest paint): it rises from frame one, then the world settles in front of it. Keeps LCP near the first intro frame. |
+| Section headings | Headings set behind a sheet must still **read whole**: no letter fully hidden. Where a portrait label cannot sit clear of the art (About, Contact), it is pinned **in front**. |
+| Projects beat | The firefly 8 and the big **Projects** heading carry the count; no second small "projects" word. |
+| Skills (desktop) | Floating words stay, one size step larger than the paper-card sizes (lead tier at least 20 px). |
+| Tap targets | Every control in the stage is **at least 44 px tall** (gauge ticks, contact links), whatever its visual size. |
+| 404 | `app/global-not-found.tsx`: the b0 night mountain as a still, with a bilingual paper note and links to `/en` and `/id`. |
+
 ## Superseded (do not use)
 - Traveller / small always-on-screen figure; cinematic story lines as the main copy; projects lane as one static shell scene with dialog cards. Replaced by Build decisions b.
 - Projects as diegetic chambers with their own objects/panels; experience, skills and awards as places or objects in the scene (the "first mapping ideas" in `content-inventory.md`). Replaced by cards and labels, see Build decisions.

@@ -90,7 +90,6 @@ export const scenes = {
     },
   ] as Role[],
   b5: {
-    word: l('projects', 'proyek'),
     hint: l('Three ways in. Take the door.', 'Tiga jalan masuk. Lewati pintunya.'),
     cta: l('Enter the projects', 'Masuk ke proyek'),
   },

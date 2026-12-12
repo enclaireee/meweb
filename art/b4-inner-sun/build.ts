@@ -83,7 +83,6 @@ function steps(r: Rng, prof: (x: number) => number, x0: number, x1: number, base
   pts.push([x1, base], [x0, base]);
   return { poly: cut(pts, r, 1.2, 40), top: (xx: number) => (st.find((s) => xx >= s.a && xx <= s.b) ?? st[st.length - 1]!).y };
 }
-type Terr = ReturnType<typeof steps>;
 
 /** Trees/pines on a terrace top, avoiding exclusion ranges. */
 function plants(r: Rng, top: (x: number) => number, ranges: [number, number][], n: number, h0: number, h1: number, excl: [number, number][] = [], kind: "tree" | "pine" | "mix" = "mix"): Shape[] {
