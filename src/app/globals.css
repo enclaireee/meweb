@@ -126,33 +126,6 @@ html.js .plain {
   transform: rotate(-0.6deg);
 }
 
-/* Paper frame (src/world/Frame.tsx): each sheet is a tinted mask with a hard offset copy as its shadow. */
-.frame-mask {
-  mask: var(--d) center / 100% 100% no-repeat;
-}
-.frame-shade {
-  background: rgb(0 0 0 / 0.35);
-  transform: translate(2px, 3px);
-}
-.frame-sheet {
-  transition: background-color 600ms ease;
-}
-@media (orientation: portrait) {
-  .frame-mask {
-    mask-image: var(--p);
-  }
-}
-.frame-grain {
-  background: url('/art/_grain.webp');
-  mix-blend-mode: overlay;
-  opacity: 0.4;
-}
-@media (prefers-reduced-motion: reduce) {
-  .frame-sheet {
-    transition: none;
-  }
-}
-
 /* Scroll-staggered text. The engine writes each beat's local progress to --t on the beat group;
    --a = when the piece starts (local t), --d = how long it takes. --p runs 0 -> 1. */
 .at {
@@ -310,47 +283,6 @@ html.js .plain {
   background: url('/art/_grain.webp'), #f1e6cf;
   background-blend-mode: soft-light;
 }
-/* Layered cut-paper SVG button glow + hover sheet tint. */
-.paper-svg-glow {
-  filter: var(--paper-glow);
-  transition: filter 150ms ease;
-}
-.group:hover .paper-svg-glow {
-  filter: var(--paper-glow-hover);
-}
-.paper-front {
-  fill: var(--front);
-  transition: fill 150ms ease;
-}
-.group:hover .paper-front {
-  fill: var(--front-hover);
-}
-@media (prefers-reduced-motion: reduce) {
-  .paper-svg-glow,
-  .paper-front {
-    transition: none;
-  }
-}
-
-/* Subtle warm beacon pulse on the frame's primary portal button. */
-.lantern-pip {
-  animation: lantern-breathe 2.6s ease-in-out infinite;
-}
-@keyframes lantern-breathe {
-  0%, 100% {
-    opacity: 0.7;
-    transform: scale(0.95);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.25);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lantern-pip {
-    animation: none;
-  }
-}
 .leader {
   flex: 1;
   min-width: 2rem;
@@ -404,20 +336,6 @@ html.js .plain {
 }
 @media (prefers-reduced-motion: reduce) {
   .float-word { animation: none; }
-}
-
-/* Touch devices (phones): every full-screen layer costs ~14 MB at 3x DPR and iOS kills the tab past its
-   budget. Drop the grain (its overlay blend copies the whole screen beneath it), the frame's shadow copies
-   and the nav blur. */
-@media (hover: none) and (pointer: coarse) {
-  .frame-grain,
-  .frame-shade {
-    display: none;
-  }
-  .world-nav,
-  .world-nav * {
-    backdrop-filter: none;
-  }
 }
 
 /* ---------- Opening (Build decisions c, item 1) ----------
@@ -515,7 +433,7 @@ html[data-quality='low'] :is([class*='amb-']):not(.amb-lite, .amb-lite *),
 html[data-quality='low'] :is([class*='amb-'][class*='-c']):not(.amb-lite) > * {
   animation: none;
 }
-html[data-hidden] :is([class*='amb-'], [class*='amb-'] > *, .cue-bob, .lantern-pip, .creature, .float-word, .firefly),
+html[data-hidden] :is([class*='amb-'], [class*='amb-'] > *, .cue-bob, .creature, .float-word, .firefly),
 html[data-scrolling] :is([class*='amb-'], [class*='amb-'] > *, .float-word),
 [data-off] :is([class*='amb-'], [class*='amb-'] > *, .creature, .float-word, .firefly) {
   animation-play-state: paused;
@@ -537,20 +455,147 @@ html[data-scrolling] :is([class*='amb-'], [class*='amb-'] > *, .float-word),
   }
 }
 
-/* ---------- Section gauge (item 7) ---------- */
-.gauge-label {
+/* ---------- Drawing-sheet chrome (Build decisions e) ----------
+   One hairline border inset from the screen edge: zone letters in the top margin (Frame.tsx), sheet numbers in the
+   bottom margin (Gauge.tsx, the navigation), the title block in the bottom-right corner (TitleBlock.tsx). The nav sits
+   just inside the top line. A dark companion line keeps the hairline visible over bright art. */
+:root {
+  --sb-x: 16px;
+  --sb-t: 22px;
+  --sb-b: 28px;
+  --sb-line: rgb(238 241 243 / 0.42);
+  --sb-zones: 10;
+}
+@media (orientation: portrait) {
+  :root {
+    --sb-x: 8px;
+    --sb-t: 18px;
+    --sb-b: 26px;
+    --sb-zones: 5;
+  }
+}
+.sheet-border {
+  left: var(--sb-x);
+  right: var(--sb-x);
+  top: calc(var(--sb-t) + env(safe-area-inset-top));
+  bottom: calc(var(--sb-b) + env(safe-area-inset-bottom));
+  border: 1px solid var(--sb-line);
+  box-shadow: 0 0 0 1px rgb(10 13 16 / 0.2);
+}
+/* Zone boundary ticks, outside the top and bottom lines. */
+.sheet-border::before,
+.sheet-border::after {
+  content: '';
+  position: absolute;
+  inset-inline: -1px;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--sb-zones) - 1px), var(--sb-line) calc(100% / var(--sb-zones) - 1px) calc(100% / var(--sb-zones)));
+}
+.sheet-border::before {
+  top: -7px;
+}
+.sheet-border::after {
+  bottom: -7px;
+}
+.sheet-zones {
+  left: var(--sb-x);
+  right: var(--sb-x);
+  top: env(safe-area-inset-top);
+  height: var(--sb-t);
+  grid-template-columns: repeat(var(--sb-zones), minmax(0, 1fr));
+  place-items: center;
+  font: 560 0.625rem/1 var(--font-sans);
+  font-stretch: 125%;
+  letter-spacing: 0.12em;
+  color: rgb(238 241 243 / 0.66);
+  text-shadow: 0 0 3px rgb(10 13 16 / 0.9);
+}
+.sheet-nums {
+  left: var(--sb-x);
+  right: var(--sb-x);
+  bottom: 0;
+  height: calc(var(--sb-b) + env(safe-area-inset-bottom));
+}
+/* 44 px tall targets: the strip is narrower, so each number's button reaches up into the sheet. */
+.sheet-num {
+  height: calc(44px + env(safe-area-inset-bottom));
+  align-items: flex-end;
+  padding-bottom: calc((var(--sb-b) - 1rem) / 2 + env(safe-area-inset-bottom));
+  font: 560 0.75rem/1rem var(--font-sans);
+  font-stretch: 125%;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 3px rgb(10 13 16 / 0.9);
+}
+.sheet-num[aria-current]::before {
+  content: '';
+  position: absolute;
+  top: calc(44px - var(--sb-b) - 1px);
+  left: 50%;
+  width: min(2.25rem, 80%);
+  height: 2px;
+  translate: -50% 0;
+  background: var(--color-datum);
+}
+.sheet-num-tip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 4px;
+  padding: 5px 8px;
+  white-space: nowrap;
+  color: var(--color-drafting);
+  text-shadow: none;
+  background: rgb(10 13 16 / 0.9);
+  border: 1px solid var(--sb-line);
   opacity: 0;
-  translate: 6px 0;
+  pointer-events: none;
   transition: opacity 160ms ease, translate 160ms ease;
 }
-.gauge-tick:hover .gauge-label,
-.gauge-tick:focus-visible .gauge-label,
-.gauge:focus-within .gauge-tick[aria-current] .gauge-label {
+li:nth-child(-n + 3) > .sheet-num .sheet-num-tip {
+  left: 0;
+  translate: 0 4px;
+}
+li:nth-last-child(-n + 3) > .sheet-num .sheet-num-tip {
+  left: auto;
+  right: 0;
+  translate: 0 4px;
+}
+.sheet-num:hover .sheet-num-tip,
+.sheet-num:focus-visible .sheet-num-tip {
   opacity: 1;
+  translate: -50% 0;
+}
+li:nth-child(-n + 3) > .sheet-num:is(:hover, :focus-visible) .sheet-num-tip,
+li:nth-last-child(-n + 3) > .sheet-num:is(:hover, :focus-visible) .sheet-num-tip {
   translate: 0 0;
 }
+.title-block {
+  right: calc(var(--sb-x) + 12px);
+  bottom: calc(var(--sb-b) + 12px + env(safe-area-inset-bottom));
+}
+.title-block-box {
+  min-width: 13.5rem;
+  border: 1px solid var(--sb-line);
+  background: rgb(10 13 16 / 0.62);
+}
+@media (orientation: portrait), (max-height: 520px) {
+  .title-block {
+    display: none;
+  }
+}
+.world-nav {
+  padding: calc(var(--sb-t) + 8px + env(safe-area-inset-top)) calc(var(--sb-x) + 8px) 0;
+}
+.nav-box {
+  background: rgb(10 13 16 / 0.58);
+}
+.nav-on {
+  color: var(--color-drafting);
+  text-decoration: underline 2px var(--color-datum);
+  text-underline-offset: 5px;
+}
 @media (prefers-reduced-motion: reduce) {
-  .gauge-label {
+  .sheet-num-tip {
     transition: none;
   }
 }

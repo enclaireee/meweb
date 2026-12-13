@@ -1,0 +1,26 @@
+{
+  "id": "sheet",
+  "src": "/art/creatures/whale/sheet.webp",
+  "scale": 0.5,
+  "frameW": 600,
+  "frameH": 280,
+  "anchor": [
+    300,
+    140
+  ],
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 280
+    },
+    {
+      "x": 600,
+      "y": 0,
+      "w": 600,
+      "h": 280
+    }
+  ],
+  "bytes": 30498
+}

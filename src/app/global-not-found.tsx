@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { profile } from '@/content';
+import { profile, ui } from '@/content';
+import { Frame } from '@/world/Frame';
 import manifest from '../../public/art/b0-outside/manifest.json';
 import { fontVars } from './fonts';
 import './globals.css';
 
 // Any URL the app does not serve (it has no shared root layout: every page lives under /[lang]).
-// The b0 night mountain as a still, with a paper note in both languages. Static: no engine, no motion.
+// "Sheet not found" (Build decisions e): the b0 night mountain as a still inside the drawing-sheet border, with a
+// title block in both languages. Static: no engine, no motion.
+const nf = ui.notFound;
 export const metadata: Metadata = {
-  title: `Off the map | ${profile.name}`,
-  description: 'This page is not on the mountain.',
+  title: `${nf.title.en} | ${profile.name}`,
+  description: nf.body.en,
   robots: { index: false },
 };
 
@@ -22,7 +25,7 @@ const W = 'max(100vw, 177.78vh)';
 const FOCUS = 1262 / comp.width;
 
 const link =
-  'inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2a2118]/60 px-5 text-label font-semibold tracking-[0.2em] uppercase transition-colors hover:bg-[#2a2118]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7a380d]';
+  'inline-flex min-h-11 flex-1 items-center justify-center gap-2 px-4 role-nav text-drafting transition-colors hover:bg-drafting/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-datum';
 
 export default function GlobalNotFound() {
   return (
@@ -48,19 +51,29 @@ export default function GlobalNotFound() {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_55%,rgb(4_8_22/0.55),transparent_70%)]" />
         </div>
 
-        <main className="relative flex min-h-svh items-center px-[6vw] py-16">
-          <div className="paper-card flex w-[min(30rem,88vw)] flex-col gap-4 !p-[clamp(1.4rem,4vw,2.4rem)]">
-            <p className="text-label font-semibold tracking-[0.3em] uppercase opacity-60">404 · Off the map</p>
-            <h1 className="font-display text-[clamp(2.2rem,1.4rem+3vw,3.4rem)] leading-[1.02] font-semibold text-balance">
-              This path isn&rsquo;t on the mountain.
-            </h1>
-            <p className="font-display text-lead leading-snug">The page you followed doesn&rsquo;t exist, or it has moved.</p>
-            <p lang="id" className="font-display text-body leading-snug italic opacity-75">
-              Jalan ini tidak ada di gunung. Halamannya tidak ada, atau sudah pindah.
+        <Frame />
+        <main className="relative flex min-h-svh items-center px-[calc(var(--sb-x)+6vw)] py-16">
+          <div className="w-[min(30rem,100%)] border border-[var(--sb-line)] bg-gr-950/72 text-drafting">
+            <p className="role-label flex justify-between gap-4 border-b border-[var(--sb-line)] px-4 py-2 text-gr-300">
+              <span>
+                {ui.sheet.sheet.en} · <span lang="id">{ui.sheet.sheet.id}</span>
+              </span>
+              <span className="text-datum tabular-nums">{nf.code.en}</span>
             </p>
-            <nav aria-label="Back" className="flex flex-wrap gap-3 pt-2">
-              <Link href="/en" className={link}>← Back to the mountain</Link>
-              <Link href="/id" lang="id" className={link}>Kembali ke gunung</Link>
+            <div className="grid gap-3 px-4 pt-4 pb-5">
+              <h1 className="role-head text-balance">{nf.title.en}</h1>
+              <p className="role-body text-gr-200">{nf.body.en}</p>
+              <p lang="id" className="role-body text-gr-300">
+                {nf.title.id}. {nf.body.id}
+              </p>
+            </div>
+            <nav aria-label="Back" className="flex divide-x divide-[var(--sb-line)] border-t border-[var(--sb-line)]">
+              <Link href="/en" className={link}>
+                ← {nf.link.en}
+              </Link>
+              <Link href="/id" lang="id" className={link}>
+                {nf.link.id}
+              </Link>
             </nav>
           </div>
         </main>

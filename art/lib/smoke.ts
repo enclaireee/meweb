@@ -48,3 +48,18 @@ console.log("total bytes", m.bytes + sheetMeta.bytes);
 
 
 console.log("grain", await grain());
+
+// Drawing helpers (drawing.ts): exercised and checked for determinism.
+import { clipAll, harmonic, hatch, intersect, ridgeH, structures, topOf, union as uni, STRUCT_KINDS } from "./index.ts";
+{
+  const rh = ridgeH(0, 800, 500, 900, 60, 300, 11), top = topOf(rh);
+  const hm = harmonic([[0, 500], [400, 450], [800, 520]], 5, 8, 200);
+  const st = structures(rng(3), { x0: 40, x1: 1500, baseY: top, k: 1, n: 6, minGap: 20, maxGap: 80 });
+  for (let i = 1; i < st.length; i++) if (st[i]!.kind === st[i - 1]!.kind) throw new Error("neighbouring structures share a kind");
+  const area = uni(rect(0, 0, 300, 200));
+  const hz = hatch(area, { color: "#fff", angle: 30, seed: 1 });
+  const again = JSON.stringify(structures(rng(3), { x0: 40, x1: 1500, baseY: top, k: 1, n: 6, minGap: 20, maxGap: 80 }).map((s) => s.body));
+  if (again !== JSON.stringify(st.map((s) => s.body))) throw new Error("structures not deterministic");
+  const f = clipAll([hz, hatch(area, { color: "#fff" })], intersect(area, rect(50, 50, 100, 100)));
+  console.log("drawing ok", rh.length, hm.length, st.map((s) => s.kind).join(","), STRUCT_KINDS.length, f.svg.length);
+}

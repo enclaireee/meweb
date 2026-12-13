@@ -38,6 +38,17 @@
  *         stalactites(r,x0,x1,y,maxLen,n,dir=1)   dir 1 hangs down, -1 stalagmites rising
  *         flock(r,cx,cy,spread,n,size)   canopy(r,x0,x1,y,depth): Poly   leaf-mass edge hanging below y
  *         scatter(r,{x0,y0,x1,y1},n,(x,y,i)=>Poly|Shape,minDist?): Shape   union of n placed items
+ * DRAWING (drawing.ts, promoted from the b2 pilot; algorithms identical)
+ *         ridgeH(x0,x1,y,base,A0,L0,seed,step=8): Poly               harmonic mountain silhouette closed to `base` (A0 amp, L0 wavelength; 3 octaves)
+ *         harmonic(pts,seed,A0,L0,taper=70,step=5): Pt[]             displace an open polyline along its normal; taper pins the ends (0 = no pin)
+ *         densify(pts,step): Pt[]                                    subdivide a polyline
+ *         hatch(shape,{color,angle=45,gap=9,width=1.6,opacity?,seed?}): Frag   hatch lines clipped to shape (gap = perpendicular spacing; seed jitters spacing)
+ *         structure(r,kind,x,y,k): {body,holes,w,h}                  silhouette building standing on y, x = left edge; kind in STRUCT_KINDS
+ *         STRUCT_KINDS = pitched arch dome bridge broken gate spire tower
+ *         structures(r,{x0,x1,baseY:(x)=>y,k,n,minGap,maxGap}): (Structure&{kind,x,y})[]   varied row: neighbours never share a kind, sizes/gaps vary
+ *         bounds(s): {x0,y0,x1,y1}   intersect(a,b): Shape   pointInShape(shape,x,y)   spanAt(shape,y): [lo,hi]|null   toShape(polyOrShape): Shape
+ *         scaleAbout(s,k,[cx,cy]): Shape   interp(pts): (x)=>y   topOf(ridgePoly): (x)=>y   (surface of ridge()/ridgeH() output)
+ *         clipFrags(frags[], shape): Frag[]   clipAll(frags[], shape): Frag     SVG clipPath each / one group
  * BAKE    layer(id, depth, ...frags): Layer                          depth 0 = farthest
  *         bakeLayer(slug, layer, {quality=82, scale=1}): Promise<{id,depth,bytes,x,y,w,h}|null>
  *         bakeBeat(slug, layers, {desktop, portrait}, {quality?, scale?, preview=true}): Promise<Manifest>
@@ -59,3 +70,4 @@
 export * from "./shapes.ts";
 export * from "./bake.ts";
 export * from "./gen.ts";
+export * from "./drawing.ts";

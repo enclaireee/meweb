@@ -38,6 +38,44 @@ export const ui = {
     shell: { en: 'The far side', id: 'Sisi seberang' },
     jump: { en: 'Go to', id: 'Ke' },
   },
+  // DRAFT (Build decisions e): drawing-sheet chrome (title block, sheet titles, schedule, 404).
+  sheet: {
+    role: { en: 'Role', id: 'Peran' },
+    org: { en: 'Org', id: 'Organisasi' },
+    period: { en: 'Period', id: 'Periode' },
+    note: { en: 'Note', id: 'Catatan' },
+    sheet: { en: 'Sheet', id: 'Lembar' },
+    // A slash, not a word: "Sheet 03 / 10" reads the same in both languages and costs no extra width in ID.
+    of: { en: '/', id: '/' },
+    drawnBy: { en: 'Drawn by', id: 'Digambar oleh' },
+    place: { en: 'Place', id: 'Tempat' },
+    // Drawing titles = the scene's place name. b0 to b9.
+    titles: {
+      b0: { en: 'Outside', id: 'Di Luar' },
+      b1: { en: 'Approach', id: 'Mendekat' },
+      b2: { en: 'First Fold', id: 'Lipatan Pertama' },
+      b3: { en: 'Scale Flip', id: 'Skala Terbalik' },
+      b4: { en: 'Inner Sun', id: 'Matahari Dalam' },
+      b5: { en: 'Understory', id: 'Lapisan Bawah' },
+      b6: { en: 'Lantern Vault', id: 'Kubah Lentera' },
+      b7: { en: 'Second Fold', id: 'Lipatan Kedua' },
+      b8: { en: 'Seam', id: 'Kampuh' },
+      b9: { en: 'Window', id: 'Jendela' },
+    },
+    // b6 skills as a parts-list schedule.
+    schedule: {
+      title: { en: 'Parts list', id: 'Daftar bagian' },
+      group: { en: 'Group', id: 'Kelompok' },
+      parts: { en: 'Parts', id: 'Bagian' },
+    },
+  },
+  // DRAFT (Build decisions e): 404 "sheet not found". src/app/global-not-found.tsx still hardcodes its copy; wire it to ui.notFound.
+  notFound: {
+    code: { en: '404', id: '404' },
+    title: { en: 'Sheet not found', id: 'Lembar tidak ditemukan' },
+    body: { en: 'This sheet does not exist, or it has moved. Sheet 01 is the start.', id: 'Lembar ini tidak ada, atau sudah pindah. Lembar 01 adalah awalnya.' },
+    link: { en: 'Back to sheet 01', id: 'Kembali ke lembar 01' },
+  },
   scroll: { en: 'Scroll', id: 'Gulir' },
   projects: {
     intro: {

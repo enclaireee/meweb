@@ -6,7 +6,8 @@ const l = (en: string, id: string): L => ({ en, id });
 
 /** One spotlighted role (b3, b4, b8). `nid` = the number written the Indonesian way. `project` = a project id to link. */
 export type Stat = { n: string; nid?: string; unit: L };
-export type Role = { period: L; now?: boolean; title: L; org: string | L; badge?: L; stats: Stat[]; points: L[]; chips?: string[]; project?: string };
+// `note` = one sentence for the title block's Note field (DRAFT, Build decisions e).
+export type Role = { period: L; now?: boolean; title: L; org: string | L; badge?: L; stats: Stat[]; points: L[]; chips?: string[]; project?: string; note: L };
 
 export const scenes = {
   b0: {
@@ -22,6 +23,13 @@ export const scenes = {
       'I work across *control systems,* *full-stack code* and *industrial automation.* I have led teams of *11* and *30* and a national event of three competitions, and I ship real systems: ticketing, forecasting, *SCADA,* embedded hardware.',
       'Saya bekerja di *sistem kendali,* *kode full-stack,* dan *otomasi industri.* Saya pernah memimpin tim *11* dan *30* orang serta acara nasional tiga kompetisi, dan saya membangun sistem nyata: tiket, prakiraan, *SCADA,* perangkat tertanam.',
     ),
+    // DRAFT (Build decisions e): About as numbered notes. Checked against cv.md: 4th semester, 11 analysts, 30 scouts, 3 competitions, Director of Events.
+    notesLabel: l('Notes', 'Catatan'), // DRAFT (Build decisions e)
+    notes: [
+      l('Electrical engineering, Universitas Indonesia, fourth semester.', 'Teknik Elektro, Universitas Indonesia, semester 4.'), // DRAFT (Build decisions e)
+      l('I work where hardware meets software: SCADA telemetry and alarms, automation, web platforms, demand forecasting.', 'Saya bekerja di titik temu perangkat keras dan lunak: telemetri dan alarm SCADA, otomasi, platform web, prakiraan permintaan.'), // DRAFT (Build decisions e)
+      l('I have led a team of 11 analysts and a contingent of 30 scouts, and ran 3 competitions as Director of Events.', 'Saya pernah memimpin tim 11 analis dan kontingen 30 Pramuka, dan menjalankan 3 kompetisi sebagai Direktur Acara.'), // DRAFT (Build decisions e)
+    ] as L[],
   },
   b2: {
     // DRAFT (Build decisions e): the title of the cut-open view.
@@ -53,6 +61,7 @@ export const scenes = {
       ],
       chips: ['Wonderware', 'Reliance', 'Zabbix', 'Python'],
       project: 'ot-observability-lab',
+      note: l('Automated telemetry collection and alarm notification across 3 platforms (Wonderware, Reliance, Zabbix) for national gas transmission infrastructure.', 'Mengotomatiskan pengumpulan telemetri dan notifikasi alarm di 3 platform (Wonderware, Reliance, Zabbix) untuk infrastruktur transmisi gas nasional.'), // DRAFT (Build decisions e)
     },
     {
       period: l('Feb to Dec 2025', 'Feb sampai Des 2025'),
@@ -64,6 +73,7 @@ export const scenes = {
         l('Turned client requirements into build specs, then shipped through code review, revisions and deployment handover.', 'Mengubah kebutuhan klien menjadi spesifikasi, lalu merilis lewat code review, revisi, dan serah terima deployment.'),
       ],
       chips: ['React', 'Next.js', 'Node.js', 'Tailwind CSS', 'Git'],
+      note: l('Built and shipped full-stack websites for clients inside and outside FTUI.', 'Membangun dan merilis situs full-stack untuk klien di dalam dan luar FTUI.'), // DRAFT (Build decisions e)
     },
   ] as Role[],
   b4: [
@@ -77,6 +87,7 @@ export const scenes = {
         l('Laplace, Fourier and z-transforms; ordinary and partial differential equations.', 'Transformasi Laplace, Fourier, dan z; persamaan diferensial biasa dan parsial.'),
         l('Weekly practice sessions, answering student questions and grading assignments.', 'Sesi latihan mingguan, menjawab pertanyaan mahasiswa, dan menilai tugas.'),
       ],
+      note: l('Weekly practice sessions on transforms and differential equations for 50 students, with questions and grading.', 'Sesi latihan mingguan transformasi dan persamaan diferensial untuk 50 mahasiswa, plus tanya jawab dan penilaian.'), // DRAFT (Build decisions e)
     },
     {
       period: l('Aug 2025 to Jun 2026', 'Agu 2025 sampai Jun 2026'),
@@ -91,9 +102,12 @@ export const scenes = {
         l('Mentored Python algorithmic problem solving and graded weekly work with structured feedback.', 'Membimbing pemecahan masalah algoritmik dengan Python dan menilai tugas mingguan dengan umpan balik terstruktur.'),
       ],
       chips: ['Python'],
+      note: l('Co-delivered weekly lectures with 2 lecturers in a course for all FTUI engineering majors.', 'Ikut membawakan kuliah mingguan bersama 2 dosen di mata kuliah untuk semua jurusan teknik FTUI.'), // DRAFT (Build decisions e)
     },
   ] as Role[],
   b5: {
+    // DRAFT (Build decisions e): the count is real (8 projects in src/content/projects, 3 groups: web 4, data 2, hardware 2).
+    door: l('Eight projects, in three districts, behind this door.', 'Delapan proyek, di tiga distrik, di balik pintu ini.'),
     hint: l('Three ways in. Take the door.', 'Tiga jalan masuk. Lewati pintunya.'),
     cta: l('Enter the projects', 'Masuk ke proyek'),
   },
@@ -125,6 +139,7 @@ export const scenes = {
       points: [
         l('Quarterly HRE and Gap Analysis e-reports; directs the Blueprint gap-analysis program and presents recommendations to the division heads.', 'E-report HRE dan Gap Analysis kuartalan; memimpin program Blueprint dan memaparkan rekomendasi kepada para kepala divisi.'),
       ],
+      note: l('Leads 11 analysts and advises 12 divisions, with quarterly HRE and Gap Analysis e-reports.', 'Memimpin 11 analis dan menasihati 12 divisi, dengan e-report HRE dan Gap Analysis kuartalan.'), // DRAFT (Build decisions e)
     },
     {
       period: l('Jun to Sep 2026', 'Jun sampai Sep 2026'),
@@ -140,6 +155,7 @@ export const scenes = {
       ],
       chips: ['Next.js', 'Supabase', 'Postgres', 'Resend'],
       project: 'nest-ui-2026',
+      note: l('Led the registration platform for 3 national competitions: team sign-up, semifinal submissions, finalist mode and an admin dashboard.', 'Memimpin platform pendaftaran 3 kompetisi nasional: pendaftaran tim, pengumpulan semifinal, mode finalis, dan dasbor admin.'), // DRAFT (Build decisions e)
     },
     {
       period: l('Apr to Sep 2025', 'Apr sampai Sep 2025'),
@@ -152,6 +168,7 @@ export const scenes = {
       points: [
         l('Built the first flagship event from zero, above first-year targets; owned rules, judging and event-day operations.', 'Membangun acara unggulan pertama dari nol, melampaui target tahun pertama; memegang aturan, penjurian, dan operasional hari-H.'),
       ],
+      note: l('Built the first flagship event from zero: 3 competitions, with rules, judging and event-day operations.', 'Membangun acara unggulan pertama dari nol: 3 kompetisi, dengan aturan, penjurian, dan operasional hari-H.'), // DRAFT (Build decisions e)
     },
     {
       period: l('Aug 2023', 'Agu 2023'),
@@ -165,12 +182,15 @@ export const scenes = {
       points: [
         l('Kept the team together through a heatwave and the evacuation ahead of the typhoon, then moved the contingent to Seoul on short notice.', 'Menjaga tim tetap solid di tengah gelombang panas dan evakuasi sebelum topan, lalu memindahkan kontingen ke Seoul dalam waktu singkat.'),
       ],
+      note: l('Led a 30-person contingent through a heatwave and the evacuation ahead of typhoon Khanun.', 'Memimpin kontingen 30 orang melewati gelombang panas dan evakuasi sebelum topan Khanun.'), // DRAFT (Build decisions e)
     },
   ] as Role[],
   b9: {
     greeting: l('Dear visitor,', 'Halo,'),
     body: l('Have a project, a question, or just a hello? Write to me. I read everything.', 'Punya proyek, pertanyaan, atau sekadar sapa? Tulis ke saya. Semua saya baca.'),
     signoff: l('Warmly,', 'Salam hangat,'),
+    // DRAFT (Build decisions e): the contact title block's Note field. greeting/body/signoff above are no longer used.
+    note: l('Write about a project, a role or a course, in English or Bahasa Indonesia.', 'Tulis tentang proyek, peran, atau mata kuliah, dalam bahasa Indonesia atau Inggris.'),
     from: 'Fatih',
     place: l('Depok, West Java', 'Depok, Jawa Barat'),
   },

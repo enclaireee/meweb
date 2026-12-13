@@ -6,6 +6,7 @@ import { LangProvider } from './lang';
 import { Frame } from './Frame';
 import { Nav } from './Nav';
 import { Gauge } from './Gauge';
+import { TitleBlock } from './TitleBlock';
 import { ScrollCue } from './ScrollCue';
 import { Plain } from './Plain';
 import { mainBeats, projectBeats } from './beats';
@@ -36,6 +37,7 @@ export function World({ lang, projectId }: { lang: Lang; projectId?: string }) {
         <Stage beats={mainBeats} projectBeats={projectBeats} initialLane={projectId ? 'projects' : 'main'} initialFocusId={projectId} initialS={projectId ? projectS(projectId) : undefined} smoothing={0.12}>
           <Nav />
           <Gauge />
+          <TitleBlock />
           <ScrollCue />
           <Frame />
         </Stage>

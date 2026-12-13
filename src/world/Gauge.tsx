@@ -1,99 +1,82 @@
 'use client';
-// Section gauge (Build decisions c, item 7): a dotted line going down "into the mountain" on the right edge
-// (bottom row on portrait), one tick per section, a small warm lantern at the current position. Real navigation:
-// an ordered list of buttons that jump to each section with scrollToS. In the projects lane it lists the districts.
-// Per frame it writes only the lantern's transform; React state changes only when the section changes.
-import { useEffect, useRef, useState } from 'react';
+// Sheet numbers (Build decisions e): the drawing-sheet border's bottom strip numbers the sheets 01 to 10, one per
+// scene, and is the gauge and real navigation (each number jumps to its scene's first rest point). The current
+// sheet carries the one accent. In the projects lane the strip numbers the lane's own sheets 06.1 to 06.4 (the
+// lane opens from sheet 06, the Understory). React state changes only when the sheet changes; nothing per frame.
+import { useEffect, useState } from 'react';
 import { beatRanges, scrollToS, subscribeFrame, useLane, type Lane } from '@/engine';
 import { ui, type L } from '@/content';
-import { mainBeats, projectBeats } from './beats';
+import { mainBeats } from './beats';
 import { districts } from './lane-projects';
 import { useT } from './lang';
 
-type Mark = { label: L; s: number; beat: number };
+export type SheetMark = { n: string; title: L; section: L; s: number };
 
+const g = ui.gauge;
+// The section each main sheet holds, for the accessible name (b3 and b4 are both experience).
+const SECTION: L[] = [g.top, g.about, g.education, g.experience, g.experience, g.projects, g.skills, g.awards, g.leadership, g.contact];
+const pad = (i: number) => String(i + 1).padStart(2, '0');
 
-function marks(lane: Lane): { list: Mark[]; total: number } {
-  const beats = lane === 'main' ? mainBeats : projectBeats;
-  const r = beatRanges(beats);
-  const total = r.at(-1)?.end ?? 1;
-  // A jump lands on the beat's first rest point, where its text is fully in (the same place scrolling settles).
-  const at = (beat: number, k = 0) => ({ beat, s: r[beat]!.start + beats[beat]!.screens * (beats[beat]!.rests?.[k] ?? 0.3) });
-  const g = ui.gauge;
-  const list: Mark[] =
-    lane === 'main'
-      ? [
-          { label: g.top, ...at(0) }, { label: g.about, ...at(1) }, { label: g.education, ...at(2) },
-          { label: g.experience, ...at(3) }, { label: g.projects, ...at(5) }, { label: g.skills, ...at(6) },
-          { label: g.awards, ...at(7) }, { label: g.leadership, ...at(8) }, { label: g.contact, ...at(9) },
-        ]
-      : districts().map((d, i) => ({ label: d.id === 'shell' ? g.shell : ui.projects.groups[d.id], s: d.s, beat: i }));
-  return { list, total };
+function marks(lane: Lane): SheetMark[] {
+  if (lane === 'projects') {
+    return districts().map((d, i) => {
+      const title = d.id === 'shell' ? g.shell : ui.projects.groups[d.id];
+      return { n: `06.${i + 1}`, title, section: title, s: d.s };
+    });
+  }
+  const r = beatRanges(mainBeats);
+  const titles = ui.sheet.titles;
+  return mainBeats.map((b, i) => ({
+    n: pad(i),
+    title: titles[`b${i}` as keyof typeof titles],
+    section: SECTION[i]!,
+    // Land on the scene's first rest point, where its text is fully in (where scrolling settles).
+    s: r[i]!.start + b.screens * (b.rests?.[0] ?? 0.3),
+  }));
 }
 
 // Module-level: stable identity (the beat arrays are module constants).
-const MARKS = { main: marks('main'), projects: marks('projects') };
+export const SHEETS = { main: marks('main'), projects: marks('projects') };
+
+/** Index of the current sheet in SHEETS[lane]; updates only when it changes. */
+export function useSheet(lane: Lane) {
+  const [cur, setCur] = useState(0);
+  useEffect(() => {
+    const list = SHEETS[lane];
+    return subscribeFrame((f) => {
+      if (f.lane !== lane) return;
+      let i = 0;
+      if (lane === 'main') i = Math.min(f.beat, list.length - 1);
+      else for (let j = 0; j < list.length; j++) if (f.s >= list[j]!.s - 0.6) i = j;
+      setCur(i); // bails out when unchanged
+    });
+  }, [lane]);
+  return cur;
+}
 
 export function Gauge() {
   const t = useT();
   const lane = useLane();
-  const { list, total } = MARKS[lane];
-  const [cur, setCur] = useState(0);
-  const line = useRef<HTMLDivElement>(null);
-  const lamp = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const el = line.current;
-    if (!el) return;
-    let len = 0, vertical = true;
-    const measure = () => {
-      const r = el.getBoundingClientRect();
-      vertical = r.height >= r.width;
-      len = vertical ? r.height : r.width;
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    let last = '';
-    const unsub = subscribeFrame((f) => {
-      if (f.lane !== lane) return;
-      const d = Math.round(Math.min(1, Math.max(0, f.s / total)) * len * 10) / 10;
-      const tf = vertical ? `translate3d(0,${d}px,0)` : `translate3d(${d}px,0,0)`;
-      if (tf !== last && lamp.current) lamp.current.style.transform = last = tf;
-      let i = 0;
-      for (let j = 0; j < list.length; j++) if (f.beat >= list[j]!.beat) i = j;
-      setCur(i); // bails out when unchanged
-    });
-    return () => (ro.disconnect(), unsub());
-  }, [lane, list, total]);
+  const list = SHEETS[lane];
+  const cur = useSheet(lane);
 
   return (
-    <nav
-      data-chrome
-      aria-label={t(lane === 'main' ? ui.gauge.label : ui.gauge.lane)}
-      className="gauge pointer-events-none fixed z-50 text-[#f3ead8] landscape:top-1/2 landscape:right-[34px] landscape:h-[52vh] landscape:-translate-y-1/2 portrait:inset-x-[16vw] portrait:bottom-[calc(14px+env(safe-area-inset-bottom))] portrait:h-6"
-    >
-      {/* The dotted line into the mountain, and the lantern riding it. */}
-      <div ref={line} aria-hidden className="absolute landscape:inset-y-0 landscape:left-1/2 landscape:w-0 landscape:border-l-2 landscape:border-dotted portrait:inset-x-0 portrait:top-1/2 portrait:h-0 portrait:border-t-2 portrait:border-dotted border-current opacity-55 [filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.7))]" />
-      <span ref={lamp} aria-hidden className="absolute top-0 left-0 block landscape:left-1/2 portrait:top-1/2">
-        <span className="block size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ffd27a] shadow-[0_0_10px_3px_rgb(255_190_100/0.75),0_0_24px_8px_rgb(255_160_70/0.35)]" />
-      </span>
-      <ol className="absolute inset-0">
+    <nav data-chrome aria-label={t(lane === 'main' ? g.label : g.lane)} className="sheet-nums pointer-events-none fixed z-50 text-drafting">
+      <ol className="grid h-full" style={{ gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))` }}>
         {list.map((m, i) => {
-          const pos = `${(m.s / total) * 100}%`;
           const on = i === cur;
           return (
-            <li key={i} className="absolute landscape:left-1/2 landscape:top-[var(--pos)] portrait:top-1/2 portrait:left-[var(--pos)]" style={{ ['--pos' as string]: pos }}>
+            <li key={m.n} className="relative">
               <button
                 type="button"
                 aria-current={on ? 'location' : undefined}
                 onClick={() => scrollToS(m.s, { smooth: true })}
-                className="gauge-tick group pointer-events-auto absolute flex size-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#ffd27a]"
+                className="sheet-num group pointer-events-auto absolute inset-x-0 bottom-0 flex cursor-pointer justify-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-datum"
               >
-                <span aria-hidden className={`block rounded-full bg-current shadow-[0_1px_3px_rgb(0_0_0/0.7)] transition-transform duration-200 motion-reduce:transition-none ${on ? 'size-2 scale-110' : 'size-1.5 opacity-80 group-hover:scale-150'}`} />
-                <span className="gauge-label sheet absolute right-full mr-2 rounded-[2px] px-2 py-1 text-label font-semibold tracking-[0.16em] whitespace-nowrap uppercase shadow-[2px_3px_0_rgb(0_0_0/0.35)] portrait:right-auto portrait:bottom-full portrait:mr-0 portrait:mb-2">
-                  <span className="sr-only">{t(ui.gauge.jump)} </span>
-                  {t(m.label)}
+                <span className={`sheet-num-n tabular-nums ${on ? 'text-datum' : 'opacity-70 group-hover:opacity-100'}`}>{m.n}</span>
+                <span className="sr-only"> {t(m.section)}</span>
+                <span aria-hidden className="sheet-num-tip role-label">
+                  {m.title === m.section ? t(m.title) : `${t(m.title)} · ${t(m.section)}`}
                 </span>
               </button>
             </li>
