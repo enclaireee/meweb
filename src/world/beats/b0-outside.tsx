@@ -4,33 +4,32 @@
 // Text: the name set huge behind the far ridge (the ridge and mist pass over it); a leader from the window to the
 // label, and the cutting plane A–A through the window (the promise of the b2 section).
 // Opening (intro, 2.3 s): dark stage, the name rises first, the moon rises in, the sheets settle front to back in
-// front of the name, then the label and one soft pulse of the window light. Idle: stars twinkle, the mist drifts, the window flickers.
+// front of the name, then the label and one soft pulse of the window light. Idle (Build decisions e, 2 effects):
+// stars twinkle (the night is alive) and the window flickers (the one warm point).
 import type { CSSProperties } from 'react';
 import type { BeatDef, Comp, LayerDef, Track } from '@/engine';
 import { scenes } from '@/content';
 import manifest from '../../../public/art/b0-outside/manifest.json';
-import owlMoth from '../../../public/art/creatures/owl-moth/manifest.json';
 import { Particles } from '../Ambient';
-import { Creature } from '../Creature';
 import { CutLine, DATUM, Leader } from '../Drawing';
 import { useT } from '../lang';
 import { onLayer, world } from '../transitions';
 
 const SCREENS = 1.5;
 const INTRO_MS = 2300;
-const moth = <Creature sheet={owlMoth} ms={700} />;
 const s = scenes.b0;
 
 // "Fatih" is the hero word; "Muhammad" and "Zamzami" are small kickers above it and below its right end
 // (the -mr cancels the trailing letter-spacing so the last letter lines up with the H).
 // Portrait gets bigger kickers (in cqw) because its container renders far narrower on a phone.
-const kicker = 'tracking-[0.5em] uppercase opacity-90 [text-shadow:0_1px_6px_rgb(0_0_0/0.7)]';
+// Kickers in the label voice (wide Mona Sans caps, the only tracked caps).
+const kicker = 'font-sans font-[560] [font-stretch:125%] tracking-[0.12em] uppercase opacity-90 [text-shadow:0_1px_6px_rgb(0_0_0/0.7)]';
 const nameNode = (k: string, big: string) => (
-  <div aria-hidden className="@container flex h-full flex-col justify-end text-[#ece4d2]">
+  <div aria-hidden className="@container flex h-full flex-col justify-end text-drafting">
     <div className="flex w-fit flex-col">
       <p className={`pl-[0.4cqw] ${k} ${kicker}`}>{s.first}</p>
       <p className={`font-display ${big} leading-[0.8] tracking-[0.01em] uppercase`}>{s.given}</p>
-      <p className={`self-end -mr-[0.5em] ${k} ${kicker}`}>{s.last}</p>
+      <p className={`self-end -mr-[0.12em] ${k} ${kicker}`}>{s.last}</p>
     </div>
   </div>
 );
@@ -65,7 +64,7 @@ const settle = (a: number, y: number, x = 0, d = 0.2): Track => [
 ];
 const fade = (a: number, b: number, y = 0): Track => [{ at: a, y, opacity: 0 }, { at: b, y: 0, opacity: 1, ease: 'out' }];
 // Front to back, one after another. '-p' ids are the portrait twins.
-const SHEETS = ['gate-l', 'gate-r', 'near-hill', 'forest-mid', 'shafts', 'valley', 'mountain', 'mist-far', 'mountain-back', 'range-mid', 'range-far', 'clouds-far'];
+const SHEETS = ['gate-l', 'gate-r', 'near-hill', 'forest-mid', 'valley', 'mountain', 'mist-far', 'mountain-back', 'range-mid', 'range-far', 'clouds-far'];
 const NO_P = new Set(['gate-l', 'gate-r', 'mist-far', 'mountain', 'mountain-back', 'moon', 'window-glow']);
 const introFor = (c: Comp): Record<string, LayerDef> => {
   const id = (n: string) => (c === 'portrait' && !NO_P.has(n) ? `${n}-p` : n);
@@ -92,10 +91,10 @@ const comp = (c: Comp, focus: [number, number]) => {
   const i = introFor(c);
   const live: Record<string, Partial<LayerDef>> = {
     'window-glow': { live: { className: 'amb-flicker-c', style: { '--amb-dur': '3.1s' } as CSSProperties }, track: glowT, intro: glowIntro },
-    'mist-far': { live: { className: 'amb-drift-c', style: { '--amb-dur': '26s', '--amb-x': '90px' } as CSSProperties }, track: [{ at: 0, x: 0, opacity: 1 }, { at: 0.6, x: -220, opacity: 0.35, ease: 'inOut' }] },
+    'mist-far': { track: [{ at: 0, x: 0, opacity: 1 }, { at: 0.6, x: -220, opacity: 0.35, ease: 'inOut' }] },
   };
   for (const [k, v] of Object.entries(live)) i[k] = { ...i[k], ...v };
-  return world(manifest, c, SCREENS, { focus, first: true, close: c === 'desktop' ? 520 : 300, extra: { ...i, dust: { highOnly: true }, 'dust-p': { highOnly: true } } });
+  return world(manifest, c, SCREENS, { focus, first: true, close: c === 'desktop' ? 520 : 300, extra: i });
 };
 const desktop = comp('desktop', [1262, 560]);
 const portrait = comp('portrait', [556, 830]);
@@ -106,7 +105,6 @@ const labelT: Track = [{ at: 0, opacity: 1, y: 0 }, { at: 0.32, opacity: 1, y: 0
 // sheets then settle in front of it.
 const nameIntro: Track = [{ at: 0, y: 40, opacity: 0 }, { at: 0.28, y: 0, opacity: 1, ease: 'out' }];
 const labelIntro: Track = [{ at: 0.82, y: 14, opacity: 0 }, { at: 1, y: 0, opacity: 1, ease: 'out' }];
-const mothIntro: Track = [{ at: 0.5, opacity: 0 }, { at: 0.85, opacity: 1 }];
 const starsIntro: Track = [{ at: 0.3, opacity: 0 }, { at: 0.55, opacity: 1 }];
 const stars = (c: typeof desktop, sky: string, rect: { x: number; y: number; w: number; h: number }) => ({
   ...onLayer(c, sky, rect, <Particles sprite="star-glint" n={9} kind="twinkle" seed={5} size={[0.7, 1.5]} lite />, { behind: true }),
@@ -133,7 +131,6 @@ export const b0Outside: BeatDef = {
       starsFar(desktop, 'sky', { x: 380, y: 10, w: 1240, h: 520 }),
       { ...onLayer(desktop, 'range-far', { x: 500, y: 40, w: 860, h: 330 }, name, { behind: true, track: nameT }), intro: nameIntro },
       { ...onLayer(desktop, 'window-glow', { x: 580, y: 400, w: 1100, h: 280 }, marks, { track: labelT }), intro: labelIntro },
-      { node: moth, rect: { x: 1250, y: 180, w: 300, h: 200 }, parallax: 0.2, track: [{ at: 0, x: 0, y: 0 }, { at: 0.9, x: 510, y: 120 }], intro: mothIntro },
     ],
   },
   portrait: {
@@ -144,7 +141,6 @@ export const b0Outside: BeatDef = {
       starsFar(portrait, 'sky-p', { x: 80, y: 40, w: 920, h: 700 }),
       { ...onLayer(portrait, 'range-far-p', { x: 210, y: 330, w: 680, h: 300 }, nameP, { behind: true, track: nameT }), intro: nameIntro },
       { ...onLayer(portrait, 'window-glow', { x: 100, y: 700, w: 880, h: 620 }, marksP, { track: labelT }), intro: labelIntro },
-      { node: moth, rect: { x: 600, y: 250, w: 260, h: 173 }, parallax: 0.2, track: [{ at: 0, x: 0, y: 0 }, { at: 0.9, x: 380, y: 110 }], intro: mothIntro },
     ],
   },
 };
