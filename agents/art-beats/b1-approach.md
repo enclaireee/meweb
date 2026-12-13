@@ -1,5 +1,78 @@
 # b1-approach
 
+## Direction C (overrides below)
+Family **graphite**; the window and the two ledge lanterns are ember. Read `agents/art-bible.md` v3 first. The v2 body below is geometry reference; its palette names, motion column and the crease hero are superseded.
+Treatment: **Notes** (three numbered notes in a column, desktop left / portrait bottom).
+
+### Handover to b2 (contract)
+b2's pilot front is the reference for this face. b2 (`art/b2-first-fold/build.ts`, `mkG` / `mapP`) keeps b1's envelope and window but re-draws the outline: desktop `OUT_PTS` (base x 280-1640 at y 1010, summit (968, 108), a right-shoulder notch and a lower secondary peak), window (1040, 600); portrait `mapP` = this beat's portrait mapping `tfP` narrowed 0.78 about the window x, window (615, 968). The composers close the b1 and b2 gates only 430 / 260 px, so the middle of the mountain stays visible while b2 takes over: there the window, the apex and the lit/shade division (x 960-1000) must line up, and the face must use b2's tones.
+- **Do not move** the outline control points `DP`, the portrait mapping `tfP`, the seam/division at x 960, or the window (desktop arch 56x80 centred (1040, 600); portrait 60x86 centred (615, 968)). Do not copy b2's `OUT_PTS` here.
+- Exit aperture unchanged: (960, 560) / (540, 910). It now sits on the face at the lit/shade division, not in an opening (the seam slit is gone); accepted as a b1 exception to E1 because b2 opens on the same mountain at the same scale.
+- Gates unchanged (rest x 180-280 / 1660-1760; portrait 110-190 / 890-970).
+
+### Palette mapping (build `P` key -> token)
+| key | token | flag |
+|---|---|---|
+| sky-top | gr-950 | C2 |
+| sky | mix(gr-950, gr-900, .5) | C2 |
+| sky-haze | gr-800 | C2 |
+| star | gr-200 (static, <= 0.5 in the calm zone) | |
+| far-ridge-1 | gr-600 | C |
+| far-ridge-2 | gr-700 | C2 |
+| mid-ridge | mix(gr-800, gr-700, .5) | C2 |
+| pine-mid | gr-800 | C2 |
+| mountain-shade | gr-800 | C2 |
+| mountain | gr-700 | C2 |
+| mountain-lit | gr-500 | |
+| near-hill | gr-900 | C2 |
+| near-dark | gr-950 | C2 |
+| gate | gr-950 | C2 |
+| moon | gr-100 | |
+| moon-shade | gr-300 | |
+| mist | gr-400 | |
+| rim-cool | gr-400 | |
+| window | em-400 | |
+| window-core | em-200 | |
+| window-light | em-300 | |
+| shadow | sh-gr | |
+**Face override (copy b2's constants):** `FL` (face-l tiers) = b2 `TSH.tiers` [gr-900, gr-800, mix(gr-800, gr-700, .5), gr-700]; `FR` (face-r tiers) = b2 `TLIT.tiers` [gr-700, gr-600, mix(gr-600, gr-500, .5), gr-500]; `FRC` (portrait calm stand-ins below y 1000) = `TSH.tiers`. Face detail tones (strata bA/bB, structures, dark windows, vegetation, ledges, rim mix) = b2 `TSH` on the left, `TLIT` on the right. Window halo/frame/core/mullion as b2 (em-400 / em-300 / em-200 / em-700). The two ledge lanterns: body near-dark (gr-950), holes em-300, glow em-400 r 46.
+
+### Structure
+- Outline: replace `cut(DP.map(tf), rng(seed), 2.5, 36)` with `harmonic(DP.map(tf), seed, 8, 260)` (b2's call; seeds 1101 / 1102), closed as now.
+- Face detail: replace the terraces / uniform 4x6 windows / pine clusters with b2's `faceDetail` recipe: strata bands; ledges carrying `structures()` (shade side kinds from dome, bridge, pitched, broken, spire; lit side from tower, gate, arch, dome; k 1.0, portrait 1.3); windows 3-13 px (85% at 3-8 px), gaps 12-46, >= 25% skipped; pine clusters 1-4 with gaps; vines; one zig-zag stair on the shade side. Keep the avoid box around the window and the waterfall/crevasse bridge on the right half.
+- **Cut `creases` / `creases-p`** (the old fold promise; the C promise is b0's DOM cutting plane). 15 layers remain.
+- `stairs-near`: keep the great stairway to the window ledge, but no identical flights: widths +/-25%, rises +/-20%, one flight broken with a gap and a landing, 2-4 balustrade holes per flight in varied widths.
+- `shoulder-l`: bridge arches varied, pines in clusters. `shoulder-r`: the 2 towers become 2 different kinds (`tower` + `spire` or `dome`) at different heights.
+- `range-far`: `ridgeH(A0 80, L0 500)`; the 2 towers different kinds.
+- `clouds`: bump radii 0.6-1.4x.
+- `mist`: keep only the base band (job: separates the foot from the stairs); cut its 2 shafts and the 70 motes.
+- Gates: pilot dressing (bible G4), harmonic micro-edge.
+
+### Motion (C)
+| layer | v2 | C |
+|---|---|---|
+| `moon-edge` | breathe | **HERO: the moon sets** (y 0 -> +320 over the beat, behind the right shoulder); glow static |
+| `clouds` | drift(30) | **AMB: cloud drift** (depth while the camera is still) |
+| `creases` | hero | cut |
+| `window-glow` | breathe | static |
+| `mist` | drift; motes highOnly | static band; motes and shafts cut |
+| `gate-r` | sway | static |
+| (DOM stars) | twinkle | none in b1 (the composer drops them) |
+
+### Creature
+None.
+
+### Hatch
+None.
+
+### Calm zone and text
+Notes column: desktop calm zone x 0-864, y 160-940 (left flank, shade face in TSH tones, shoulder-l, range-far left): all C2. Portrait y 1056-1920: TSH tones only below y 1000 (as v2's `lim`), `stairs-near-p` and ground in C2.
+
+### Keep (composer anchors)
+`face-back` / `face-back-p` (split and heading anchor), `sky`, `clouds` / `clouds-p`, `moon-edge`, `window-glow`. The composer drops its `creases` entry and adds the moon-set track.
+
+---
+
 Palette `night`. Section text: About. Text: desktop left (over the shade facet), portrait bottom.
 Key light: moon upper right, `L = [0.55, -0.83]`.
 Hero effect (only one): crease lines surface on the mountain face (`creases` opacity 0 -> 1) as the camera pushes in.

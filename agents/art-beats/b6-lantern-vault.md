@@ -1,5 +1,70 @@
 # b6-lantern-vault
 
+## Direction C (overrides below)
+Family **ember**, low-key: a dark ember void lit only by the lanterns. Read `agents/art-bible.md` v3 first. The v2 body below is geometry reference (positions, sizes, ids, depths, gates, exits); its palette names, motion column, creature and density notes are superseded by this section.
+Treatment: **Schedule** (a DOM ruled parts-list table in the left calm zone). Hero kept: the lanterns ignite in a depth wave. Light: radial from the lantern cloud (1300, 560) / (540, 700).
+
+### Palette mapping (build `P` key -> token)
+| key | token | flag |
+|---|---|---|
+| void | em-950 | C2 |
+| vault-far | em-900 | C2 |
+| vault-far-2 | mix(em-900, em-800, .5) | C2 |
+| vault-mid | em-800 | C2 |
+| vault-mid-2 | mix(em-800, em-700, .5) | C2 |
+| vault-near | mix(em-950, em-900, .5) | C2 |
+| chain | em-700 | C2 |
+| gate | em-950 | C2 |
+| rim-lantern | em-500 (calm side rim mix 0.25) | |
+| lantern-deep | em-500 | |
+| lantern-body | em-300 | |
+| lantern-hot | em-200 | |
+| lamp | em-400 | |
+| lamp-core | em-100 | |
+| dust-warm | em-300 (mist only) | |
+| foreshadow | gr-300 opening with gr-600 peak silhouettes (b7's outside is graphite; the one cross-family opening) | |
+| shadow | sh-em | |
+`void` tiers: mix(em-950, em-400, .06 / .1 / .14). Unlit lanterns before ignition: em-800 body, em-900 ring. Gate tiers: em-950, em-900, mix(em-900, em-800, .5), rim toward em-600.
+
+### Structure
+- `vault-far`: the 4 tiers of 20 identical arches go: arches 20-50 px with neighbours differing >= 15% in width or >= 10% in gap, 1 slot in 5 blank or a `structure()` (k 0.25-0.35). Exit arch 90x140 at (1460, 520) unchanged (foreshadow inside; <= 2% of the canvas).
+- `lanterns-far`: 220 dots, r 2-4, random scatter (no grid); fine as is.
+- `lanterns-mid`, `lanterns-near`, `ledge-near` lanterns: **>= 4 lantern forms** (h/w 0.8, 1.2, 1.6, 2.0; slit counts 3 / 4 / 5 / 6 or lattice); neighbours differ in form and size >= 15%; string lengths varied.
+- `hanging-city`: the 16 inverted towers become `structures({ k: 0.5-0.8, minGap: 20, maxGap: 90 })` drawn upright and flipped about the ceiling line; windows per pilot `faceDetail` (warm em-200 behind only right of x 900).
+- `stalactites`: 5-7 clusters with gaps, lengths 40-260 varied; crystals 6 of different sizes (r 6-10).
+- `bridge`: the catenary bridge stays (one crafted object; regular planks allowed). Gatehouses 2 different kinds (k 0.6).
+- `pillars-mid`: niches of 3 sizes per pillar; `ruinWall` courses of varied heights.
+- `mist`: keep the warm band only (job: separates the bridge from the far cloud); cut the cool calm-side band.
+- Gates: pilot dressing (bible G4); `gate-r` keeps its 2 unlit lanterns (2 different forms).
+- **Cut layers:** `embers` (no job; the lantern sway is the ambient). 15 layers remain.
+
+### Motion (C)
+| layer | v2 | C |
+|---|---|---|
+| `lanterns-far`, `lanterns-mid`, `lanterns-near` | hero wave | **HERO** (ignite, far to near) |
+| `lanterns-mid`, `lanterns-near` | sway | **AMB 1: lantern sway** (the cloud is hung, not painted) |
+| `strings-near` | sway | static |
+| `mist` | drift(30) | static |
+| `embers` | highOnly; rise | cut |
+| `gate-r` chains | sway | static |
+Composer follow-up: drop the `embers` extra (ignored once the id is absent).
+
+### Creature
+Jellyfish cut. Nothing hosted it; its space in the cloud is filled by `lanterns-far` dots and 4-6 extra `lanterns-mid`.
+
+### Hatch
+None.
+
+### Calm zone and schedule
+- Desktop calm zone x 0-864, y 160-940: far vault arches, the hanging-city underside, `pillars-mid` x 120, `gate-l`. All C2 with this mapping; no lanterns, glows, crystals or lit windows inside it.
+- **Schedule bed** (DOM ruled table): x 80-820, y 220-900. No vertical chain or string lines inside the bed (they would read as table rules); the bed shows vault arches, the city underside and pillar courses only, adjacent fills <= 0.05 L apart.
+- Portrait calm zone y 1056-1920 (schedule bed x 60-1020, y 1100-1860): lower vault, `ledge-near-p`, pillar bases, no strings; no lanterns or glow below y 1000.
+
+### Keep (composer anchors)
+`lanterns-far`, `lanterns-mid`, `lanterns-near` (and `-p`, ignite and sway tracks), `strings-near`, `strings-near-p` (split), gates `gate-l`, `gate-r`, `gate-t-p`, `gate-b-p`.
+
+---
+
 Palette `lantern`. Section text: Skills. Text: desktop left, portrait bottom.
 Key light: radial from the lantern cloud centre **(1300, 560)** desktop / (540, 700) portrait. Rims use `rim-lantern`.
 Hero effect (only one): the lanterns ignite in a depth wave, far to near. `lanterns-far`, `lanterns-mid`, `lanterns-near` each go opacity 0 -> 1 in that order (stagger about 0.08 local t each); their glows ride with them. Structure is visible before ignition as dark cool silhouettes.

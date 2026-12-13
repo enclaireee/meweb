@@ -1,5 +1,83 @@
 # b0-outside
 
+## Direction C (overrides below)
+Family **graphite**; the window and its light are ember. Read `agents/art-bible.md` v3 first. The v2 body below is geometry reference (positions, sizes, ids, depths, gates, exits); its palette names, motion column, creature and density notes are superseded by this section.
+Treatment: **Annotation** (the name in the sky; a DOM leader from the window to the label; the DOM cutting plane A–A through the window, the promise of b2). Hero kept: the mist parts and the single window ignites.
+
+### Fixed points (contract)
+- The window stays **exactly** where it is: hole `arch(r, 1262, 570, 14, 20, 0.4)`, glow centre **(1262, 558)** desktop. `mountain`, `mountain-back` and `window-glow` stay shared with portrait through `place` `MP = { s: 0.9, x: 540 - 1240 * 0.9, y: 640 - 340 * 0.9 }`, which puts the portrait window at **(560, 836)**. The DOM cut line and leader are pinned to these points; do not move, rescale or re-place these three layers.
+- Exit aperture unchanged: (1262, 560) / (556, 830). Gates unchanged.
+
+### Palette mapping (build `P` key -> token)
+| key | token | flag |
+|---|---|---|
+| sky-top | gr-950 | C2 |
+| sky | mix(gr-950, gr-900, .5) | C2 |
+| sky-haze | gr-800 | C2 |
+| star | gr-200 (static; <= 0.5 opacity in the calm zone) | |
+| far-ridge-1 | gr-600 | C |
+| far-ridge-2 | gr-700 | C2 |
+| mid-ridge | mix(gr-800, gr-700, .5) | C2 |
+| pine-mid | gr-800 | C2 |
+| mountain-shade | gr-800 | C2 |
+| mountain | gr-700 | C2 |
+| mountain-lit | gr-500 | |
+| near-hill | gr-900 | C2 |
+| near-dark | gr-950 | C2 |
+| gate | gr-950 | C2 |
+| moon | gr-100 | |
+| moon-shade | gr-300 | |
+| mist | gr-400 | |
+| rim-cool | gr-400 | |
+| window | em-400 | |
+| window-core | em-200 | |
+| window-light | em-300 | |
+| shadow | sh-gr | |
+The existing `mix(mountain, mountain-lit, t)` facet stacks then land on the pilot's tones (shade about gr-800 -> gr-700, lit gr-700 -> gr-500). Gate tiers: gr-950, gr-900, mix(gr-900, gr-800, .5), rim toward gr-600.
+
+### Structure
+- `mountain`: outline through `harmonic(points, seed, 6, 220)` over the existing control points (apex (1240, 340), base x 980-1520); keep the two facets, the stacks and the zig-zag stair to the window. **Cut the 3 crease slits** (the old fold promise; the C promise is the DOM cut line). The 12 ledge pines become clusters of 1-4 with varied heights; the foot tower becomes one `structure()` (kind `tower`, k 0.45).
+- `range-far`: `ridgeH(..., A0 80, L0 500, step 10)`. The 3 peak towers -> 3 different kinds (`tower`, `spire`, `broken`, k 0.3); em-300 window dots on one of them only. Crest pines in clusters with gaps.
+- `range-mid`: `ridgeH(..., A0 45, L0 180)`. Aqueduct: 9 arches 18-34 px wide (no two neighbours within 15%), one broken span, piers 50-70 px. Crest pines: clusters of 1-5, heights 14-30 varied.
+- `clouds-far`: bump radii 0.6-1.4x, one bump in five dropped; underside `harmonic` A0 4, L0 90. Keep the bank across the lower moon edge.
+- `forest-mid`: hill `ridgeH(A0 30, L0 140)`. The 50 pines are no longer rows: clusters at 3 depths, heights 40-130, gaps 20-120 px. Ruin wall holes 3 different widths.
+- `near-hill`: `ridgeH(A0 30, L0 120)`; the 3 big pines get different heights (260 / 300 / 340) and leans (-3, +1, +4 deg).
+- `moon`: glow r 520 -> **r 300**, opacity 0.3 (keeps the cut-line corridor dark).
+- Gates: pilot dressing (bible G4), harmonic micro-edge.
+- **Cut layers:** `shafts` (no job once the moon is static; they crossed the cut-line corridor) and `dust`. 14 layers remain. The composer's leftover `shafts` / `dust` entries are harmless and should be dropped.
+
+### Motion (C)
+| layer | v2 | C |
+|---|---|---|
+| (DOM stars over `sky`) | twinkle | **AMB 1: stars twinkle** (the night is alive); baked stars static |
+| `window-glow` | hero + breathe | **HERO** (ignite) + **AMB 2: window flicker** (the one warm point) |
+| `mist-far` | drift(40) | **HERO** only (scroll: the bands part); no idle drift |
+| `moon` glow | breathe | static |
+| `clouds-far` | drift(30) | static |
+| `shafts` | breathe | cut |
+| `near-hill` pines | sway | static |
+| `dust` | highOnly | cut |
+| `gate-r` | sway | static |
+
+### Creature
+Owl-moth cut (the composer removes its overlay). Nothing in the scene hosted it.
+
+### Hatch
+None.
+
+### Calm zone, text and corridors
+- Calm zone x 0-864, y 160-940: all C2 with this mapping (sky, far-ridge-2, range-mid, forest-mid, near-hill, gate-l). far-ridge-1 (gr-600) stays right of x 900.
+- Name: composer rect x 500-1360, y 40-370 behind `range-far`: sky C2, stars <= 0.5, no cloud lit tiers lighter than gr-700 there.
+- Annotation bed x 580-1180, y 400-520 (label and leader knee): C2 only (sky, cloud bodies gr-800).
+- **Leader corridor** from (1262, 558) to the knee (1150, 470) and along y 470 to x 610: L <= 0.19.
+- **Cut-line corridor** x 880-1576, y 540-576 and the note above it (x 1250-1560, y 510-540): L <= 0.19 except the window itself (the lit facet gr-500 is fine; no gr-400 or lighter tiers, no moon halo, mist <= 0.10).
+- Portrait: cut-line corridor x 250-880, y 818-854; leader corridor from (560, 836) to (300, 1110) and left to x 150; label and note in the calm zone y 1056-1920 (C2).
+
+### Keep (composer anchors)
+`sky`, `sky-p`, `moon`, `clouds-far`, `range-far` (split), `range-mid`, `mist-far`, `valley`, `mountain-back`, `mountain`, `window-glow`, `forest-mid`, `near-hill`, `gate-l`, `gate-r` and their `-p` twins.
+
+---
+
 Palette `night`. Section text: name (portfolio intro). Text: desktop left, portrait bottom.
 Key light: moon upper right, `L = [0.55, -0.83]`; shadows fall down-left.
 Hero effect (only one): the mist bands drift apart and the single warm window ignites (`window-glow` 0 -> 1).

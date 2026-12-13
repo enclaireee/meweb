@@ -1,5 +1,71 @@
 # b5-understory
 
+## Direction C (overrides below)
+Family **ember** (a forest of warm paper; no green anywhere). Read `agents/art-bible.md` v3 first. The v2 body below is geometry reference (positions, sizes, ids, depths, gates, exits, the fork door rect); its palette names, motion column, creature and density notes are superseded by this section.
+Treatment: **Quiet** (the Projects text in the right calm zone, plus one DOM line by the fork door). Hero kept: the leaf curtains part. Light: radial from the canopy gap (700, 0) desktop / (540, 0) portrait; `L` per sheet = normalise(gap - centroid).
+
+### Palette mapping (build `P` key -> token)
+| key | token | flag |
+|---|---|---|
+| canopy-light | em-200 | |
+| leaf-far | em-300 | |
+| leaf-far-2 | mix(em-300, em-400, .5) | |
+| leaf-mid | em-400 | |
+| leaf-mid-2 | mix(em-400, em-500, .5) | |
+| moss | em-500 | |
+| leaf-near | em-600 (inside the calm zone use em-700) | C |
+| trunk | em-700 | C2 |
+| trunk-dark | em-800 | C2 |
+| stone-lit | em-400 | |
+| stone | mix(em-500, em-600, .5) | |
+| stone-dark | mix(em-800, em-700, .5) | C2 |
+| gate | em-950 | C2 |
+| dapple | em-100 | |
+| rim-green | em-200 (rename not required; it is the canopy rim) | |
+| firefly | em-200 | |
+| door-light | em-200 (core strip em-100, bible 11) | |
+| lamp | em-400 | |
+| void-hint | em-950 | C2 |
+| lantern-hint | em-300 (b6 foreshadow) | |
+| shadow | sh-em | |
+Fork door exactly per bible 11 (flap em-600, reverse em-700, opening em-200, core em-100, glow em-400 r 150 opacity 0.5 core em-200). Gate tiers: em-950, em-900, mix(em-900, em-800, .5), rim toward em-600.
+
+### Structure
+- `trunks-far`: 18 trunks with widths 14-30 and gaps 30-140, neighbours differing >= 15% in width or >= 10% in gap; tops lost in the canopy at different heights. Walkways and rope bridges at 3 different heights.
+- `canopy-far`: canopy edge `ridgeH(A0 40, L0 180, step 8)` underside; the 40 leaf holes in 6-8 clusters, sizes 8-30 varied.
+- `ruins-far`: the tower is one `structure(r, 'tower', 260, ..., 0.9)` with vines; aqueduct arches 4 different widths, one broken span.
+- `trunks-mid`: bark slits in 3 lengths; root flares differ per trunk.
+- `stone-arch`: unchanged geometry (exit (820, 650), the niche for the door). The `void-hint` opening keeps 5 `lantern-hint` dots, sizes 3-7 px and gaps varied. **Stag replacement:** in this layer, a broken column stump (w 60, h 170, base y 905, centre x 980; em-700 / em-800 tiers, em-500 rim toward the gap) and 3 fern clusters across x 860-1080, y 840-920 of different heights. Portrait: stump centre x 740, base y 1040, h 150; ferns x 640-820.
+- `roots-near`: ground `ridgeH(A0 30, L0 120, step 6)`; mossy stones of varied sizes.
+- Gates: pilot dressing (bible G4); fern fronds of different lengths, no regular frond rows.
+- **Cut layers:** none (15 layers; `fireflies` is re-baked).
+
+### Motion (C)
+| layer | v2 | C |
+|---|---|---|
+| `curtain-mid-l`, `curtain-mid-r` | hero part | **HERO** (unchanged) |
+| `fireflies` | highOnly (60 + 120 motes) | **AMB 1: fireflies at the door** (lead the eye to the door). Re-bake: 30-40 fireflies 3-4 px em-200 (opacity 0.5-0.9), no motes, inside x 300-760, y 500-750 only (portrait x 120-700, y 700-930). |
+| `fork-glow` | breathe + slow pulse | **AMB 2: door pulse** (the affordance, Build decisions) |
+| `shafts` | breathe | static (job: carry the gap light to the arch and door) |
+| `mist-far` | drift(30) | static (job: separates far trunks from mid trunks; opacity <= 0.2, <= 0.08 within 100 px of x 1100) |
+| `gate-l`, `gate-r` | sway | static |
+
+### Creature
+Stag cut. The space it held (between the arch and the calm zone) gets the column stump and fern clusters above; nothing else hosted it.
+
+### Hatch
+None.
+
+### Calm zone and door line
+- Desktop calm zone x 1100-1920, y 160-940: `trunks-mid` right three trunks, `curtain-mid-r`, `roots-near` right half, `gate-r`. C only, >= 85% C2 (trunk, trunk-dark, stone-dark, gate; leaf-near as em-700); no shafts, fireflies, glow or lantern dots.
+- **Door-line bed** (one DOM line next to the door): desktop x 380-900, y 760-830; portrait x 120-700, y 945-1010. Fills there L <= 0.10 (stone-dark, trunk, trunk-dark, ferns em-700); no fireflies or glow inside the bed (the fork glow r 150 around (494, 670) ends above y 760 at <= 0.10 effective).
+- Portrait calm zone y 1056-1920: undergrowth, `roots-near-p`, trunk bases in C2.
+
+### Keep (composer anchors)
+`curtain-mid-l`, `curtain-mid-r` (and `-p`, part tracks), `fireflies`, `fireflies-p`, `fork-door`, `fork-glow`, `roots-near`, `roots-near-p` (split), `mist-far` (shared `place`). Door rects unchanged: desktop x 446, y 590, w 96, h 160; portrait x 250, y 790, w 90, h 150.
+
+---
+
 Palette `understory`. Section text: Projects (list of all projects). The fork door to the projects lane lives here. Text: desktop right, portrait bottom.
 Key light: canopy gap top-left, `L = normalise((700, 0) - centroid)` (radial from (700, 0)).
 Hero effect (only one): a second pair of leaf curtains (`curtain-mid-l`, `curtain-mid-r`) parts after the gates, revealing the stone arch, the stag and the glowing door.

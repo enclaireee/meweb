@@ -1,47 +1,54 @@
 # b2-first-fold
 
-Palette `fold`. Section text: Education. Text: desktop left, portrait bottom.
-Key light: moon upper right `L = [0.55, -0.83]` for outside sheets; **seam light** radial from (1060, 560) for interior sheets.
-Hero effect (only one): the mountain face unfolds like origami doors (`flap-l`, `flap-r` rotateY outward, `flap-top` lifts away) and warm seam light floods out.
+## Direction C (overrides below): as built, the pilot
+`art/b2-first-fold/build.ts` is finished and is the reference for the Direction C look (previews `art/b2-first-fold/preview-{desktop,portrait}-{elevation,open,lit}.png`, board `agents/redesign/pilot/b2-pilot-board.jpg`). Do not re-bake it except for a bible fix. The v2 flap design (`flap-l`, `flap-r`, `flap-top`, `seam-light`, `seam-glow`, `interior-far`, ...) is retired and its body is removed from this brief (see git history).
+Treatment: **Quiet** (label "Section A–A", the heading, one Education line, its period). Signature: **Section A–A** (Build decisions e).
 
-## Geometry
-Uses the **shared outline from `b1-approach.md`** (same points, same seed `rng(1101)` / portrait `rng(1102)`, same seam and fold line). At rest the closed flaps are pixel-identical to b1 `face-l`, `face-r`, `face-top` (same detail, same seeds), so b1 -> b2 has no visible jump. The warm crack along the seam is drawn in `seam-light`, not on the flaps.
-Hinges (transform origin): `flap-l` `0% 50%` of its sprite (outer left edge), `flap-r` `100% 50%`, `flap-top` `50% 0%`. The engine has rotate, rotateY, scale, x, y, opacity only: `flap-top` lifts (y -260, rotate -8 deg) and fades.
+### Family and palette
+Graphite outside (sky, ranges, the mountain front, ground, mist, gates); ember inside (the hollow under the cut). `P` holds exactly the bible tokens: gr-950..gr-100, em-950..em-100, sh-gr, sh-em. Shadows: sh-gr on the outside, sh-em in the interior.
+- Shade face (`TSH`, all C2): tiers gr-900, gr-800, mix(gr-800, gr-700, .5), gr-700; strata mix(gr-800, gr-700, .15 -> .7); structures mix(gr-900, gr-800, .5); windows and vegetation gr-950; rim mix 0.25.
+- Lit face (`TLIT`): tiers gr-700, gr-600, mix(gr-600, gr-500, .5), gr-500; windows gr-900; vegetation gr-800; rim mix 0.5 toward gr-400.
+- Window: glow em-400 core em-300; halo em-400 at 0.38, frame em-300, core em-200, mullions em-700.
+- Interior unlit: radial fills em-950 -> em-900 -> em-800. Interior lit: radial em-700 -> em-600 -> em-500 -> em-400 -> em-300 -> em-200, brightest at the window.
+- Section: gr-800 fill, gr-500 hatch, gr-300 edge. Gates: gr-950, gr-900, mix(gr-900, gr-800, .5), rim gr-600.
 
-## Desktop 1920x1080
-- Calm zone: x 0-820, y 160-960 (narrowed: the interior core is right of the seam). Anything visible through the opening at x < 820 uses `interior-near` or calm night tokens.
-- Interior light core (brightest) centred (1060, 560), spans about x 880-1300.
-- Exit aperture: **(1060, 560)** (the warm core).
-- Gates: `gate-l` rest inner x 180-280, `gate-r` rest inner x 1660-1760, standard.
+### Geometry
+- Desktop outline `OUT_PTS` (asymmetric: steep stepped left flank, summit (968, 108), right-shoulder notch (1214, 374), lower secondary peak (1292, 298), base x 280-1640 at y 1010) through `harmonic(..., 4101, 8, 260)`. Lit/shade division `DIV_PTS` (x 960-1000) through `harmonic(..., 4201, 6, 180, 0, 8)`.
+- Portrait: `mapP(x, y) = [615 + 0.78 (540 + 0.94 (x - 960) - 615), 260 + 1.444 (y - 110)]` (b1's portrait mapping narrowed 0.78 about the window x); seeds 4107 / 4207.
+- Window = the cut height and the dive point: desktop centre **(1040, 600)**, 56x80; portrait **(615, 968)**, 60x86. Cut y_c = 600 / 968; section band 22 / 24 px above it; rock shell 46 / 50 px.
 
-| d | id | z | content | fills | fx | motion |
-|---|---|---|---|---|---|---|
-| 0 | `sky` | 0 | as b1 (3 bands, corner stars) | sky-top, sky, sky-haze; star | | |
-| 1 | `range-far` | 0.1 | as b1 `range-far` (same seed) | far-ridge-1, far-ridge-2 | S2/5, R | |
-| 2 | `interior-far` | 0.15 | clipped to the outline: a light tunnel, `stack` 5 concentric tiers around (1060, 560), dark at the outline, bright at the core; tiny arch rows (12-20 px holes) on tier 3 | interior-near, interior, interior-mid, interior-far, seam-core | S5/40, H | |
-| 3 | `interior-arches` | 0.2 | 3 receding arcades (arches 60-180 px, each frame `stack` 3), a thin `bridge` at y 700 (x 760-1360, 9 arches), tiny `stairs`, 2 tiny `tower`s 30-50 px | interior, interior-mid, interior-far | S3/8, R (radial) | |
-| 4 | `interior-near` | 0.25 | ragged cave lip just inside the outline with hanging `roots` and `vine`s against the light | interior-near, mix(interior-near, interior, .25) | S3/10, R (radial), I | sway(0.5, 50% 0%) |
-| 5 | `seam-light` | 0.3 | seam crack along x 960 (w 3 px closed look, plus a 40 px wide seam sheet behind the flaps y 150-1000) + 4 `shaft`s fanning toward the viewer (+/-25 deg) from (1060, 560), right-biased | seam 0.9; shafts seam 0.25 | | |
-| 6 | `seam-glow` | 0.3 | `glow` (1060, 560) r 420 | lamp, core seam-core, 0.6 | G | breathe(0.85-1) |
-| 7 | `flap-l-back` | 0.35 | reverse of the left flap revealed at the hinge when open: slim trapezoid along the left outline (x 300-520), 4 fold ribs as stacked strips | flap-back, mix(flap-back, flap-lit, .3) | S2/6, R (radial) | composer fades in with the open |
-| 8 | `flap-r-back` | 0.35 | mirror along the right outline (x 1400-1620) | flap-back, mix(flap-back, flap-lit, .4) | S2/6, R | same |
-| 9 | `flap-l` | 0.4 | = b1 `face-l` | as b1 `face-l` | S4/14, R, I | hero: rotateY 0 -> -72 deg |
-| 10 | `flap-r` | 0.4 | = b1 `face-r` (window hole, window-light behind it baked into this layer) | as b1 `face-r` | S4/14, R, I, H | hero: rotateY 0 -> +72 deg |
-| 11 | `flap-top` | 0.4 | = b1 `face-top` | as b1 | S3/12, R, I | hero: lift and fade |
-| 12 | `ground` | 0.6 | foot of the mountain y 940-1080: 40 `pine`s, ruined stair foot, small `ruinWall` with 2 holes | near-hill, near-dark, pine-mid | S3/12, R, I | |
-| 13 | `mist` | 0.55 | base mist (0.25 right of x 820, 0.08 left), `scatter` 100 warm motes near the seam (x 900-1400) | mist; motes seam 0.4-0.8 | | drift(40); motes highOnly |
-| 14 | `gate-l` | 1 | as b1 `gate-l` (rock + boughs), re-seeded | gate, near-dark, mix(near-dark, rim-cool, .12) | S3/16, R(0.25), I | |
-| 15 | `gate-r` | 1 | rock + pines; inner rim mixes toward flap-lit (warm spill) | gate, near-dark, mix(near-dark, flap-lit, .25) | S3/16, R, I | |
+### Layers (desktop; portrait = same id + `-p`, except `sky`, shared with `place` s 1.8)
+| d | id | content | job |
+|---|---|---|---|
+| 0 | `sky` | 5 bands gr-950 -> gr-800; 2 static star groups gr-200 at 0.35 / 0.5 in the top corners | ground of the night |
+| 1 | `range-far` | 4 `ridgeH` ranges (A0 70-100, L0 520) in gr-700 / gr-600 tiers, pines gr-800, a windowed tower and a column stump | depth, scale |
+| 2 | `interior` | the hollow above the cut, unlit: 4 recession tiers, varied arcades, towers, columns, terraces with stairs, ruins, pines, ferns, a bridge, hanging roots and vines | revealed by the lift |
+| 3 | `interior-lit` | same geometry and rect, lit ember from the window | the Light phase |
+| 4 | `glow` | window glow r 420 (portrait 380) em-400 core em-200 + core r 0.3x, clipped to the outline above the cut | the Light phase |
+| 5 | `section` | hatched cut rock: shell ring + band at the cut | the section face |
+| 6 | `front-lower` | the front below the cut (TSH / TLIT tiers + `faceDetail`), window | stays |
+| 7 | `front-upper` | the lid above the cut; overlaps 2 / 3 px below y_c | lifts away |
+| 8 | `ground` | two `ridgeH` hills, pines, stair foot, ruin wall | foot of the mountain |
+| 9 | `mist` | gr-400 at 0.07-0.2, only below y 820 (portrait 1450) | separates the foot |
+| 14 | `gate-l` | pilot gate dressing | aperture |
+| 15 | `gate-r` | pilot gate dressing | aperture |
+12 layers. `front-upper` and `front-lower` bake at effective scale 1 so the cut lands on a pixel edge; `interior` and `interior-lit` share one rect.
 
-## Portrait 1080x1920
-- Calm zone: y 1056-1920. Interior below y 1056 uses only `interior-near`. Tunnel core **(560, 910)**.
-- Mountain pieces on the portrait outline (seed `rng(1102)`), redrawn `-p`: `interior-far-p`, `interior-arches-p` (3 tiers stacked vertically y 500-1000), `interior-near-p`, `seam-light-p`, `flap-l-back-p`, `flap-r-back-p`, `flap-l-p`, `flap-r-p`, `flap-top-p` (= b1 portrait pieces), `ground-p` (y 1560-1920), `mist-p`.
-- Shared with `place`: `sky` (s 1.8), `range-far` (as b1 portrait), `seam-glow` (to (560, 910)).
-- Exit aperture: **(560, 910)**.
-- Gates: `gate-l-p` / `gate-r-p`, standard.
+### Hero, motion, creatures
+- **HERO (signature):** Cut (DOM chain line at y_c, scaleX 0 -> 1), Lift (`front-upper` translates up and rotates -4 deg about its bottom-left, fades), Light (`interior-lit` and `glow` fade in, the glow grows from the window), Drop (dive into the window). Reduced motion: frozen before the lift; the same reveal by opacity only.
+- **AMB:** none.
+- Creatures: none.
 
-## Scale cues
-Interior arches 12-20 px seen through the seam; bridge arches 10 px; towers 30-50 px; 900 px flaps around them.
+### Hatch (the reference)
+`section`: shell ring + the band above the cut, fill gr-800, hatch gr-500 at 45 deg, gap 9 px / width 1.6 (portrait 12 / 2), edge gr-300 2 px (portrait 2.4) round joins. This is the only beat whose hatched area exceeds the 8% cap.
 
-## Budget
-<= 420 KB both compositions. Interior layers scale 0.75 (behind glow), flaps scale 1.
+### Gates, exit, calm zone (as built)
+- Gates: rest inner edge `gate-l` x 180-280, `gate-r` x 1485-1585 desktop; `gate-l-p` x 110-200, `gate-r-p` x 880-970 portrait. Bleed -800 / 2720 (portrait -560 / 1640). The build checks >= 80 px overlap at the full shift (700 / 460); the composer closes 430 / 260.
+- Exit / dive point: **(1040, 600)** / **(615, 968)**, the window.
+- Calm zone: desktop x 0-820, y 160-960 (sky and the TSH shade face, all C2); the Quiet block sits top-left (about x 115-690, y 160-450, over gr-950 sky). Portrait y 1056-1920.
+
+### Accepted deviations from bible v3 (pilot)
+Interior sheets use radial gradient fills; gates use +/-4 px edge jitter instead of a harmonic micro-edge; `gate-r` rests left of the standard 1580-1720.
+
+### Keep (composer anchors)
+`interior`, `interior-lit`, `glow`, `section`, `front-lower`, `front-upper` (and `-p`): the composer locks their dolly and parallax together.

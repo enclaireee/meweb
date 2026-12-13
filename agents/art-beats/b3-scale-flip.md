@@ -1,5 +1,69 @@
 # b3-scale-flip
 
+## Direction C (overrides below)
+Family **ember** (first full ember beat; the window light of b2 became the hall). Read `agents/art-bible.md` v3 first. The v2 body below is geometry reference (positions, sizes, ids, depths, gates, exits); its palette names, motion column and density notes are superseded by this section.
+Treatment: **Title block** (a DOM ruled box in the right calm zone: role, place, period, one-sentence note). Hero kept: deep axial dolly down the hall. Light: radial from VP (720, 520) / (540, 640); `L` per sheet = normalise(VP - centroid); shadow offsets per bible 3.2 bands.
+
+### Palette mapping (build `P` key -> token)
+| key | token | flag |
+|---|---|---|
+| vault-glow | em-200 | |
+| vault-far | em-300 | |
+| vault-far-2 | mix(em-300, em-400, .4) | |
+| vault-mid | mix(em-400, em-500, .5) | |
+| vault-mid-2 | em-500 | |
+| vault-near | em-600 (inside the calm zone use em-700) | C |
+| rock-mid | em-700 | C2 |
+| rock | em-800 | C2 |
+| rock-dark | em-900 | C2 |
+| gate | em-950 | C2 |
+| sun | em-100 | |
+| vellum | em-200 | |
+| rim-warm | em-200 (near VP), em-300 elsewhere; calm side rim mix 0.25 toward em-500 | |
+| lamp | em-300 | |
+| lamp-core | em-100 | |
+| dust | em-200 (ember specks, see Motion) | |
+| shadow | sh-em | |
+Gate tiers: em-950, em-900, mix(em-900, em-800, .5), rim toward em-600.
+
+### Structure
+- `arcade-far`: the 3 tiers of 14 identical arches go. Each tier = arches 24-40 px wide with neighbours differing >= 15% in width or >= 10% in gap, 1 in 5 slots filled by a `structure()` (far k 0.25-0.35, kinds varied) or left as blank wall. Exit arch 80x120 at VP unchanged and the brightest value (em-200 behind, em-100 core strip).
+- `bridge-far`: the 11 arches stay (one crafted object). Gatehouses: two different kinds (`tower` and `gate`, k 0.3). Lantern dots: 6, gaps varied 60-180 px.
+- `arcade-left`: the 5 receding arches keep their size progression; window holes per pilot `faceDetail` (bible D11).
+- `wall-right` (calm): replace the 5 identical balconies with 5 tiers built by `structures({ k: 0.5-0.7, minGap: 20, maxGap: 90 })` per tier, C2 fills only (em-900 / em-800 / em-700); 40 windows per `faceDetail`, holes em-950. Stair runs: 3 of different lengths and pitch.
+- `floor-terraces`: terrace edges `ridgeH(A0 30, L0 160, step 6)`; 18 trees as clusters of 1-4, heights 20-50 varied >= 15%. The light river (em-200, 0.7) stays left of x 1000.
+- `columns`: 3 columns already differ in size; capitals of 3 different profiles. The x 1180 column uses em-800 / em-700 only.
+- `ceiling`: ribs vary in width (14-30 px); `stalactites` in 4-6 clusters with gaps, lengths 30-140 varied.
+- `rock-near`, `stairs-near`: edges `ridgeH(A0 30, L0 120, step 6)`; balusters on the broken balustrade differ in height (missing ones allowed); em-800 / em-900 only.
+- Gates: the ragged threshold-ring halves stay (oversize bleed), dressed per bible G4: harmonic inner lip A0 5, L0 80, root tips and broken stones varied.
+- **Cut layers:** `mist-far` (no job: the axial dolly and the light tiers already separate the far arcade from the floor). 15 layers remain.
+
+### Motion (C)
+| layer | v2 | C |
+|---|---|---|
+| all layers | dolly | **HERO** (deep axial dolly, composer) |
+| `dust` | highOnly motes | **AMB 1: rising embers** (the scale of the interior). Re-bake as 60-90 ember specks 2-5 px (em-200 / em-300, opacity 0.4-0.8), x 200-1000, varied size and gap; the composer gives the layer a slow rise. `dust-p`: specks only above y 1000. |
+| `shafts` | breathe | static (job: carries the oculus light to the floor; id kept as composer anchor) |
+| `mist-far` | drift(30) | cut |
+| `roots-near` | sway | static |
+The composer's separate motes `Particles` on `shafts` would be a second particle effect: drop them (composer follow-up); the rising embers are the one ambient.
+
+### Creature
+None (v2 had none).
+
+### Hatch
+None.
+
+### Calm zone and title block
+- Desktop calm zone x 1056-1920, y 160-940: `wall-right`, the x 1180 column, the right part of `ceiling` and the top of `stairs-near`. C only, >= 85% C2; vault-near (em-600) only as details <= 40 px on em-700; no shafts, embers, lanterns or em-300+ rims inside it.
+- Title block bed (DOM ruled box): x 1180-1840, y 560-900. Under it only em-900 / em-800 / em-700 fills with tiny em-950 windows; adjacent fills differ <= 0.05 L.
+- Portrait calm zone y 1056-1920 (title block bed x 80-1000, y 1300-1800): lower terraces, `stairs-near-p`, `rock-near-p` in C2; no river below y 1056.
+
+### Keep (composer anchors)
+`shafts`, `shafts-p` (particle anchor), `dust`, `dust-p`, `rock-near` (split), `roots-near-p` (split), all other ids at their depths; gates `gate-l`, `gate-r`, `gate-l-p`, `gate-r-p` with the oversize bleed.
+
+---
+
 Palette `hall`. Section text: Experience (part 1). Text: desktop right, portrait bottom.
 Key light: radial from the hall's far end (vanishing point) **VP (720, 520)** desktop / (540, 640) portrait.
 Hero effect (only one): deep axial dolly down the hall. The gates here are the two halves of the ragged threshold ring just passed; with the steepest z spread of any beat, near columns and ceiling fly past while the far arcade barely moves.

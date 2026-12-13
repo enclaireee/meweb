@@ -1,5 +1,72 @@
 # b4-inner-sun
 
+## Direction C (overrides below)
+Family **ember**. Read `agents/art-bible.md` v3 first. The v2 body below is geometry reference (positions, sizes, ids, depths, gates, exits); its palette names, motion column, creature and density notes are superseded by this section.
+Treatment: **Annotation** (a DOM datum line with leaders in art space, left calm zone). Hero kept: the two ray rings counter-rotate with scroll. Light: radial from the sun (1300, 380) / (540, 520); `L` per sheet = normalise(sun - centroid).
+
+### Palette mapping (build `P` key -> token)
+| key | token | flag |
+|---|---|---|
+| vault-glow | em-200 | |
+| vault-far | em-300 | |
+| vault-far-2 | mix(em-300, em-400, .4) | |
+| vault-mid | mix(em-400, em-500, .5) | |
+| vault-mid-2 | em-500 | |
+| vault-near | em-600 (inside the calm zone use em-700) | C |
+| rock-mid | em-700 | C2 |
+| rock | em-800 | C2 |
+| rock-dark | em-900 | C2 |
+| gate | em-950 | C2 |
+| sun | em-100 | |
+| vellum | em-200 | |
+| rim-warm | em-200 on sun-facing edges; calm side rim mix 0.25 toward em-500 | |
+| lamp | em-300 | |
+| lamp-core | em-100 | |
+| dust | (cut) | |
+| foreshadow | em-300 opening with em-800 pine silhouettes (b5 is ember: the opening reads as the warm understory) | |
+| shadow | sh-em | |
+Gate tiers: em-950, em-900, mix(em-900, em-800, .5), rim toward em-600 (calm-side `gate-l` rim mix 0.25).
+
+### Structure
+- `ribs-far`: coffer holes stay a regular row inside each rib (one crafted object), but each rib gets its own coffer size (10x16, 12x20, 8x13).
+- `city-far`: the 14 towers become `structures({ x0: 1000, x1: 1920, baseY: per terrace, k: 0.3-0.4, n: 14, minGap: 10, maxGap: 60 })` over 3 terrace lines; pines/trees in clusters of 1-5. Exit arch 70x100 at (1660, 800) unchanged.
+- `cliff-city` (calm): silhouette `harmonic(A0 8, L0 260)`; 120 windows per pilot `faceDetail` (holes em-950, never a grid); the 9 terraces carry `structures({ k: 0.5-0.7, minGap: 20, maxGap: 90 })` in em-900 / em-800 / em-700 only; 6 stair runs of different lengths; 4 bridges of different spans. Sun-facing edge (x > 864) rim toward em-300.
+- `terraces`: edges `ridgeH(A0 35, L0 160, step 6)`; 4 column stumps of 4 heights (>= 15% apart); ruin fragments via `structure(r, 'broken', ...)`.
+- `sun-core`: the 24 punched holes stay (crafted disc). 3 cords stay.
+- `light-pool`: stays without the heron (it marks where the sun's light lands and grounds the shafts). The 8 ripple slits get varied lengths.
+- `shafts`: 5 shafts kept static; job: tie the sun to the pool. Clipped before x 880.
+- `rock-near`: edge `ridgeH(A0 30, L0 120, step 6)`; carries the one hatch band (below).
+- Gates: pilot dressing (bible G4); `gate-l` keeps its hanging roots, static.
+- **Cut layers:** `dust` (no ambient job here; the sun turn is the motion). 15 layers remain.
+
+### Motion (C)
+| layer | v2 | C |
+|---|---|---|
+| `sun-rays-outer`, `sun-rays-inner` | hero rotate | **HERO** (scroll counter-rotation) + **AMB 1: slow sun turn** (the one moving form; idle rotate 200 s / 140 s, opposite senses) |
+| `sun-halo`, `sun-core` glow | breathe | static |
+| `mist-far` | drift(30) | static (job: separates the far city from the terraces; <= 0.2) |
+| `light-pool` | breathe | static |
+| `shafts` | breathe | static |
+| `dust` | highOnly | cut |
+| `gate-l` roots | sway | static |
+Composer follow-ups: drop the motes `Particles` and the idle drift on `mist-far(-p)`.
+
+### Creature
+Heron cut. The light pool and the waterfall strands stay (their job is the light landing, not the heron); nothing else hosted it.
+
+### Hatch (one band)
+`rock-near` desktop only: its front face y 1010-1080, x 0-1920 is the foreground section, the floor the viewer stands on cut by the picture plane. Fill em-800, `hatch` em-500, angle 45, gap 9, width 1.6; one em-300 edge, 2 px, along the top of the band only. About 6.5% of the canvas (cap 8%). Below the calm zone (y > 940), so no conflict. Portrait: none (`gate-b-p` covers that strip).
+
+### Calm zone and annotation
+- Desktop calm zone x 0-864, y 160-940: `cliff-city`, `gate-l`, the left of `rock-near` above y 940. C only, >= 85% C2; no shafts, pool, glow or em-300+ rims inside it.
+- **Annotation bed and leader corridor:** the datum line, levels and leaders stay inside x 40-860, y 280-360 (and the text below them to y 700); all C2 there. No leader reaches the sun: the halo and rays are far above L 0.19.
+- Portrait calm zone y 1056-1920: lower terraces, cliff bases, `rock-near-p` in C2; datum and leaders inside x 80-1000, y 1100-1180.
+
+### Keep (composer anchors)
+`sun-rays-outer`, `sun-rays-inner` (and `-p` placements, rotate origin = sun centre), `mist-far`, `mist-far-p`, `rock-near` (split), `rock-near-p` (split), `dust` ids may be absent (extras ignored); gates `gate-l`, `gate-r`, `gate-t-p`, `gate-b-p`.
+
+---
+
 Palette `hall`. Section text: Experience (part 2). Text: desktop left, portrait bottom.
 Key light: radial from the sun **(1300, 380)** desktop / (540, 520) portrait.
 Hero effect (only one): the paper sun's two ray rings counter-rotate with scroll (`sun-rays-outer` rotate -20 deg, `sun-rays-inner` +30 deg over the beat); the core stays still.
