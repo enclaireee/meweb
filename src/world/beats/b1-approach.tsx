@@ -1,112 +1,113 @@
 'use client';
-// b1: the paper mountain up close. Choreography from ../transitions. Hero: the crease lines surface on the face.
-// Text: "About" set huge in the sky behind the mountain's shoulder, then one editorial sentence that rises in line by
-// line (masked rows) and leaves the same way. Idle: stars twinkle, the mist drifts.
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+// b1: the graphite mountain up close (Direction C, "Section A–A"). Choreography from ../transitions (dolly toward
+// the lit window and dive into it into b2, since b1 has no opening on its face).
+// Hero scroll motion: the moon (with its glow locked to it) sets behind the right shoulder (y 0 -> +320).
+// Text (Notes): a numbered column in the calm zone (desktop left, portrait bottom) using the T1 type roles.
+// Idle (Build decisions e, 1 effect): cloud drift only (depth cue while the camera is still).
+import type { CSSProperties } from 'react';
 import type { BeatDef, Comp, LayerDef, Track } from '@/engine';
-import { scenes } from '@/content';
+import { beats, scenes } from '@/content';
 import manifest from '../../../public/art/b1-approach/manifest.json';
-import { Particles } from '../Ambient';
-import { useLang, useT } from '../lang';
-import { At, Kicker, Ln, SectionHeading } from '../SceneText';
-import { onLayer, world } from '../transitions';
+import { useT } from '../lang';
+import { At, Ln } from '../SceneText';
+import { merge, world } from '../transitions';
 
 const SCREENS = 1.4;
-const A = 0.2, W = 0.42; // sentence slot (local t): after the gates part, gone before the dive
+const s = scenes.b1;
 
-/** The sentence as masked rows: every word is a clip mask, words on one rendered line share a cascade index.
- *  *Emphasis* words are italic. Line indices are measured on mount/resize (never per frame). */
-function Sentence() {
+// Notes column slot (local t): enters after the gates part (0.214), leaves before the dive finishes.
+// Rest and reduced-motion still share the mid-slot point, where all three notes are fully settled and visible.
+const TXT = { a: 0.2, d: 0.05, w: 0.42 };
+const REST = TXT.a + (TXT.d + TXT.w) / 2;
+
+// Focus = lit window centre from manifest.json (window-glow rect centre):
+// desktop (852 + 376.4/2, 412 + 376.4/2) -> [1040, 600]; portrait (408.2 + 414/2, 761.2 + 414/2) -> [615, 968].
+// Matches b2's window centre so the dive hands straight into Section A–A.
+const FOCUS: Record<Comp, [number, number]> = {
+  desktop: [1040, 600],
+  portrait: [615, 968],
+};
+
+// Hero motion: the moon sets behind the right shoulder over the visible span of the beat.
+const moonSet: Track = [
+  { at: 0.15, y: 0 },
+  { at: 0.85, y: 320, ease: 'inOut' },
+];
+
+function compose(c: Comp) {
+  const cloudsId = c === 'portrait' ? 'clouds-p' : 'clouds';
+  const extra: Record<string, LayerDef> = {
+    'moon-edge': { track: moonSet },
+    'moon-glow': { track: moonSet },
+    [cloudsId]: {
+      track: [{ at: 0, x: 0 }, { at: 1, x: -80 }],
+      live: { className: 'amb-drift-c', style: { '--amb-dur': '30s', '--amb-x': '28px' } as CSSProperties },
+    },
+  };
+  const out = world(manifest, c, SCREENS, { focus: FOCUS[c], close: c === 'desktop' ? 430 : 260, extra });
+  // Lock moon-glow to moon-edge's dolly scale and parallax so the halo stays concentric as the moon sets.
+  const L = out.layers!;
+  const edge = L['moon-edge'];
+  const glow = L['moon-glow'];
+  if (edge && glow) {
+    const own = glow.track?.filter((k) => k.scale === undefined) ?? [];
+    const dolly = edge.track?.filter((k) => k.scale !== undefined) ?? [];
+    glow.track = merge(own, dolly);
+    glow.parallax = edge.parallax;
+  }
+  return out;
+}
+
+const desktop = compose('desktop');
+const portrait = compose('portrait');
+
+/** Notes (Direction C): drawing-sheet notes column with label, heading and three numbered notes. */
+function Notes() {
   const t = useT();
-  const box = useRef<HTMLSpanElement>(null);
-  const str = t(scenes.b1.sentence);
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const assign = () => {
-      let top = NaN, row = -1;
-      for (const w of el.querySelectorAll<HTMLElement>('[data-w]')) {
-        if (w.offsetTop !== top) { top = w.offsetTop; row++; }
-        w.style.setProperty('--i', String(1 + row));
-      }
-    };
-    assign();
-    const ro = new ResizeObserver(assign);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [str]);
-  const words = str.split('*').flatMap((chunk, c) => chunk.split(' ').filter(Boolean).map((w) => ({ w, on: c % 2 === 1 })));
   return (
-    <span ref={box} className="block">
-      {words.map(({ w, on }, j) => (
-        <span key={j}>
-          <span data-w="" className="ln ln-w" style={{ '--i': 1 } as CSSProperties}>
-            <span className={`ln-in ${on ? 'italic text-[#ffdcaa]' : ''}`}>{w}</span>
+    <div aria-hidden className="beat-text grid text-drafting">
+      <At a={TXT.a} d={TXT.d} w={TXT.w} k="one" className="col-start-1 row-start-1 flex flex-col">
+        <Ln i={0}>
+          <span className="role-label flex items-center gap-3 text-gr-200">
+            <span className="h-0.5 w-6 shrink-0 bg-datum" />
+            {t(s.notesLabel)}
           </span>
-          {j < words.length - 1 ? ' ' : ''}
+        </Ln>
+        <Ln i={1}>
+          <span className="role-head block pt-2.5 portrait:pt-1.5">{t(beats['b1-approach'].line)}</span>
+        </Ln>
+        <span className="mt-4 flex flex-col gap-3 portrait:mt-2.5 portrait:gap-2">
+          {s.notes.map((note, i) => (
+            <Ln key={i} i={2 + i}>
+              <span
+                className={`grid grid-cols-[1.5rem_1fr] items-baseline gap-x-2.5 border-t pt-3 portrait:pt-2 ${
+                  i === 0 ? 'border-drafting/30' : 'border-drafting/20'
+                }`}
+              >
+                <span className="role-meta text-gr-300">{i + 1}.</span>
+                <span className="role-body text-pretty text-drafting">{t(note)}</span>
+              </span>
+            </Ln>
+          ))}
         </span>
-      ))}
-    </span>
+      </At>
+    </div>
   );
 }
-const text = (
-  <At a={A} d={0.05} w={W} k="one" className="block w-[min(43vw,40rem)] portrait:w-[84vw]">
-    <div aria-hidden className="beat-text flex flex-col gap-4">
-      <Ln i={0}><Kicker slug="b1-approach" /></Ln>
-      <p className="font-display text-[clamp(1.4rem,2.7vw,3rem)] leading-[1.14] portrait:text-[clamp(1.3rem,5.4vw,2.2rem)]">
-        <Sentence />
-      </p>
-    </div>
-  </At>
-);
-// "Tentang" is longer than "About": a smaller size keeps it clear of the right-hand sheet.
-function Heading({ en, id, align }: { en: string; id: string; align?: 'center' }) {
-  const { lang } = useLang();
-  return <SectionHeading slug="b1-approach" size={lang === 'id' ? id : en} align={align} className="text-[#ece4d2]" />;
-}
-const heading = <Heading en="text-[24cqw]" id="text-[19cqw]" />;
-const headingP = <Heading en="text-[21cqw]" id="text-[16cqw]" align="center" />;
-
-const extra: Record<string, LayerDef> = {};
-for (const s of ['', '-p']) {
-  extra[`creases${s}`] = { track: [{ at: 0.12, opacity: 0 }, { at: 0.55, opacity: 1, ease: 'inOut' }] };
-  extra[`clouds${s}`] = { track: [{ at: 0, x: 0 }, { at: 1, x: -80 }] };
-}
-extra.mist = { live: { className: 'amb-drift-c', style: { '--amb-dur': '30s', '--amb-x': '50px' } as CSSProperties } };
-const comp = (c: Comp, focus: [number, number]) => world(manifest, c, SCREENS, { focus, close: c === 'desktop' ? 430 : 260, extra });
-const desktop = comp('desktop', [960, 560]);
-const portrait = comp('portrait', [540, 910]);
-
-// The heading rises in once the gates part and sinks away before the dive.
-const headT: Track = [{ at: 0.1, y: 50, opacity: 0 }, { at: 0.115, y: 45, opacity: 1 }, { at: 0.22, y: 0, ease: 'out' }, { at: 0.6, y: 0 }, { at: 0.7, y: 40, opacity: 1, ease: 'in' }, { at: 0.705, y: 40, opacity: 0 }];
-const starsT: Track = [{ at: 0, opacity: 1 }, { at: 0.6, opacity: 1 }, { at: 0.72, opacity: 0 }];
-const stars = (c: typeof desktop, sky: string, rect: { x: number; y: number; w: number; h: number }) => [
-  { ...onLayer(c, sky, rect, <Particles sprite="star-glint" n={8} kind="twinkle" seed={21} size={[0.7, 1.4]} lite />, { behind: true, track: starsT }) },
-  { ...onLayer(c, sky, rect, <Particles sprite="star-glint" n={8} kind="twinkle" seed={34} size={[0.5, 1]} dur={[3.5, 6]} />, { behind: true, track: starsT }), highOnly: true },
-];
+const notes = <Notes />;
 
 export const b1Approach: BeatDef = {
   slug: 'b1-approach',
   screens: SCREENS,
-  rests: [A + (0.05 + W) / 2], // mid-sentence: fully in
+  still: REST,
+  rests: [REST],
   manifest,
   desktop: {
     ...desktop,
-    split: 'face-back',
-    overlays: [
-      ...stars(desktop, 'sky', { x: 100, y: 20, w: 1700, h: 420 }),
-      onLayer(desktop, 'face-back', { x: 335, y: 100, w: 560, h: 290 }, heading, { behind: true, track: headT }),
-      { node: text, className: 'left-[8vw] top-[38vh]' },
-    ],
+    overlays: [{ node: notes, className: 'left-[6vw] top-[max(5.5rem,15vh)] w-[min(36vw,30rem)]' }],
   },
   portrait: {
     ...portrait,
-    split: 'face-back-p',
-    overlays: [
-      ...stars(portrait, 'sky', { x: 100, y: 120, w: 880, h: 600 }),
-      // Portrait: the paper label is pinned in front; behind, the pine and the mountain edge each cut off a letter.
-      onLayer(portrait, 'face-back-p', { x: 130, y: 440, w: 300, h: 150 }, headingP, { track: headT }),
-      { node: text, className: 'left-[8vw] bottom-[8svh]' },
-    ],
+    overlays: [{ node: notes, className: 'left-[6vw] right-[6vw] bottom-[max(3.5rem,6svh)] max-w-[34rem]' }],
   },
 };

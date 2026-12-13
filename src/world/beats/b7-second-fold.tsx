@@ -1,40 +1,60 @@
 'use client';
-// b7: the inner mountain unfolds onto dawn (the colour flip). Choreography from ../transitions. Flaps hinge on their outer edge, as in b2.
+// b7: the inner mountain unfolds onto graphite outside ("Second Fold", Direction C).
+// Hero: the ember cave flaps hinge open onto the graphite horizon as the seam light flashes and gives way.
+// Idle (Build decisions e, 1 effect): whale glide only (the sole remaining creature, redrawn in graphite).
+// Text (Annotation): awards hung on hairline leaders tied to the fold crease in the right/bottom calm zone.
 import type { CSSProperties } from 'react';
 import type { BeatDef, Comp, Keyframe, LayerDef } from '@/engine';
-import { scenes } from '@/content';
+import { beats, scenes } from '@/content';
 import manifest from '../../../public/art/b7-second-fold/manifest.json';
 import whale from '../../../public/art/creatures/whale/manifest.json';
 import { Creature } from '../Creature';
-import { useLang, useT } from '../lang';
-import { At, Kicker, Ln, SectionHeading } from '../SceneText';
-import { onLayer, world } from '../transitions';
+import { useT } from '../lang';
+import { At, Ln } from '../SceneText';
+import { world } from '../transitions';
 
-// Text: the whale's wake. Each award is a glowing mote it leaves on the dark cavern wall, a streak of
-// light trailing back toward it, lit one by one as it swims in. The wake bends as it trails off.
-const glow = '[text-shadow:0_0_12px_rgb(150_215_255/0.85),0_0_30px_rgb(110_180_255/0.5),0_2px_8px_rgb(0_0_25/0.8)]';
-const drift = ['0vw', '3.5vw', '5.5vw', '4.5vw'];
-const OUT = 0.68; // awards leave here (the dive starts at 0.727)
-function Awards() {
+const SCREENS = 2.2;
+const IN = 0.28;
+const OUT = 0.68; // awards leave before the dive starts (0.727)
+const REST = 0.6;
+
+/** Annotation (Direction C): awards set in the calm zone with clean leaders back toward the fold crease, no box. */
+function AwardsAnnotation() {
   const t = useT();
   return (
-    <div aria-hidden className={`beat-text flex flex-col gap-[3vh] text-[#f2faff] portrait:paper-card portrait:gap-4 portrait:text-[#2a2118] ${glow}`}>
-      <At a={0.3} d={0.04} w={OUT - 0.3} k="one" className="block"><Ln i={0}><Kicker slug="b7-second-fold" /></Ln></At>
-      <ol className="flex flex-col gap-[3.2vh] portrait:gap-4">
+    <div aria-hidden className="beat-text pointer-events-none flex flex-col text-drafting">
+      {/* Fold-crease datum leader + section heading */}
+      <At a={IN} d={0.05} w={OUT - IN} k="one" className="block">
+        <Ln i={0}>
+          <span className="flex items-center gap-3">
+            <span className="size-2 shrink-0 rounded-full bg-datum" />
+            <span className="h-px w-10 shrink-0 bg-drafting/55 portrait:w-7" />
+            <span className="role-head text-drafting">{t(beats['b7-second-fold'].line)}</span>
+          </span>
+        </Ln>
+      </At>
+
+      {/* Four awards tied to a vertical crease-reference stem with short horizontal leader ticks */}
+      <ol className="mt-4 ml-[3.5px] flex flex-col gap-3.5 border-l border-drafting/35 pl-5 portrait:mt-2.5 portrait:gap-2 portrait:pl-4">
         {scenes.b7.map((a, i) => {
-          const at = 0.36 + 0.06 * i;
+          const at = 0.34 + 0.05 * i;
+          const num = String(i + 1).padStart(2, '0');
           return (
-            <li key={i} style={{ marginLeft: drift[i] }}>
+            <li key={i} className="relative">
               <At a={at} d={0.05} w={OUT - at} k="one" className="block">
                 <Ln i={0}>
-                  <span className="flex items-center gap-4">
-                    <span className="relative size-2.5 shrink-0 rounded-full bg-[#eef9ff] shadow-[0_0_10px_3px_rgb(160_220_255/0.9),0_0_28px_8px_rgb(110_180_255/0.45)]">
-                      <span className="absolute top-1/2 right-full h-px w-[8vw] origin-right -translate-y-1/2 bg-linear-to-l from-[#c4e8ff] to-transparent [scale:var(--p)_1]" />
+                  <span className="flex items-baseline gap-2.5">
+                    <span className="role-label shrink-0 tabular-nums text-em-200">{num}</span>
+                    <span className="font-display text-[clamp(1.0625rem,0.95rem+0.45vw,1.375rem)] leading-tight font-semibold text-drafting">
+                      {t(a.title)}
                     </span>
-                    <span className="font-display text-lead font-semibold leading-[1.05]">{t(a.title)}</span>
                   </span>
                 </Ln>
-                <Ln i={1}><span className="mt-1 block pl-[1.625rem] text-body leading-snug text-[#d8eeff] portrait:text-[#4a3f5c]">{t(a.detail)}</span></Ln>
+                <Ln i={1}>
+                  <span className="role-meta mt-0.5 block pl-7 text-pretty text-em-200 portrait:text-[0.875rem]">
+                    {t(a.detail)}
+                  </span>
+                </Ln>
               </At>
             </li>
           );
@@ -43,25 +63,16 @@ function Awards() {
     </div>
   );
 }
-const text = <Awards />;
-// The engine hides the block (and the heading) outside this window; the rows inside slide in and out.
-const shown = (a: number): Keyframe[] => [{ at: a - 0.012, opacity: 0 }, { at: a, opacity: 1 }, { at: OUT + 0.055, opacity: 1 }, { at: OUT + 0.065, opacity: 0 }];
-const textT = shown(0.3);
-function Head({ p = false }: { p?: boolean }) {
-  const { lang } = useLang();
-  const size = p ? (lang === 'id' ? 'text-[12.5cqw]' : 'text-[19cqw]') : lang === 'id' ? 'text-[14cqw]' : 'text-[21cqw]';
-  return <SectionHeading slug="b7-second-fold" size={size} className="text-[#eef6ff]" />;
-}
-const head = <Head />;
-const headP = <Head p />;
+const text = <AwardsAnnotation />;
+const shown: Keyframe[] = [{ at: IN - 0.015, opacity: 0 }, { at: IN, opacity: 1 }, { at: OUT + 0.055, opacity: 1 }, { at: OUT + 0.065, opacity: 0 }];
+
 // Creature box of width w whose anchor point sits at (ax, ay); height follows the sprite frame.
 const box = (ax: number, ay: number, w: number) => {
   const [cx, cy] = whale.anchor as [number, number];
   const k = w / whale.frame.w;
   return { x: ax - cx * k, y: ay - cy * k, w, h: whale.frame.h * k };
 };
-const SCREENS = 2.2;
-// The whale glides on a wrapper (the engine owns the overlay's transform).
+// AMB 1 (the only ambient effect on b7): the graphite paper whale glides on a wrapper.
 const fish = (
   <div className="amb-glide size-full" style={{ '--amb-x': '26px', '--amb-y': '8px', '--amb-r': '0.7deg', '--amb-dur': '8s' } as CSSProperties}>
     <Creature sheet={whale} ms={1800} />
@@ -69,21 +80,17 @@ const fish = (
 );
 
 const open = (deg: number): LayerDef['track'] => [{ at: 0.14, rotateY: 0 }, { at: 0.5, rotateY: deg, ease: 'inOut' }];
-// The crack shows first, then gives way to the flood of dawn as the flaps open.
+// The crack shows first, then gives way to the graphite outside as the ember flaps open.
 const crack: LayerDef['track'] = [{ at: 0.06, opacity: 0 }, { at: 0.14, opacity: 1 }, { at: 0.4, opacity: 0, ease: 'in' }];
-const cloud = (dur: string, x: string): LayerDef['live'] => ({ className: 'amb-drift', style: { '--amb-dur': dur, '--amb-x': x, '--amb-y': '0px' } as CSSProperties });
 const extra: Record<string, LayerDef> = {
   'seam-glow': { track: [{ at: 0.08, opacity: 0 }, { at: 0.4, opacity: 1, ease: 'out' }] },
-  mist: { track: [{ at: 0, x: 0 }, { at: 1, x: -80 }] },
 };
-for (const s of ['', '-p']) {
-  extra[`inner-flap-l${s}`] = { origin: '0% 50%', track: open(-75) };
-  extra[`inner-flap-r${s}`] = { origin: '100% 50%', track: open(75) };
-  extra[`seam-light${s}`] = { track: crack };
-  extra[`dust${s}`] = { highOnly: true };
-  extra[`clouds-far${s}`] = { live: cloud('48s', '34px') };
-  extra[`cloud-sea${s}`] = { live: cloud('64s', '40px') };
+for (const suf of ['', '-p']) {
+  extra[`inner-flap-l${suf}`] = { origin: '0% 50%', track: open(-75) };
+  extra[`inner-flap-r${suf}`] = { origin: '100% 50%', track: open(75) };
+  extra[`seam-light${suf}`] = { track: crack };
 }
+
 // Gates close less than the default, so the cavern stays visible between them.
 const comp = (c: Comp, focus: [number, number], close: number) => world(manifest, c, SCREENS, { focus, close, extra });
 // Revealed once the flaps pass about 40 degrees, then glides.
@@ -94,25 +101,22 @@ const portrait = comp('portrait', [540, 560], 150);
 export const b7SecondFold: BeatDef = {
   slug: 'b7-second-fold',
   screens: SCREENS,
-  rests: [0.635], // all four awards in, before they leave
+  still: REST,
+  rests: [REST],
   manifest,
-  // calm zone is the cavern wall on the right; the heading sits on it, only the near gate column passes in front
+  // Calm zone: right ember cavern wall on desktop (clear of top nav and bottom-right TitleBlock); lower wall on portrait.
   desktop: {
     ...desktop,
-    split: 'dust',
     overlays: [
       { node: fish, rect: box(480, 280, 1000), parallax: 0.2, track: glide },
-      onLayer(desktop, 'dust', { x: 1090, y: 740, w: 560, h: 200 }, head, { behind: true, track: shown(0.28) }),
-      { node: text, className: 'left-[56vw] top-[14vh] w-[min(36vw,40rem)]', track: textT },
+      { node: text, className: 'pointer-events-none left-[55vw] top-[clamp(5.5rem,13vh,9rem)] w-[min(39vw,35rem)]', track: shown },
     ],
   },
   portrait: {
     ...portrait,
-    split: 'dust-p',
     overlays: [
       { node: fish, rect: box(540, 330, 760), parallax: 0.2, track: glide },
-      onLayer(portrait, 'dust-p', { x: 170, y: 560, w: 740, h: 180 }, headP, { behind: true, track: shown(0.28) }),
-      { node: text, className: 'left-[8vw] right-[8vw] bottom-[7svh]', track: textT },
+      { node: text, className: 'pointer-events-none left-[5vw] right-[5vw] bottom-[max(3.5rem,5.5svh)] mx-auto max-w-[34rem]', track: shown },
     ],
   },
 };

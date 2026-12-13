@@ -12,8 +12,9 @@ import webJson from '../../../public/art/p-web/manifest.json';
 import dataJson from '../../../public/art/p-data/manifest.json';
 import hwJson from '../../../public/art/p-hardware/manifest.json';
 import windows from '../../../public/art/shell/windows.json';
+import { Particles } from '../Ambient';
 import { useT } from '../lang';
-import { merge, reveal, world } from '../transitions';
+import { merge, onLayer, reveal, world } from '../transitions';
 
 type Group = Project['group'];
 const GROUPS: Group[] = ['web', 'data', 'hardware'];
@@ -154,7 +155,7 @@ function Back() {
     <button
       type="button"
       onClick={() => exitLane()}
-      className="min-h-11 cursor-pointer rounded-full border border-[#ffd27a]/70 bg-[#1b1406]/95 px-6 py-2.5 text-label font-semibold tracking-[0.25em] text-[#fff2c4] uppercase shadow-[0_0_24px_rgb(255_200_110/0.35)] transition-[background-color,box-shadow] duration-200 hover:bg-[#3a2a0c]/85 hover:shadow-[0_0_36px_8px_rgb(255_200_110/0.45)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffd27a]"
+      className="min-h-11 cursor-pointer border border-[var(--sb-line)] bg-gr-950/90 px-5 py-2.5 role-nav text-drafting transition-colors duration-150 hover:border-drafting/75 hover:bg-gr-800/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-datum motion-reduce:transition-none"
     >
       ← {t(ui.projects.back)}
     </button>
@@ -184,10 +185,11 @@ const DISTRICTS: Record<Group, DistrictArt> = {
     focus: { desktop: [860, 720], portrait: [780, 560] },
     side: 'right',
     // Hero: light-well bloom fills the vellum column as the district settles.
+    // Idle (AMB 1): motes gently rise inside the light well (`dust` / `dust-p`).
     extra: (sc) => both({
       'well-bloom': { track: [{ at: 0.3 / sc, scale: 0.6, opacity: 0 }, { at: 1.4 / sc, scale: 1, opacity: 1, ease: 'out' }] },
       'light-well': { track: [{ at: 0.3 / sc, opacity: 0.6 }, { at: 1.4 / sc, opacity: 1, ease: 'out' }] },
-      dust: { highOnly: true },
+      dust: { live: { className: 'amb-drift-c', style: { '--amb-dur': '18s', '--amb-x': '0px', '--amb-y': '-18px' } as CSSProperties } },
     }),
   },
   data: {
@@ -203,7 +205,6 @@ const DISTRICTS: Record<Group, DistrictArt> = {
       return both({
         'reflection-a': { track: merge(wave(hi, 'opacity'), wave(dx, 'x')) },
         'reflection-b': { track: merge(wave(lo, 'opacity'), wave(dx.map((v) => -v), 'x')) },
-        dust: { highOnly: true },
       });
     },
   },
@@ -216,7 +217,7 @@ const DISTRICTS: Record<Group, DistrictArt> = {
     extra: () => {
       const cycle = [0.3, 1, 0.3, 0.3];
       const seq = (shift: number) => wave(Array.from({ length: 13 }, (_, i) => cycle[(i + 4 - shift) % 4]!), 'opacity');
-      return both({ 'pulse-1': { track: seq(0) }, 'pulse-2': { track: seq(1) }, 'pulse-3': { track: seq(2) }, embers: { highOnly: true } });
+      return both({ 'pulse-1': { track: seq(0) }, 'pulse-2': { track: seq(1) }, 'pulse-3': { track: seq(2) } });
     },
   },
 };
@@ -243,7 +244,7 @@ const district = (g: Group): BeatDef => {
     rests: list.map((_, i) => (LEAD + i * CARD + CARD / 2) / screens), // each card fully in
     desktop: {
       ...comp('desktop'),
-      overlays: cards(`${x0} top-[12svh] w-[min(35vw,36rem)]`, `${x0} bottom-[3svh]`),
+      overlays: cards(`${x0} top-[12svh] w-[min(35vw,36rem)]`, 'left-[5vw] bottom-[calc(var(--sb-b)+14px)]'),
     },
     portrait: { ...comp('portrait'), overlays: cards('left-[6vw] bottom-[8svh] w-[88vw] max-w-[36rem]', 'left-[6vw] top-[11svh]') },
   };
@@ -258,7 +259,7 @@ function WindowButton({ p }: { p: Project }) {
       type="button"
       aria-label={`${t(ui.projects.open)}: ${t(p.title)}`}
       onClick={() => scrollToS(projectS(p.id)!, { smooth: true })}
-      className="absolute inset-0 min-h-11 min-w-11 cursor-pointer rounded-sm transition-[background-color,box-shadow] duration-200 hover:bg-[#ffd27a]/25 hover:shadow-[0_0_28px_8px_rgba(255,210,122,0.45)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffd27a]"
+      className="absolute inset-0 min-h-11 min-w-11 cursor-pointer rounded-sm transition-[background-color,box-shadow] duration-200 hover:bg-em-200/25 hover:shadow-[0_0_28px_8px_rgb(238_154_102/0.45)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-datum"
     />
   );
 }
@@ -266,10 +267,10 @@ function WindowButton({ p }: { p: Project }) {
 function Intro() {
   const t = useT();
   return (
-    <div className="flex w-[min(84vw,26rem)] flex-col gap-3">
-      <p className="text-[0.7rem] tracking-[0.35em] uppercase opacity-80">{projects.length} · {GROUPS.map((g) => t(ui.projects.groups[g])).join(' · ')}</p>
-      <h2 className="font-display text-[clamp(2.1rem,6.2vw,5.25rem)] leading-[1.02]">{t(ui.projects.intro.heading)}</h2>
-      <p className="text-sm opacity-85">{t(ui.projects.intro.hint)}</p>
+    <div className="beat-text flex w-[min(84vw,28rem)] flex-col gap-3 text-drafting">
+      <p className="role-label text-gr-200">{projects.length} · {GROUPS.map((g) => t(ui.projects.groups[g])).join(' · ')}</p>
+      <h2 className="role-head">{t(ui.projects.intro.heading)}</h2>
+      <p className="role-body text-gr-200">{t(ui.projects.intro.hint)}</p>
     </div>
   );
 }
@@ -280,6 +281,13 @@ const glow = (at: number): LayerDef => ({ track: [{ at, opacity: 0 }, { at: at +
 const shellExtra = both({ 'glow-web': glow(0.05), 'glow-data': glow(0.15), 'glow-hw': glow(0.25) });
 
 const shellComp = (c: Comp, focus: [number, number], className: string): CompositionDef => {
+  const base = world(shellJson as Manifest, c, SHELL, { focus, first: true, extra: shellExtra });
+  const sky = c === 'desktop' ? 'sky' : 'sky-p';
+  const starRect = c === 'desktop' ? { x: 180, y: 20, w: 1560, h: 460 } : { x: 60, y: 40, w: 960, h: 640 };
+  const stars: OverlayDef[] = [
+    onLayer(base, sky, starRect, <Particles sprite="star-glint" n={9} kind="twinkle" seed={17} size={[0.7, 1.4]} lite />, { behind: true }),
+    { ...onLayer(base, sky, starRect, <Particles sprite="star-glint" n={8} kind="twinkle" seed={23} size={[0.5, 1]} dur={[3.5, 6]} />, { behind: true }), highOnly: true },
+  ];
   const slots = windows[c] as (Rect & { group: Group })[];
   const buttons = GROUPS.flatMap((g) => {
     const mine = slots.filter((s) => s.group === g);
@@ -290,8 +298,9 @@ const shellComp = (c: Comp, focus: [number, number], className: string): Composi
     });
   });
   return {
-    ...world(shellJson as Manifest, c, SHELL, { focus, first: true, extra: shellExtra }),
-    overlays: [{ node: <Intro />, className, track: introT }, ...buttons],
+    ...base,
+    split: c === 'desktop' ? 'range-far' : 'range-far-p',
+    overlays: [...stars, { node: <Intro />, className, track: introT }, ...buttons],
   };
 };
 

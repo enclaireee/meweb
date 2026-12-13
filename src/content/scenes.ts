@@ -19,10 +19,6 @@ export const scenes = {
     promise: l('Section on sheet 03', 'Potongan di lembar 03'),
   },
   b1: {
-    sentence: l(
-      'I work across *control systems,* *full-stack code* and *industrial automation.* I have led teams of *11* and *30* and a national event of three competitions, and I ship real systems: ticketing, forecasting, *SCADA,* embedded hardware.',
-      'Saya bekerja di *sistem kendali,* *kode full-stack,* dan *otomasi industri.* Saya pernah memimpin tim *11* dan *30* orang serta acara nasional tiga kompetisi, dan saya membangun sistem nyata: tiket, prakiraan, *SCADA,* perangkat tertanam.',
-    ),
     // DRAFT (Build decisions e): About as numbered notes. Checked against cv.md: 4th semester, 11 analysts, 30 scouts, 3 competitions, Director of Events.
     notesLabel: l('Notes', 'Catatan'), // DRAFT (Build decisions e)
     notes: [
@@ -32,19 +28,11 @@ export const scenes = {
     ] as L[],
   },
   b2: {
-    // DRAFT (Build decisions e): the title of the cut-open view.
+    // DRAFT (Build decisions e): the title of the cut-open view. Coursework stays in beats.ts (<Plain>) and the CV.
     section: l('Section A–A', 'Potongan A–A'),
     degree: l('B.Eng. Electrical Engineering', 'S1 Teknik Elektro'),
     school: 'Universitas Indonesia',
     period: l('Aug 2024 to present · 4th semester', 'Agu 2024 sampai sekarang · semester 4'),
-    coursesLabel: l('This semester', 'Semester ini'),
-    courses: [
-      l('Circuit Analysis', 'Analisis Rangkaian'),
-      l('Signals & Systems', 'Sinyal & Sistem'),
-      l('Power Systems', 'Sistem Tenaga'),
-      l('Numerical Methods', 'Metode Numerik'),
-      l('Advanced Programming & Algorithms', 'Pemrograman Lanjut & Algoritma'),
-    ],
   },
   // Experience, one role at a time (see <Spotlight>): b3 engineering, b4 teaching.
   b3: [
@@ -108,7 +96,6 @@ export const scenes = {
   b5: {
     // DRAFT (Build decisions e): the count is real (8 projects in src/content/projects, 3 groups: web 4, data 2, hardware 2).
     door: l('Eight projects, in three districts, behind this door.', 'Delapan proyek, di tiga distrik, di balik pintu ini.'),
-    hint: l('Three ways in. Take the door.', 'Tiga jalan masuk. Lewati pintunya.'),
     cta: l('Enter the projects', 'Masuk ke proyek'),
   },
   b6: [
@@ -186,12 +173,8 @@ export const scenes = {
     },
   ] as Role[],
   b9: {
-    greeting: l('Dear visitor,', 'Halo,'),
-    body: l('Have a project, a question, or just a hello? Write to me. I read everything.', 'Punya proyek, pertanyaan, atau sekadar sapa? Tulis ke saya. Semua saya baca.'),
-    signoff: l('Warmly,', 'Salam hangat,'),
-    // DRAFT (Build decisions e): the contact title block's Note field. greeting/body/signoff above are no longer used.
+    // DRAFT (Build decisions e): the contact title block's Note field.
     note: l('Write about a project, a role or a course, in English or Bahasa Indonesia.', 'Tulis tentang proyek, peran, atau mata kuliah, dalam bahasa Indonesia atau Inggris.'),
-    from: 'Fatih',
     place: l('Depok, West Java', 'Depok, Jawa Barat'),
   },
 };
