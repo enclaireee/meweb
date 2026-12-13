@@ -1,5 +1,72 @@
 # shell
 
+## Direction C (overrides below)
+Family **graphite** (the mountain's outside at night, like b0 / b1); the lit windows are ember. Read `agents/art-bible.md` v3 first. The v2 body below is geometry reference (window table, silhouette, ids, depths, gates, exits); its palette names, motion column and density notes are superseded by this section.
+Hero kept: the windows light cluster by cluster. Light: moon upper left `L = [-0.62, -0.78]`; shadow offset `dx = +0.62 off, dy = +0.78 off` (down-right); shadow sh-gr.
+
+### Palette mapping (build `P` key -> token)
+| key | token | flag |
+|---|---|---|
+| sky | mix(gr-950, gr-900, .5) | C2 |
+| sky-haze | gr-800 | C2 |
+| star | gr-200 (static; <= 0.5 opacity right of x 1056) | |
+| moon | gr-100 | |
+| moon-shade | gr-300 | |
+| far-1 | gr-500 | |
+| far-2 | gr-600 (<= 10% of the calm zone) | C |
+| shell-far | mix(gr-700, gr-600, .5) | C2 |
+| shell | gr-600 (inside the calm zone only on details <= 40 px; large fills there use shell-shade) | C |
+| shell-lit | gr-500 | |
+| shell-shade | gr-700 | C2 |
+| ledge | mix(gr-600, gr-500, .3) | C (0.068) |
+| near | gr-900 | C2 |
+| near-dark | gr-950 | C2 |
+| gate | gr-950 | C2 |
+| mist | gr-400 | |
+| rim-cool | gr-400 | |
+| window | em-400 (glows) | |
+| window-core | em-200 | |
+| window-light | em-300 (sheets behind the holes) | |
+| shadow | sh-gr | |
+Gate tiers: gr-950, gr-900, mix(gr-900, gr-800, .5), rim toward gr-600.
+
+### Structure
+- **Windows contract unchanged:** `public/art/shell/windows.json`, the 10 rects, order and `group` fields stay exactly as in the table below. Inside each rect the hole form varies (D11): 4 forms (round arch, pointed arch, round arch with one mullion, square head with lintel), assigned so no two neighbours in a row share a form; every hole still fills >= 80% of its rect width and the full height minus the head. Frames (`ledge`) 4 px; balcony slabs under them in 3 widths and 2 bracket forms.
+- Spare slots 6 and 9: lit, filled with window tracery instead of an open pane (one crafted object each, so regular cells are allowed), two different patterns (12 cells / 3 lights + rose).
+- `shell-face`: outline through `harmonic(points, seed, A0 8, L0 260)`.
+- `strata`: 9 terrace bands of varied height; 60 windows per pilot `faceDetail`; gallery arches 16-30 px with neighbours differing >= 15%; 5 stair runs of different lengths.
+- `balconies`: the 2 shoulder towers = 2 different `structure()` kinds (k 0.8); 3 bridges of different spans.
+- `range-far`: `ridgeH(A0 70, L0 500, step 10)`; the 2 towers = 2 kinds (k 0.25); pines in clusters.
+- `trees-mid`: the 80 pines in 3 rows become clusters of 1-5 at 3 depths, heights varied >= 15%, gaps 20-120 px; the stair path stays.
+- `clouds`: bump radii 0.6-1.4x, one bump in five dropped.
+- `mist`: keep the band (job: separates the forest foot from the shell face); **cut its 2 moon shafts**.
+- `near-ground`: cut the motes sublayer; stone lantern posts stay unlit (gr-800 tiers, tiny em-300 core).
+- Gates: pilot dressing (bible G4). **Do not call `gateFx`** (`art/ambient/gatefx.ts` is retired): remove its import and the two calls in `art/shell/build.ts`.
+- **Cut layers:** none (16 ids; shafts and motes are sublayers).
+
+### Motion (C)
+| layer | v2 | C |
+|---|---|---|
+| `glow-web`, `glow-data`, `glow-hw` | hero clusters | **HERO** (unchanged) |
+| (DOM stars over `sky`) | (none) | **AMB 1: stars twinkle** (as b0; the night is alive). Baked stars static. |
+| `moon` glow | breathe | static |
+| `clouds` | drift(30) | static |
+| `mist` | drift(40) | static |
+| `near-ground` motes | highOnly | cut |
+| `gate-l` | sway | static |
+
+### Creature, hatch
+None. No hatch.
+
+### Calm zone
+- Desktop calm zone x 1056-1920, y 160-940: shade slope (shell-shade, near, shell-far; shell gr-600 only as details), the far-2 range and sky. >= 85% C2; no glows, lit windows or mist above 0.06 there.
+- Portrait calm zone y 1056-1920: lower shell, trees, ground in C2; no shell-lit or glow below y 1000.
+
+### Keep (composer anchors)
+`glow-web`, `glow-data`, `glow-hw` (and `-p`), all ids at their depths, gates `gate-l`, `gate-r`, `gate-l-p`, `gate-r-p`, exits (692, 530) / (540, 620).
+
+---
+
 Palette `reverse`. Section text: projects intro (lane `/p`). Text: desktop right, portrait bottom.
 Key light: moon upper left, `L = [-0.62, -0.78]` (shadows fall down-right). Rims use `rim-cool`.
 Hero effect (only one): the windows light up cluster by cluster: `glow-web`, then `glow-data`, then `glow-hw` (opacity 0 -> 1, stagger about 0.1 local t).

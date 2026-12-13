@@ -1,5 +1,62 @@
 # p-web
 
+## Direction C (overrides below)
+Family **ember, high-key, vertical**: mid-to-light values everywhere left of the card area, everything organised around the vertical light well. (p-hardware is also ember: it is low-key and horizontal; the two are told apart by value key and structure, never by hue.) Read `agents/art-bible.md` v3 first. The v2 body below is geometry reference (ids, depths, well geometry, gates, exits); its palette names, motion column and density notes are superseded by this section.
+Hero kept: light-well bloom. Light: radial from the oculus (560, 0) down the well column; shadow sh-em.
+
+### Palette mapping (build `P` key -> token)
+| key | token | flag |
+|---|---|---|
+| glow | em-200 | |
+| far | mix(em-300, em-400, .4) | |
+| far-2 | em-400 | |
+| mid | em-500 | |
+| mid-2 | em-600 (card area: details <= 40 px only) | C |
+| near | em-800 | C2 |
+| near-dark | em-900 | C2 |
+| gate | em-950 | C2 |
+| accent | em-200 | |
+| accent-2 | em-100 | |
+| lamp | em-300 | |
+| lamp-core | em-100 | |
+| rim | em-200 near the well, em-300 elsewhere; card side rim mix 0.25 toward em-500 | |
+| foreshadow | gr-300 opening with gr-600 column silhouettes (p-data is graphite; the one cross-family opening) | |
+| shadow | sh-em | |
+Gate tiers: em-950, em-900, mix(em-900, em-800, .5), rim toward em-600.
+
+### Structure
+- `galleries-far`: the 80 arches are no longer uniform rows: per tier, widths 10-24 px with neighbours differing >= 15% or gaps >= 10%, 1 slot in 5 blank or a `structure()` (k 0.25-0.35); 50 windows per pilot `faceDetail`. Exit arch unchanged.
+- `bridges-far`: 4 bridges of different spans and deck heights; the 2 towers = 2 different kinds (k 0.35).
+- `galleries-mid`: the 3 galleries differ: 6 / 7 / 9 arches, different slab depths and balustrade patterns (regular inside one gallery is fine); small lanterns in >= 3 forms.
+- `light-well`: the 8 vellum discs get 8 different radii (20-40) and uneven gaps; punched rings regular per disc.
+- `screens`: the 5 screens differ in size (80-160) and lattice cell (6, 8, 10 px; one with a round-cell pattern); never 3 alike in a row.
+- `card-wall` (calm): 7 tiers built with `structures({ k: 0.5-0.7, minGap: 20, maxGap: 90 })` in near / near-dark; 40 windows per `faceDetail`, holes em-950.
+- `floor-near`: the 2 floor lanterns in 2 different forms; balustrade gaps varied.
+- Gates: pilot dressing (bible G4); no `gateFx`.
+- **Cut layers:** `mist-far` (no job: the well column and its tiers carry the depth). 15 layers remain.
+
+### Motion (C)
+| layer | v2 | C |
+|---|---|---|
+| `well-bloom`, `light-well` | hero | **HERO** (unchanged) |
+| `dust` | highOnly | **AMB 1: motes in the well** (the light's volume). Re-bake as 60-90 motes 2-4 px em-100 / em-200 (opacity 0.3-0.7), inside x 400-720 only (portrait x 420-660, above y 820). |
+| `galleries-mid` | sway | static |
+| `screens` | sway | static |
+| `shafts` | breathe | static (job: the oculus light falling down the well) |
+| `mist-far` | drift(30) | cut |
+| `gate-l` | sway | static |
+
+### Creature, hatch
+None. No hatch.
+
+### Card area
+Desktop x 1152-1920 (all of `card-wall` and `gate-r`), portrait y 864-1920: C only, >= 85% C2 (near, near-dark, gate; mid-2 only on details); no glow, shaft, lantern or motes; passes D3 with tone-on-tone galleries.
+
+### Keep (composer anchors)
+`well-bloom`, `light-well`, `dust` (and `-p`), gates `gate-l`, `gate-r`, `gate-l-p`, `gate-r-p`, exits (860, 720) / (780, 560).
+
+---
+
 Palette `district` column **p-web (amber)**. Projects lane district for the web projects (cards are HTML, not art). Card area: desktop right, portrait bottom.
 Key light: the light well, radial from **(560, 0)** (oculus at the top) down the well column x 560; rims use `rim`.
 Hero effect (only one): light-well bloom. As the district settles, `well-bloom` goes scale 0.6 -> 1 and opacity 0 -> 1 around (560, 520), and `light-well` opacity 0.6 -> 1, so the vellum column seems to fill with light.

@@ -1,5 +1,76 @@
 # b7-second-fold
 
+## Direction C (overrides below)
+The flip back: an **ember cave** (flaps, base, ruin arch, cavern wall, gates) opens onto a **graphite outside** (sky, clouds, peaks, mist, seam light). Read `agents/art-bible.md` v3 first. The v2 body below is geometry reference (positions, sizes, ids, depths, gates, exits, flap hinges); its palette names, motion column, creature and density notes are superseded by this section.
+Treatment: **Annotation** (Awards text in the right calm zone; DOM leaders to the fold crease). Hero kept: the inner mountain unfolds, now ember -> graphite instead of cool-warm -> pink. Light: radial from the seam (760, 520) / (540, 560); shadows sh-em on cave layers, sh-gr on outside layers.
+
+### Palette mapping (build `P` key -> token)
+Outside (graphite):
+| key | token | flag |
+|---|---|---|
+| haze | gr-700 (top band) | C2 |
+| dawn-sky | gr-500 | |
+| dawn-sky-hi | gr-300 | |
+| dawn-core | gr-100 | |
+| dawn-light | gr-200 (seam crack, shafts 0.12-0.25, mist, glow 0.55) | |
+| cloud | gr-200 | |
+| far-peak | gr-500 | |
+| far-peak-2 | mix(gr-500, gr-600, .5) | |
+| inner-mountain | gr-600 (peaks-mid body) | C |
+| inner-lit | gr-400 (peaks-mid lit faces) | |
+| rim-dawn | gr-200 (outside layers only) | |
+Cave (ember):
+| key | token | flag |
+|---|---|---|
+| flap-back | em-800 | C2 |
+| near | em-900 | C2 |
+| near-dark | em-950 | C2 |
+| gate | em-950 | C2 |
+| warm-arch | em-500 | |
+| warm-arch-near | em-700 | C2 |
+| (cave rim target) | em-500; calm side mix 0.25 | |
+| shadow | sh-em (cave) / sh-gr (outside) | |
+**Flap tiers override** (the v2 tiers mixed flap-back with inner-mountain, now cross-family): `inner-flap-l` / `-r` tiers = em-900, em-800, mix(em-800, em-700, .5), em-700. Gate tiers: em-950, em-900, mix(em-900, em-800, .5), rim toward em-600.
+
+### Structure
+- `peaks-far`: ranges `ridgeH(A0 70-90, L0 500, step 10)`; the monastery = `structures({ n: 4, k: 0.25-0.35, minGap: 10, maxGap: 40 })` on the tallest peak with stairs and 3-5 px windows; 20 pines in clusters of 1-4.
+- `clouds-far`: bump radii 0.6-1.4x, one bump in five dropped; the flock stays as 12-20 static specks 2-4 px, gr-600, varied gaps (distance cue, not a creature).
+- `cloud-sea`: 4 tiers gr-200 / gr-300 / gr-500 / gr-700; crest curls of 3+ sizes, gaps varied.
+- `peaks-mid`: silhouettes `ridgeH(A0 40, L0 180)`; temple terraces via `structures({ k: 0.5-0.7, minGap: 20, maxGap: 90 })`; the 2 bridges of different spans with arches 10-20 px varied; 30 pines in clusters.
+- `inner-flap-l` / `-r` (hero): outline edges `harmonic(A0 6, L0 220)` except the straight seam edge; 14 niches in 3 sizes; 20 windows per pilot `faceDetail`; vines of varied length; zig-zag stair kept. The seam side carries the **crease hatch band** (below), whose em-300 edge is the flap's rim toward the light (satisfies D7).
+- `inner-base`, `ruin-arch`, `cavern-wall`: ember per mapping; `cavern-wall` galleries with windows per `faceDetail`, 8 strata bands of varied height; `ruin-arch` keeps its b4 echo.
+- `dust`: keep the id (composer split and heading anchor) with **<= 40** em-200 specks 2-3 px (opacity 0.3-0.6), static, inside the same box x 300-1040, y 120-900 but none inside the leader corridor.
+- Portrait: the seam crack in `seam-light-p` ends at y 880 (the flaps touch below it) so the leader corridor stays dark.
+- Gates: pilot dressing (bible G4) in ember; `gate-l` roots static.
+- **Cut layers:** none (16 layers; every id is anchored or has a job).
+
+### Motion (C)
+| layer | v2 | C |
+|---|---|---|
+| `inner-flap-l`, `inner-flap-r` | hero rotateY | **HERO** (unchanged; the `seam-light` crack scroll track belongs to it) |
+| whale (creature overlay) | glide | **AMB 1: whale glide** (the only creature) |
+| `clouds-far`, `cloud-sea` | drift | static (composer follow-up: drop their `amb-drift`) |
+| `mist` | drift(40) | static (job: separates the cloud sea from the mid peaks; <= 0.25) |
+| `seam-light`, `seam-glow` | breathe | static |
+| `dust` | highOnly | static, <= 40 specks |
+| `gate-l` roots | sway | static |
+
+### Creature
+**Whale**, graphite, built by art-creature per bible 10 (redrawn at scene detail). Placement unchanged: desktop display 1000x397, centre (480, 280); portrait 760x302, centre (540, 330). Revealed after the flaps pass 40 deg; never over the exit, the calm zone or a leader corridor.
+
+### Hatch (crease bands)
+The seam cuts the inner mountain: each flap's seam-side strip is a section face. Desktop `inner-flap-l` x 736-760, `inner-flap-r` x 760-784, y 120-900; portrait `-p` x 512-540 and 540-568, y 160-1000. Fill em-800, `hatch` em-500 angle 45 (portrait gap 12, width 2; desktop gap 9, width 1.6), one em-300 edge 2 px (portrait 2.4) on the flap-side long edge only (x 736 / 784; portrait 512 / 568). About 1.8% of the canvas. The bands rotate with their flaps.
+
+### Calm zone and annotation
+- Desktop calm zone x 1056-1920, y 160-940: `cavern-wall`, `gate-r`. All C2 (em-950 / em-900 / em-800, windows em-950); rims mix 0.25; no light inside it.
+- **Leader corridor** (flaps closed, the annotation state): desktop x 790-1060, y 780-880, leaders end on the crease edge at x 784 (y 800-860); portrait x 300-780, y 900-1056. Fills L <= 0.19: flap tiers and `inner-base` only; no dust, shafts or glow show there at rest (seam light sits behind the flaps). Once the flaps pass 40 deg the composer fades the leaders.
+- Portrait calm zone y 1056-1920: `inner-base-p`, `cavern-wall-p` lower band, `ruin-arch-p` below 1056 in em-700 only.
+
+### Keep (composer anchors)
+`inner-flap-l`, `inner-flap-r` (and `-p`, rotateY hinges `0% 50%` / `100% 50%`), `seam-light`, `seam-light-p`, `seam-glow`, `dust`, `dust-p` (split + heading anchor), `clouds-far`, `cloud-sea`, gates `gate-l`, `gate-r`, `gate-l-p`, `gate-r-p`.
+
+---
+
 Palette `dawnfold`. Section text: Awards. Text: desktop right, portrait bottom.
 Key light: dawn from the seam / horizon, radial from **(760, 520)** desktop / (540, 560) portrait. Rims use `rim-dawn`; the cavern wall (calm) gets rim mix 0.25.
 Hero effect (only one): the inner mountain unfolds to dawn. `inner-flap-l` rotateY 0 -> -75 deg (hinge `0% 50%`), `inner-flap-r` rotateY 0 -> +75 deg (hinge `100% 50%`), revealing the dawn sky, a cloud sea and the whale. This is the colour flip: cool-warm interior gives way to pink dawn.

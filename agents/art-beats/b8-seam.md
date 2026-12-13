@@ -1,5 +1,73 @@
 # b8-seam
 
+## Direction C (overrides below)
+Family **graphite**, high-key: the one sheet is pale graphite paper; the mini window and its glow are ember. Read `agents/art-bible.md` v3 first. The v2 body below is geometry reference (fold hole sizes, centres, ids, depths, gates, exits); its palette names, motion column, echo list and density notes are superseded by this section.
+Treatment: **Notes** (a DOM numbered column in the left calm zone). Hero kept: pull-back through nested folds. Light: radial from the convergence (1260, 520) / (540, 680); shadow sh-gr.
+
+### Palette mapping (build `P` key -> token)
+| key | token | flag |
+|---|---|---|
+| paper | gr-100 | |
+| paper-shade | gr-200 | |
+| fold-far | gr-300 | |
+| fold-far-2 | gr-400 | |
+| fold-mid | mix(gr-400, gr-500, .5) | |
+| fold-mid-2 | gr-500 | |
+| fold-near | gr-600 | C |
+| fold-deep | mix(gr-700, gr-600, .5) | C2 (0.038) |
+| fold-ink | gr-800 | C2 |
+| gate | gr-900 | C2 |
+| window-light | em-300 | |
+| lamp | em-400 | |
+| lamp-core | em-200 | |
+| rim-paper | gr-100 | |
+| shadow | sh-gr | |
+`paper` tiers: gr-200 outer, mix(gr-200, gr-100, .5), gr-100 at the convergence. Mini window per bible roles (halo em-400, frame em-300, core em-200). `fold-7` tiers: fold-deep, mix(fold-deep, fold-ink, .5), fold-ink. Gate tiers: gr-950, gr-900, mix(gr-900, gr-800, .5), rim toward gr-600.
+
+### Structure
+- Rings: torn edges `harmonic(hole, 8100 + k, A0 3, L0 60)` instead of uniform `cut` jitter; the 2-3 bites per ring stay, of different sizes.
+- **Echoes, varied** (each ring >= 3 variants of its motif, never 3 identical in a row, sizes 6-30 px, gaps varied >= 10%; cut as holes or raised tone-on-tone strips; never an illustration of the text):
+| fold | echo |
+|---|---|
+| fold-7 (calm) | b0: one embossed mountain silhouette (300 px), pine clusters of 1-5 (not rows), a moon disc; all tone-on-tone fold-deep / fold-ink |
+| fold-6 | b1: strata bands of 3 heights, windows per `faceDetail` |
+| fold-5 | b2: tiny mountains split on a horizontal line (the lid lifted 2-4 px), 3 sizes; **no hatch** |
+| fold-4 | b3: arches of varied width, 1 in 4 a `structure()` (k 0.15) |
+| fold-3 | b4: sun-ray cuts in 3 lengths |
+| fold-2 | b5: trunk and canopy cuts, trunk widths varied |
+| fold-1 | b6: lantern-dot holes, 4 sizes |
+- `creases`: **keep the id** (composer split + onLayer anchor) but replace the 12 dark slits (they read as drawn lines next to the DOM marks) with 8-10 **fold relief strips**, 6-10 px wide, radiating from the convergence right of x 880 only: each strip the ring's own fill lightened one step on the lit side and darkened one step on the other, no dark lines, angles and gaps varied. Same alpha box as v2 (right of x 880).
+- `shafts`: static; job: lead the eye to the mini window (exit). Ending before x 900, opacity 0.12-0.2.
+- Gates: pilot dressing (bible G4) as loose sheets; folded corners of different sizes.
+- **Cut layers:** `mist` (no job: the ring values already step the depth), `paper-dust` (no ambient here). 14 layers remain.
+
+### Motion (C)
+| layer | v2 | C |
+|---|---|---|
+| `fold-1` .. `fold-7` | hero scale | **HERO** (unchanged) |
+| `mini-glow` | breathe | static |
+| `shafts` | breathe | static |
+| `mist` | drift(15) | cut |
+| `paper-dust` | highOnly | cut |
+| `gate-r` | sway | static |
+AMB: none.
+
+### Creature
+None.
+
+### Hatch
+None (bible 3.3: no hatch on the echoes).
+
+### Calm zone and notes
+- Desktop calm zone x 0-864, y 160-940: `fold-7` only (fold-deep / fold-ink, tone-on-tone b0 echo) and `gate-l`. All C2. fold-7's hole still starts at x 880.
+- Notes bed (DOM numbered column): x 80-820, y 200-900. Inside it the echo stays embossed (adjacent fills <= 0.05 L apart); the moon disc sits outside the bed (x 600-780, y 160-260 is fine only if fold-deep).
+- Portrait calm zone y 1056-1920: `fold-7-p` only; its hole ends at y 1040; notes bed x 60-1020, y 1100-1860.
+
+### Keep (composer anchors)
+`creases`, `creases-p` (split + onLayer), `fold-1` .. `fold-7` and `-p` (hero scale), `mini-glow` (shared `place`), gates `gate-l`, `gate-r`, `gate-l-p`, `gate-r-p`. Exit unchanged: (1270, 500) / (548, 660).
+
+---
+
 Palette `paper`. Section text: Leadership. Text: desktop left, portrait bottom.
 Key light: radial from the convergence point **(1260, 520)** desktop / (540, 680) portrait. Rims use `rim-paper`.
 Hero effect (only one): pull-back through nested folds. The camera starts inside the innermost fold and retreats: each `fold-k` starts at scale `1 + 0.35 k` around the convergence point and settles to 1 (outer folds move most), revealing that the whole world was one folded sheet.

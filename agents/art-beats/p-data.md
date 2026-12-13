@@ -1,5 +1,63 @@
 # p-data
 
+## Direction C (overrides below)
+Family **graphite**: a still cistern, the flip between the two ember districts. Read `agents/art-bible.md` v3 first. The v2 body below is geometry reference (ids, depths, water plane, gates, exits); its palette names, motion column and density notes are superseded by this section.
+Hero kept: water reflection shimmer. Light: radial from the oculus (1340, 40) / (700, 40) plus its landing on the water; shadow sh-gr.
+
+### Palette mapping (build `P` key -> token)
+| key | token | flag |
+|---|---|---|
+| glow | gr-200 | |
+| far | gr-400 | |
+| far-2 | mix(gr-400, gr-500, .5) | |
+| mid | gr-500 | |
+| mid-2 | gr-600 (card area: details <= 40 px only) | C |
+| near | gr-700 | C2 |
+| near-dark | gr-800 | C2 |
+| gate | gr-950 | C2 |
+| accent | mix(gr-500, gr-400, .5) | |
+| accent-2 | gr-100 | |
+| lamp | gr-200 | |
+| lamp-core | gr-100 | |
+| rim | gr-200 near the oculus beam, gr-400 elsewhere; card side rim mix 0.25 | |
+| foreshadow | em-400 opening (p-hardware is ember; the one cross-family opening) | |
+| shadow | sh-gr | |
+Gate tiers: gr-950, gr-900, mix(gr-900, gr-800, .5), rim toward gr-600.
+
+### Structure
+- `columns-far`: the 4 rows of 50 identical thin columns go. Keep the perspective recession, and per row: 1 in 4 columns a broken stump or missing, capitals in 3 profiles, gaps varying >= 10% on top of the perspective step.
+- `vault-far`: arches 12-30 px with neighbours differing >= 15% or gaps >= 10%; 30 niches per pilot `faceDetail`. Exit arch unchanged.
+- `columns-mid`: 6 columns already differ in width; capitals in 3 profiles, `ruinWall` courses of varied height, water stains of varied height.
+- `oculus`: the 16 radial slits stay (one crafted ring).
+- `water`: the 30 ripple slits in 3+ lengths with uneven gaps; the 12 stepping stones all different (20-60 px), uneven spacing toward the exit.
+- `card-wall` (calm): niches and the 30 dark arches per `faceDetail` rules, C2 fills; the floating stair keeps its regular treads (one object).
+- `steps-near`: balustrade gaps varied.
+- `mist-far`: static, opacity <= 0.2 (job: marks the far water line).
+- Gates: pilot dressing (bible G4). **Do not call `gateFx`**: remove its import and the two calls in `art/p-data/build.ts`.
+- **Cut layers:** `dust` (no ambient in this district). 15 layers remain.
+
+### Motion (C)
+| layer | v2 | C |
+|---|---|---|
+| `reflection-a`, `reflection-b` | hero shimmer | **HERO** (unchanged; it is the district's only motion) |
+| `oculus` glow | breathe | static |
+| `shafts` | breathe | static (job: the oculus beam landing on the water) |
+| `mist-far` | drift(30) | static |
+| `dust` | highOnly | cut |
+| `gate-r` chain | sway | static |
+AMB: none beyond the shimmer.
+
+### Creature, hatch
+None. No hatch.
+
+### Card area
+Desktop x 0-768 (all of `card-wall`, the left of `steps-near`, `gate-l`), portrait y 864-1920: C only, >= 85% C2 (near, near-dark, gate; mid-2 only on details); no reflections, shafts, glow there (reflections stop at x 768 / y 860).
+
+### Keep (composer anchors)
+`reflection-a`, `reflection-b` (and `-p`), gates `gate-l`, `gate-r`, `gate-l-p`, `gate-r-p`, exits (1500, 600) / (560, 480). The composer's `dust` entry is ignored once the id is gone.
+
+---
+
 Palette `district` column **p-data (teal)**. Projects lane district for the data/ML projects (cards are HTML, not art). Card area: desktop left, portrait bottom.
 Key light: the oculus, radial from **(1340, 40)**, plus its reflection on the water; rims use `rim`.
 Hero effect (only one): water reflection shimmer. Two reflection layers of the colonnade (`reflection-a`, `reflection-b`, cut into horizontal slices with different slice offsets) cross-fade in a loop (opacity 1 <-> 0.2, opposite phase, period 5 s) and drift x +/-6 px in opposite directions, so the reflection ripples.

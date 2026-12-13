@@ -131,7 +131,7 @@ Hatching marks rock cut by a section plane, and nothing else. Everywhere would b
 The section colours follow the family of the rock that is cut. No hatch on walls, cliffs, terraces, gates, ground, or the b8 echoes.
 
 ## 4. Density rules (measurable, art-qa checks these)
-- **D1 Layers:** 9 to 16 per composition; every layer has a job the brief names. Cut atmosphere and dust layers without one (most beats land at 13 to 15). A layer id a composer anchors on (`split`, `onLayer`, `extra`) is never removed: if its content goes, the id stays with the replacement content the brief gives, at the same depth.
+- **D1 Layers:** 9 to 16 per composition; every layer has a job the brief names. Cut atmosphere and dust layers without one (most beats land at 14 to 16). A layer id a composer uses as a `split` or `onLayer` anchor, or as a `Particles` anchor, is never removed: if its content goes, the id stays with the replacement content the brief gives, at the same depth. A layer that only has a composer `extra` entry may be cut when its brief says so (the engine ignores extras for ids missing from the manifest); the brief lists it as a composer follow-up.
 - **D2 Planes:** bg 1; far >= 2; mid >= 3 (one is the hero); near >= 1; gates 2. Atmosphere optional.
 - **D3 No empty region:** slide a 20%-area window (desktop 864x480, portrait 480x864) in 96 px steps over the flattened preview. Every window shows >= 3 distinct fills and visible cut edges. Calm zones pass with tone-on-tone detail.
 - **D4 Detail per plane:** far >= 25 small elements (<= 60 px; stars do not count); mid >= 15 (<= 200 px); near >= 8 edge details per near sheet. All counted elements obey D11.
@@ -222,7 +222,7 @@ Depth 0 = farthest, 15 = nearest. Briefs give exact ids per scene; depths stay a
 | `lantern` | b1 ledge, b6, districts, b9; >= 3 forms per beat where many |
 | `crystal` | p-hardware, b6 ceiling accents |
 | `cloud` | b0, b1, shell, b7; bump radii varied 0.6-1.4x |
-| `flock` | b7 only (tiny specks) |
+| `flock` | b7 only (tiny static specks, a distance cue) |
 | `cut`, `union`, `difference`, `offset` | shape building; `cut` jitter only on parts under 120 px |
 
 ## 10. Creatures

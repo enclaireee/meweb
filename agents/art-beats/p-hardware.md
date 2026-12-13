@@ -1,5 +1,62 @@
 # p-hardware
 
+## Direction C (overrides below)
+Family **ember, low-key, horizontal**: dark vaults and chained spans, light only at the crystals (p-web is ember high-key and vertical; same hue, different key and structure). Read `agents/art-bible.md` v3 first. The v2 body below is geometry reference (ids, depths, crystal positions, gates, exits); its palette names, motion column and density notes are superseded by this section.
+Hero kept: crystal pulse sequence. Light: radial from the crystal centroid (620, 600) / (540, 560); shadow sh-em.
+
+### Palette mapping (build `P` key -> token)
+| key | token | flag |
+|---|---|---|
+| glow | em-400 | |
+| far | em-600 | C |
+| far-2 | em-700 | C2 |
+| mid | mix(em-700, em-800, .5) | C2 |
+| mid-2 | em-800 | C2 |
+| near | em-900 | C2 |
+| near-dark | mix(em-900, em-950, .5) | C2 |
+| gate | em-950 | C2 |
+| accent | em-100 | |
+| accent-2 | em-300 | |
+| lamp | em-400 | |
+| lamp-core | em-100 | |
+| rim | em-300 within 300 px of a crystal, em-500 elsewhere; card side rim mix 0.25 | |
+| foreshadow | gr-600 opening with 6 gr-200 star dots (the lane ends outside, at night; the one cross-family opening) | |
+| shadow | sh-em | |
+**Crystal stack override:** em-300, em-200, em-100 (deep to bright). Unlit crystal stubs on `ledge-near`: em-800 / em-700. Gate tiers: em-950, em-900, mix(em-900, em-800, .5), rim toward em-600.
+
+### Structure
+- Horizontal emphasis: bridges, strata and vault tiers carry the composition; no vertical shafts.
+- `vault-far`: arches 14-36 px with neighbours differing >= 15% or gaps >= 10%; the 40 niches per pilot `faceDetail`, ember dots in about 1 niche in 4, sizes varied. Exit arch unchanged.
+- `bridges-far`: 3 bridges of different spans and sag; 6 cages of 3 sizes; the 2 towers = 2 different kinds (k 0.3).
+- `stalactites`: 5-7 clusters with gaps, lengths 40-300 varied.
+- `pillars-mid`: widths already differ; strata of varied height; carved steps of 2 pitches.
+- `bridge-mid`: the catenary stays (one crafted object, regular planks allowed); 3 counterweights of different forms; the cage 40 px.
+- `crystals` (hero): clusters of 5 / 7 / 9 prisms (no two clusters alike), heights varied; the 20 shards in 3+ sizes, uneven spacing.
+- `card-wall` (calm): 6 tiers built with `structures({ k: 0.5-0.7, minGap: 20, maxGap: 90 })` in near / near-dark / mid-2; 40 niches per `faceDetail`; the chained cage stays.
+- Gates: pilot dressing (bible G4). **Do not call `gateFx`**: remove its import and the two calls in `art/p-hardware/build.ts`.
+- **Cut layers:** `mist-far` (no job; it lifted the key), `embers` (no ambient here). 14 layers remain.
+
+### Motion (C)
+| layer | v2 | C |
+|---|---|---|
+| `pulse-1`, `pulse-2`, `pulse-3` | hero pulse | **HERO** (unchanged; the district's only motion) |
+| `bridge-mid` | sway | static |
+| `mist-far` | drift(30) | cut |
+| `embers` | highOnly; rise | cut |
+| `gate-l` chain | sway | static |
+AMB: none beyond the pulse.
+
+### Creature, hatch
+None. No hatch.
+
+### Card area
+Desktop x 1152-1920 (all of `card-wall`, `gate-r`), portrait y 864-1920: C2 throughout (mid-2, near, near-dark, gate); crystal stubs there em-800 / em-700 only; no glow, pulse or lit niche.
+
+### Keep (composer anchors)
+`pulse-1`, `pulse-2`, `pulse-3` (and `-p`), `crystals`, gates `gate-l`, `gate-r`, `gate-l-p`, `gate-r-p`, exits (760, 640) / (560, 600). The composer's `embers` entry is ignored once the id is gone.
+
+---
+
 Palette `district` column **p-hardware (ember)**. Projects lane district for the hardware projects (cards are HTML, not art). Card area: desktop right, portrait bottom. Last district: its exit leads out of the lane.
 Key light: the three crystal clusters, radial from their centroid **(620, 600)**; rims use `rim`.
 Hero effect (only one): crystal pulse sequence. `pulse-1`, `pulse-2`, `pulse-3` (one glow layer per cluster) brighten in turn (opacity 0.3 -> 1 -> 0.3, staggered 1/3 period, period 4.5 s), like a slow signal running through the vault.

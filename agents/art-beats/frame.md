@@ -1,5 +1,15 @@
 # frame
 
+## Direction C (overrides below): retired
+The torn paper frame is **retired** (bible 12). The lead builds a DOM drawing-sheet border instead (hairline, zone letters along the top, sheet numbers 01-10 along the bottom as gauge and navigation, a title block bottom-right that grows into the b9 contact block). It is not art.
+- **No re-bake, no new art:** nothing in `art/frame/**` is run; no art agent works on this slug.
+- **No deletes:** the existing `art/frame/**` source and `public/art/frame/**` masks stay in place untouched (removing them, and any renderer code that loads them, is the lead's call).
+- **What scene art must respect:** the border covers the outer ~22 px desktop (~18 px phone). Every scene keeps exits and essential forms inside the bible E2 safe area; gates and bleeds run under the border as before.
+- The tint table below is obsolete (v2 palettes). The DOM border takes its colours from the lead's tokens: drafting `#eef1f3`, gr-300 / em-300 secondary, datum `#ffd23f` for the active sheet.
+The v2 body below is history only.
+
+---
+
 The paper frame: 4 nested torn-edge sheets around the screen edges, always on screen, above every beat and the projects lane, below the HTML text. Art bakes **alpha masks only** (white, alpha = sheet). The renderer tints them per scene with CSS, so one set of masks serves every scene.
 Slug `frame` (art-scene owns `art/frame/**`, `public/art/frame/**`). Who renders it is an open question (lead, `src/app/**`); this brief gives the contract.
 
