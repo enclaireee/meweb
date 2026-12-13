@@ -4,7 +4,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  ROOT, arch, bakeLayer, bridge, clipFrags, column, composite, cut, difference, ellipse, fern, glow, harmonic, hatch, layer, mist, mix,
+  ROOT, arch, bakeLayer, bridge, clipAll, clipFrags, column, composite, cut, difference, ellipse, fern, glow, harmonic, hatch, layer, mist, mix,
   bounds, noise, offset, pine, pointInShape, rect, ridgeH, rng, roots, ruinWall, scatter, shaft, sheet, stairs, stalactites, strata, structure,
   structures, toShape, tower, tree, union, vine,
   type Frag, type Layer, type Palette, type Poly, type Pt, type Rng, type Shape,
@@ -124,29 +124,35 @@ function plants(r: Rng, top: (x: number) => number, ranges: [number, number][], 
 function bgLayer(id: string, w: number, h: number, sun: Pt, radii: number[], seed: number): Layer {
   const r = R(seed);
   const fills = [cn("vault-far", "vault-glow", 0.3), cn("vault-far", "vault-glow", 0.62), P["vault-glow"]!, cn("vault-glow", "vellum", 0.4)];
-  return layer(id, 0, sheet(rect(0, 0, w, h), P["vault-far"]!, { shadow: false }),
-    ...radii.map((rad, i) => sheet(cut(disc(sun[0], sun[1], rad, 96), r, 3, 40), fills[i]!, { shadow: false })));
+  const fr: Frag[] = [
+    sheet(rect(0, 0, w, h), P["vault-far"]!, { shadow: false }),
+    ...radii.map((rad, i) => sheet(cut(disc(sun[0], sun[1], rad, 96), r, 3, 40), fills[i]!, { shadow: false })),
+  ];
+  return layer(id, 0, clipAll(fr, [rect(0, 0, w, h)]));
 }
 
 /* ---------- vault ribs (far) ---------- */
 const COFFER: [number, number][] = [[10, 16], [12, 20], [8, 13]];
-function ribsLayer(id: string, sun: Pt, radii: number[], thick: number[], w: number, h: number, seed: number, ceilX: [number, number], ceilN: number): Layer {
-  const r = R(seed), out: Frag[] = [];
+function ribsLayer(id: string, sun: Pt, radii: number[], thick: number[], clipBox: [number, number, number, number], seed: number, clusters: [number, number, number, number][]): Layer {
+  const r = R(seed), out: Frag[] = [], [cx0, cy0, cw0, ch0] = clipBox, box = rect(cx0, cy0, cw0, ch0);
   radii.forEach((rad, i) => {
     const th = thick[i]!;
     const ring = difference(disc(sun[0], sun[1], rad + th / 2, 120), disc(sun[0], sun[1], rad - th / 2, 120));
+    const ringIn = difference(disc(sun[0], sun[1], rad + th / 2 - 5, 120), disc(sun[0], sun[1], rad - th / 2 + 5, 120));
     const coffers: Poly[] = [];
-    const [cw, ch] = COFFER[i]!, da = (cw * 4) / rad;
-    for (let a = 0; a < Math.PI * 2; a += da * r.range(0.85, 1.15)) {
+    const [cw, ch] = COFFER[i]!, da = (cw * 3.8) / rad;
+    for (let a = 0; a < Math.PI * 2; a += da) {
       const x = sun[0] + Math.cos(a) * rad, y = sun[1] + Math.sin(a) * rad;
-      if (x < -30 || x > w + 30 || y < -30 || y > h + 30) continue;
+      if (x < cx0 - 20 || x > cx0 + cw0 + 20 || y < cy0 - 20 || y > cy0 + ch0 + 20) continue;
       coffers.push(rotRect(x, y, cw, ch, a + Math.PI / 2));
     }
-    const clipped = inter(ring, rect(-60, -60, w + 120, h + 120));
-    const body = difference(clipped, ...coffers);
-    out.push(...pile(body, [P["vault-far-2"]!, cn("vault-far-2", "vault-far", 0.5)], 6, B.far, sun));
+    const clipped = inter(ring, box), clippedIn = inter(ringIn, box);
+    if (!clipped.length) return;
+    out.push(paper(clipped, P["vault-far-2"]!, B.far, sun, { holes: coffers }));
+    if (clippedIn.length) out.push(paper(clippedIn, cn("vault-far-2", "vault-far", 0.5), { ...B.far, off: 2, blur: 3, op: 0.2 }, sun, { holes: coffers }));
   });
-  out.push(paper(stalactites(r, ceilX[0], ceilX[1], 0, 130, ceilN), cn("vault-far-2", "vault-mid", 0.25), B.far, sun, { light: [0, 1] }));
+  const stals = clusters.map(([x0, x1, maxL, n]) => stalactites(r, x0, x1, 0, maxL, n));
+  out.push(paper(union(...stals), cn("vault-far-2", "vault-mid", 0.35), B.far, sun, { light: [0, 1] }));
   return layer(id, 2, ...out);
 }
 
@@ -201,27 +207,27 @@ function sunLayers() {
   const ray = (a: number, r0: number, r1: number, hw: number): Poly => { const c = Math.cos(a), s = Math.sin(a); const p = (rad: number, o: number): Pt => [sx + c * rad - s * o, sy + s * rad + c * o]; return [p(r0, -hw), p(r1, 0), p(r0, hw)]; };
   const slit = (a: number, r0: number, r1: number, w: number): Poly => { const c = Math.cos(a), s = Math.sin(a); const p = (rad: number, o: number): Pt => [sx + c * rad - s * o, sy + s * rad + c * o]; return [p(r0, -w / 2), p(r1, -w / 2), p(r1, w / 2), p(r0, w / 2)]; };
   const ring = (r0: number, r1: number) => difference(disc(sx, sy, r1, 96), disc(sx, sy, r0, 96));
-  const rot: PaperOpts = { noRim: true, light: [0, -1], shadow: { dx: 0, dy: 6, blur: 8, opacity: 0.3 } };
+  const rot: PaperOpts = { noRim: true, noInner: true, light: [0, -1], shadow: { dx: 0, dy: 0, blur: 8, opacity: 0.22 } };
   // outer: 16 long rays, each with a slit
   const outerRays = Array.from({ length: 16 }, (_, i) => ray((i / 16) * Math.PI * 2, 232, i % 2 ? 292 : 330, 27 * r.vary(0.08)));
   const outerHoles = [
     ...Array.from({ length: 16 }, (_, i) => slit((i / 16) * Math.PI * 2, 258, i % 2 ? 272 : 308, 5)),
     ...Array.from({ length: 32 }, (_, i) => rotRect(sx + Math.cos((i / 32) * Math.PI * 2 + 0.05) * 230, sy + Math.sin((i / 32) * Math.PI * 2 + 0.05) * 230, 8, 8, (i / 32) * Math.PI * 2 + Math.PI / 4)),
   ];
-  const outer = layer("sun-rays-outer", 5, ...pile(difference(union(ring(205, 262), ...outerRays), ...outerHoles), [P["vault-far"]!, P.vellum!, P.sun!], 6, B.hero, SUN, rot));
+  const outer = layer("sun-rays-outer", 5, ...pile(difference(union(ring(205, 262), ...outerRays), ...outerHoles), [P["vault-far"]!, P.vellum!, P.sun!], 5, B.hero, SUN, rot));
   const innerRays = Array.from({ length: 12 }, (_, i) => ray(((i + 0.5) / 12) * Math.PI * 2, 188, 240, 21 * r.vary(0.08)));
   const innerHoles = [
     ...Array.from({ length: 12 }, (_, i) => slit(((i + 0.5) / 12) * Math.PI * 2, 202, 226, 5)),
     ...Array.from({ length: 24 }, (_, i) => rotRect(sx + Math.cos((i / 24) * Math.PI * 2) * 176, sy + Math.sin((i / 24) * Math.PI * 2) * 176, 6, 6, (i / 24) * Math.PI * 2 + Math.PI / 4)),
   ];
-  const inner = layer("sun-rays-inner", 6, ...pile(difference(union(ring(156, 196), ...innerRays), ...innerHoles), [P["vault-far-2"]!, P.vellum!, P.sun!], 5, B.hero, SUN, rot));
+  const inner = layer("sun-rays-inner", 6, ...pile(difference(union(ring(156, 196), ...innerRays), ...innerHoles), [P["vault-far"]!, P.vellum!, P.sun!], 4, B.hero, SUN, rot));
   // core: disc r150, 4 tiers, ring of 24 punched holes on tier 2, glow, three hanging cords
-  const sh = { dx: 0, dy: 4, blur: 5, opacity: 0.3, color: P.shadow! };
-  const cords: Frag[] = [], beads: Poly[] = [];
+  const sh = { dx: 0, dy: 4, blur: 5, opacity: 0.25, color: P.shadow! };
+  const cords: Frag[] = [], beads: Poly[] = [], cordTop = -160;
   for (const dx of [-45, 0, 45]) {
-    const topX = sx + dx * 2.4, by = sy - 136;
-    cords.push(sheet(cut([[topX - 2, -300], [topX + 2, -300], [sx + dx + 2, by], [sx + dx - 2, by]], r, 0.5, 60), P["rock-dark"]!, { shadow: false }));
-    for (let k = 1; k <= 6; k++) { const t = k / 7; beads.push(ellipse(topX + (sx + dx - topX) * t, -300 + (by + 300) * t, 5, 8, 6)); }
+    const topX = sx + dx * 2.1, by = sy - 136;
+    cords.push(sheet(cut([[topX - 2, cordTop], [topX + 2, cordTop], [sx + dx + 2, by], [sx + dx - 2, by]], r, 0.5, 60), P["rock-dark"]!, { shadow: false }));
+    for (let k = 1; k <= 5; k++) { const t = k / 6; beads.push(ellipse(topX + (sx + dx - topX) * t, cordTop + (by - cordTop) * t, 5, 8, 6)); }
   }
   const holes24 = Array.from({ length: 24 }, (_, i) => disc(sx + Math.cos((i / 24) * Math.PI * 2) * 115, sy + Math.sin((i / 24) * Math.PI * 2) * 115, 4, 10));
   const slits12 = Array.from({ length: 12 }, (_, i) => slit((i / 12) * Math.PI * 2 + 0.26, 52, 88, 6));
@@ -238,9 +244,9 @@ function sunLayers() {
 
 /* ---------- mist, shafts (dust is cut in Direction C) ---------- */
 const mistLayer = (id: string, bands: [number, number, number, number, number][]) => layer(id, 4, ...bands.map(([x, y, w, h, o]) => mist(x, y, w, h, P.vellum!, o)));
-function shaftsLayer(id: string, sun: Pt, angles: number[], len: number, r0: number, w1: number, ops: number[], clipX = -1e4) {
+function shaftsLayer(id: string, sun: Pt, angles: number[], len: number, r0: number, w1: number, ops: number[], clipBox?: [number, number, number, number]) {
   const fr = angles.map((a, i) => { const ar = (a * Math.PI) / 180; return shaft(sun[0] + Math.sin(ar) * r0, sun[1] + Math.cos(ar) * r0, 26, w1, len * (1 - Math.abs(a) / 220), a, P.vellum!, ops[i % ops.length]!); });
-  return layer(id, 11, ...(clipX > -1e4 ? clipFrags(fr, [rect(clipX, -400, 3000, 2400)]) : fr));
+  return layer(id, 11, ...(clipBox ? clipFrags(fr, [rect(...clipBox)]) : fr));
 }
 
 /* ---------- light pool ---------- */
@@ -270,32 +276,30 @@ function cliffCity(w: Wall): Frag[] {
   const edgePts = harmonic(raw, w.seed * 7 + 3, 8, 260, 0, 6); // silhouette: harmonic(A0 8, L0 260)
   const sil: Poly = [[outerX, w.y0], ...edgePts, [outerX, w.y1]];
   const span = (y: number): [number, number] => (L ? [-40, ex(y) - 38] : [ex(y) + 38, w.cw + 40]);
-  const calm = [P.rock!, cn("rock", "rock-mid", 0.5), P["rock-mid"]!], lit = [P["vault-mid"]!, P["vault-mid-2"]!, P["vault-near"]!];
+  const calm = [P.rock!, cn("rock", "rock-mid", 0.5), P["rock-mid"]!], lit = [P["vault-mid-2"]!, P["vault-near"]!, P["rock-mid"]!];
   if (w.litY >= w.y1) {
-    out.push(...pile(sil, calm, 16, B.hero, w.sun, { rm: 0.25 }));
-    if (L) { // sun-facing edge (x > 864) rim toward em-300
-      let d = "", pen = false;
-      for (const [x, y] of edgePts) { if (x > 864) { d += `${pen ? "L" : "M"}${(x - 1).toFixed(1)} ${y.toFixed(1)}`; pen = true; } else pen = false; }
-      out.push({ svg: `<path d="${d}" stroke="${P["em-300"]}" stroke-width="2" fill="none" stroke-linejoin="round"/>`, x0: 860, y0: w.y0, x1: 1100, y1: w.y1 });
-    }
+    // desktop cliff: sun-facing edge (all points > x 900, outside calm x 0-864) gets cut-paper rim toward em-300
+    out.push(paper(sil, calm[0]!, B.hero, w.sun, { rm: 0.5, rimTo: P["em-300"]! }));
+    out.push(...pile(offset(sil, -16), calm.slice(1), 16, { ...B.hero, off: B.hero.off * 0.4, blur: B.hero.blur * 0.5, op: B.hero.op * 0.8 }, w.sun, { rm: 0.25 }));
   } else {
     out.push(...pile(sil, calm, 16, B.hero, w.sun, { rm: 0.25 }));
     const litCut: Poly = [[-300, -300], [w.cw + 300, -300], ...harmonic([[w.cw + 300, w.litY], [-300, w.litY]], w.seed + 5, 10, 140, 0, 6)];
-    out.push(...pile(inter(sil, litCut), lit, 16, B.hero, w.sun));
+    const litShape = inter(sil, litCut);
+    out.push(paper(litShape, lit[0]!, B.hero, w.sun, { rm: 0.45, rimTo: P["em-300"]! }));
+    out.push(...pile(offset(litShape, -14), lit.slice(1), 14, { ...B.hero, off: B.hero.off * 0.4, blur: B.hero.blur * 0.5, op: B.hero.op * 0.8 }, w.sun, { rm: 0.25 }));
   }
   const inner = offset(sil, -36), innerS = toShape(inner);
-  // strata tone bands deepen towards the base (C2 tokens only)
+  // strata tone bands deepen towards the base (C2 tokens only inside calm zone)
   const bandFills = [P["rock-mid"]!, cn("rock-mid", "rock", 0.35), cn("rock-mid", "rock", 0.7), P.rock!];
   const b0 = w.y0 + 90;
   const sx0 = L ? -90 : w.cw - 700, sx1 = L ? 700 : w.cw + 90;
-  const bandClip: Shape = w.litY < w.y1 ? [rect(-400, w.litY - 30, w.cw + 800, w.y1 + 400)] : [rect(-400, -400, w.cw + 800, w.y1 + 800)];
-  strataBands(r, sx0, sx1, b0, w.y1, bandFills.length).forEach((s, i) => out.push(sheet(inter(inter(s, inner), bandClip), bandFills[i]!, { shadow: { dx: 0, dy: 6, blur: 8, opacity: 0.25, color: P.shadow }, edge: { light: [0, -1], width: 1.5, color: mix(bandFills[i]!, P["em-500"]!, 0.2) } })));
+  strataBands(r, sx0, sx1, b0, w.y1, bandFills.length).forEach((s, i) => out.push(sheet(inter(s, inner), bandFills[i]!, { shadow: { dx: 0, dy: 6, blur: 8, opacity: 0.25, color: P.shadow }, edge: { light: [0, -1], width: 1.5, color: mix(bandFills[i]!, P["em-500"]!, 0.2) } })));
   // scattered windows: varied sizes, never a grid (em-950 holes)
   const wins: Poly[] = [], winFrames: Poly[] = [];
   const wb = bounds(innerS), nWin = w.k > 0.9 ? 120 : 80;
   for (let i = 0, tries = 0; i < nWin && tries < 6000; tries++) {
     const x = r.range(Math.max(wb.x0, -20), Math.min(wb.x1, w.cw + 20)), y = r.range(Math.max(wb.y0, 20) + 10, Math.min(wb.y1, w.y1 - 60));
-    if (!pointInShape(innerS, x, y) || (w.litY < w.y1 && y < w.litY + 10)) continue;
+    if (!pointInShape(innerS, x, y)) continue;
     const ww = r() < 0.15 ? r.range(9, 13) : r.range(3.5, 8), hh = ww * r.range(1.3, 1.9);
     wins.push(arch(r, x, y, ww, hh, 0.25)); if (ww > 6) winFrames.push(arch(r, x, y + 1.5, ww + 3.5, hh + 3, 0.25));
     i++;
@@ -304,7 +308,7 @@ function cliffCity(w: Wall): Frag[] {
   const groups: { body: Shape[]; holes: Poly[] }[] = [0, 1, 2].map(() => ({ body: [], holes: [] }));
   const stairW = [60, 130, 90, 160, 75, 115];
   w.ledges.forEach((y, i) => {
-    const [a, b] = span(y), next = w.ledges[i + 1] ?? w.y1 + 60;
+    const [a, b] = span(y);
     const sx = L ? a : a + r.range(0, 60), ex1 = L ? b - r.range(0, 60) : b;
     if (ex1 - sx < 120) return;
     const th = r.range(15, 22);
@@ -410,11 +414,11 @@ function rockNear(id: string, seed: number, x0: number, x1: number, prof: Pt[], 
     }
     out.push(paper(union(...parts), P.rock!, B.mid, sun, { rm: 0.25 }));
   }
-  if (section) { // the one hatch band: the foreground section, the floor cut by the picture plane (y 1010-1080)
-    const topLine = harmonic([[0, 1010], [1920, 1010]], 4242, 3, 160, 0, 6), face: Poly = [...topLine, [1920, 1090], [0, 1090]];
+  if (section) { // the one hatch band: the foreground section, the floor cut by the picture plane (y 1010-1080; bleeds with ledge)
+    const topLine = harmonic([[x0, 1010], [x1, 1010]], 4242, 3, 160, 0, 6), face: Poly = [...topLine, [x1, base], [x0, base]];
     out.push(sheet(face, P.rock!, { shadow: false }));
     out.push(hatch(face, { color: P["em-500"]!, angle: 45, gap: 9, width: 1.6 }));
-    out.push({ svg: `<path d="M${topLine.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}" stroke="${P["em-300"]}" stroke-width="2" fill="none" stroke-linejoin="round"/>`, x0: 0, y0: 1000, x1: 1920, y1: 1020 });
+    out.push({ svg: `<path d="M${topLine.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}" stroke="${P["em-300"]}" stroke-width="2" fill="none" stroke-linejoin="round"/>`, x0, y0: 1000, x1, y1: 1020 });
   }
   return layer(id, 12, ...out);
 }
@@ -478,7 +482,7 @@ function cross(poly: Poly, axis: 0 | 1, c: number): number[] {
 const GATE_FILLS_L = [P.gate!, P["rock-dark"]!, cn("rock-dark", "rock", 0.5)]; // em-950, em-900, mix(em-900, em-800)
 const GATE_FILLS_R = GATE_FILLS_L;
 function gatesDesktop() {
-  const rl = R(14), rr = R(15), rs = R(16);
+  const rs = R(16);
   const segs = pin(phaseSegs(rs, -60, 1140, 110, 200), 700, 960, 1); // pinned: exit arch (x 1625-1695) stays clear
   const xl = (p: number) => 170 + 230 * p, xr = (p: number) => xl(p) + 1305;
   const pl = edgePts(segs, xl), pr = edgePts(segs, xr), plH = microEdge(pl, 51), prH = microEdge(pr, 51);
@@ -516,10 +520,10 @@ function gatesDesktop() {
 }
 
 function gatesPortrait() {
-  const rl = R(24), rr = R(25), rs = R(26);
-  const segs = pin(phaseSegs(rs, -60, 1140, 120, 210), 150, 930, 0); // sweep = x; pinned high above the sun
-  const yt = (p: number) => 150 + 160 * p, yb = (p: number) => yt(p) + 1455;
-  const pt = edgePts(segs, yt), pb = edgePts(segs, yb), ptH = microEdge(pt, 53), pbH = microEdge(pb, 53);
+  const rs = R(26);
+  const segs = pin(phaseSegs(rs, -60, 1140, 120, 210), 270, 810, 0); // sweep = x; pinned above the sun rays
+  const yt = (p: number) => 150 + 140 * p, yb = (p: number) => yt(p) + 1455;
+  const pt = edgePts(segs, yt), pb = edgePts(segs, yb), ptH = harmonic(pt, 53, 5, 110, 0, 6), pbH = harmonic(pb, 53, 5, 110, 0, 6);
   const polyT: Poly = [[-60, -860], ...ptH.map(([v, u]) => [u, v] as Pt), [1140, -860]];
   const polyB: Poly = [[-60, 2780], ...pbH.map(([v, u]) => [u, v] as Pt), [1140, 2780]];
   let minOv = 1e9;
@@ -552,11 +556,11 @@ function terracesP(): Frag[] {
   const r = R(39), out: Frag[] = [];
   // below y 1056 every fill is C2 (em-700 and darker); rims mix 0.25
   const bands: { prof: Pt[]; fill: string; amp: number }[] = [
-    { prof: [[-60, 1028], [200, 1010], [400, 1026], [640, 1030], [860, 1024], [1140, 1010]], fill: P["vault-mid"]!, amp: 14 },
-    { prof: [[-60, 1078], [300, 1064], [560, 1080], [860, 1066], [1140, 1072]], fill: P["rock-mid"]!, amp: 10 },
-    { prof: [[-60, 1150], [300, 1136], [560, 1158], [860, 1142], [1140, 1150]], fill: cn("rock-mid", "rock", 0.35), amp: 14 },
-    { prof: [[-60, 1226], [300, 1210], [560, 1232], [860, 1214], [1140, 1224]], fill: cn("rock-mid", "rock", 0.7), amp: 14 },
-    { prof: [[-60, 1290], [300, 1276], [560, 1296], [860, 1280], [1140, 1290]], fill: P.rock!, amp: 14 },
+    { prof: [[-60, 1022], [200, 1008], [400, 1020], [640, 1022], [860, 1018], [1140, 1008]], fill: P["vault-mid"]!, amp: 12 },
+    { prof: [[-60, 1046], [300, 1038], [560, 1046], [860, 1040], [1140, 1044]], fill: P["rock-mid"]!, amp: 8 },
+    { prof: [[-60, 1138], [300, 1124], [560, 1146], [860, 1130], [1140, 1138]], fill: cn("rock-mid", "rock", 0.35), amp: 14 },
+    { prof: [[-60, 1218], [300, 1204], [560, 1226], [860, 1208], [1140, 1218]], fill: cn("rock-mid", "rock", 0.7), amp: 14 },
+    { prof: [[-60, 1288], [300, 1274], [560, 1294], [860, 1278], [1140, 1288]], fill: P.rock!, amp: 14 },
   ];
   const t = bands.map((b, i) => terrEdge(interp(b.prof), -60, 1140, 1980, b.amp, 160, 95 + i, i === 0 ? (x) => (x > 680 && x < 840 ? 1014 : -1e9) : undefined));
   t.forEach((tt, i) => {
@@ -591,8 +595,8 @@ const wallPL = interp([[-60, 250], [300, 272], [600, 236], [900, 284], [1200, 25
 const wallPR = interp([[-60, 830], [300, 808], [600, 846], [900, 798], [1200, 828], [1500, 806], [2000, 832]]);
 const ledgesP = [140, 290, 440, 590, 740, 890, 1000, 1120, 1240];
 const cliffP = layer("cliff-city-p", 8,
-  ...cliffCity({ side: 1, edge: wallPL, cw: PW, y0: -60, y1: 1420, ledges: ledgesP, litY: 1000, sun: PSUN, seed: 28, k: 0.85, stairsN: 5, bridges: [{ x0: 200, x1: 450, y: 720, arches: 4 }, { x0: 190, x1: 470, y: 880, arches: 5 }] }),
-  ...cliffCity({ side: -1, edge: wallPR, cw: PW, y0: -60, y1: 1420, ledges: ledgesP.map((y) => y + 30), litY: 1000, sun: PSUN, seed: 29, k: 0.85, stairsN: 5, bridges: [{ x0: 640, x1: 890, y: 760, arches: 4 }, { x0: 620, x1: 900, y: 920, arches: 5 }] }));
+  ...cliffCity({ side: 1, edge: wallPL, cw: PW, y0: -60, y1: 1420, ledges: ledgesP, litY: 1000, sun: PSUN, seed: 28, k: 0.85, stairsN: 5, bridges: [{ x0: 210, x1: 410, y: 720, arches: 3 }, { x0: 200, x1: 425, y: 865, arches: 4 }] }),
+  ...cliffCity({ side: -1, edge: wallPR, cw: PW, y0: -60, y1: 1420, ledges: ledgesP.map((y) => y + 30), litY: 1000, sun: PSUN, seed: 29, k: 0.85, stairsN: 5, bridges: [{ x0: 675, x1: 875, y: 725, arches: 3 }, { x0: 715, x1: 880, y: 828, arches: 3 }] }));
 
 const cityD = cityFar("city-far", {
   x0: 960, x1: 2000, bottom: 860, exit: [1660, 850], rows: [[4, 0.4, 7], [40, 0.35, 5], [82, 0.3, 4]], seed: 3, sun: SUN, skip: [1590, 1730],
@@ -606,32 +610,32 @@ const cityP = cityFar("city-far-p", {
 });
 const gD = gatesDesktop(), gP = gatesPortrait();
 
-const ribsD = ribsLayer("ribs-far", SUN, [820, 1150, 1500], [54, 44, 36], W, H, 2, [880, 1980], 26);
-const ribsP = ribsLayer("ribs-far-p", PSUN, [470, 760, 1080], [46, 38, 32], PW, 1100, 22, [-60, 1140], 22);
+const ribsD = ribsLayer("ribs-far", SUN, [415, 535, 665], [46, 40, 34], [860, -60, 1120, 960], 2, [[940, 1180, 95, 7], [1340, 1520, 75, 5], [1620, 1840, 105, 6]]);
+const ribsP = ribsLayer("ribs-far-p", PSUN, [345, 455, 575], [40, 34, 30], [160, -60, 760, 1060], 22, [[220, 420, 85, 5], [640, 840, 90, 5]]);
 const all: Layer[] = [
   bgLayer("vault-glow", W, H, SUN, [1500, 1100, 800, 620], 1), sunL[0]!, ribsD, cityD,
   mistLayer("mist-far", [[1410, 760, 1100, 130, 0.2], [1500, 640, 1000, 110, 0.15]]),
   sunL[1]!, sunL[2]!, sunL[3]!, cliffD, layer("terraces", 9, ...terracesD()),
   poolLayer("light-pool", 1300, 900, 460, 10, [[1088, 800, 902], [1112, 826, 906]]),
-  shaftsLayer("shafts", SUN, [-55, -28, 6, 32, 54], 600, 150, 80, [0.28, 0.22, 0.3, 0.2, 0.26], 960),
+  shaftsLayer("shafts", SUN, [-26, -12, 3, 19, 34], 560, 145, 84, [0.2, 0.18, 0.23, 0.16, 0.21], [1020, -200, 1000, 1400]),
   rockNear("rock-near", 12, -60, 2000, [[-60, 975], [300, 962], [700, 980], [1100, 958], [1500, 985], [1980, 960]], 1160, SUN, [980, 1480], 0, 22, true),
   gD.gl, gD.gr,
   bgLayer("vault-glow-p", PW, PH, PSUN, [1300, 950, 720, 600], 21), ribsP, cityP,
   mistLayer("mist-far-p", [[540, 900, 1000, 120, 0.2], [540, 770, 900, 110, 0.15]]),
   cliffP, layer("terraces-p", 9, ...terracesP()),
   poolLayer("light-pool-p", 540, 1000, 400, 30, []),
-  shaftsLayer("shafts-p", PSUN, [-48, -22, 8, 30, 50], 400, 150, 70, [0.28, 0.22, 0.3, 0.2, 0.26]),
-  rockNear("rock-near-p", 32, -60, 1140, [[-60, 1330], [300, 1316], [560, 1340], [860, 1322], [1140, 1336]], 2000, PSUN, [60, 700], 4, 26),
+  shaftsLayer("shafts-p", PSUN, [-26, -12, 4, 18, 30], 450, 135, 68, [0.2, 0.18, 0.23, 0.16, 0.2], [160, 500, 760, 545]),
+  rockNear("rock-near-p", 32, -60, 1140, [[-60, 1330], [300, 1316], [560, 1340], [860, 1322], [1140, 1336]], 2000, PSUN, [60, 700], 5, 26),
   gP.gtL, gP.gbL,
 ];
-// per-band bake table (bible s13): [scale, quality]
+// per-band bake table (bible s13): [scale, quality]; bakeLayer applies 1.45x density (cap 1) and MIN_Q = 40.
 const BAKE: Record<string, [number, number]> = {
-  "vault-glow": [0.3, 30], "vault-glow-p": [0.3, 30], "sun-halo": [0.3, 30],
-  "ribs-far": [0.4, 24], "ribs-far-p": [0.4, 24], "city-far": [0.65, 38], "city-far-p": [0.65, 38],
-  "mist-far": [0.3, 30], "mist-far-p": [0.3, 30], "sun-rays-outer": [0.55, 34], "sun-rays-inner": [0.6, 36], "sun-core": [0.6, 36],
-  "cliff-city": [0.65, 36], "cliff-city-p": [0.5, 30], terraces: [0.65, 36], "terraces-p": [0.55, 32], "light-pool": [0.5, 40], "light-pool-p": [0.5, 40],
-  shafts: [0.35, 30], "shafts-p": [0.35, 30], "rock-near": [0.5, 38], "rock-near-p": [0.45, 34],
-  "gate-l": [0.35, 32], "gate-r": [0.35, 32], "gate-t-p": [0.35, 32], "gate-b-p": [0.35, 32],
+  "vault-glow": [0.25, 40], "vault-glow-p": [0.25, 40], "sun-halo": [0.25, 40],
+  "ribs-far": [0.38, 40], "ribs-far-p": [0.38, 40], "city-far": [0.52, 45], "city-far-p": [0.52, 45],
+  "mist-far": [0.22, 40], "mist-far-p": [0.22, 40], "sun-rays-outer": [0.46, 42], "sun-rays-inner": [0.48, 42], "sun-core": [0.48, 42],
+  "cliff-city": [0.48, 40], "cliff-city-p": [0.38, 40], terraces: [0.5, 42], "terraces-p": [0.42, 40], "light-pool": [0.45, 42], "light-pool-p": [0.45, 42],
+  shafts: [0.24, 40], "shafts-p": [0.24, 40], "rock-near": [0.44, 40], "rock-near-p": [0.38, 40],
+  "gate-l": [0.3, 40], "gate-r": [0.3, 40], "gate-t-p": [0.3, 40], "gate-b-p": [0.3, 40],
 };
 const baked = new Map<string, NonNullable<Awaited<ReturnType<typeof bakeLayer>>>>();
 for (const l of all) {
@@ -658,10 +662,11 @@ writeFileSync(join(ROOT, "public/art", SLUG, "manifest.json"), JSON.stringify(ma
 await composite(SLUG, "desktop"); await composite(SLUG, "portrait");
 
 // ---------- checks ----------
-const mp = (ids: string[], sc: (id: string) => number) => ids.reduce((n, id) => { const b = baked.get(id)!; return n + (b.w * b.h * sc(id) ** 2) / 1e6; }, 0);
+const effScale = (id: string) => Math.min(1, BAKE[id]![0] * 1.45);
+const mp = (ids: string[]) => ids.reduce((n, id) => { const b = baked.get(id)!; return n + (b.w * b.h * effScale(id) ** 2) / 1e6; }, 0);
 console.log("layers desktop", dIds.length, "portrait", pIds.length);
 console.log("bytes total", total, "(KB", Math.round(total / 1024) + ")");
-console.log("decoded MP desktop", mp(dIds, (id) => BAKE[id]![0]).toFixed(1), "portrait", mp(pIds, (id) => BAKE[id]![0]).toFixed(1));
+console.log("decoded MP desktop", mp(dIds).toFixed(2), "portrait", mp(pIds).toFixed(2));
 console.log("gate-l rest edge x", gD.restL.map(Math.round), "gate-r rest edge x", gD.restR.map(Math.round), "closed min overlap", gD.minOv.toFixed(1));
 console.log("gate-t-p rest edge y", gP.restT.map(Math.round), "gate-b-p rest edge y", gP.restB.map(Math.round), "closed min overlap", gP.minOv.toFixed(1));
 if (gD.minOv < 80 || gP.minOv < 80) throw new Error("gate closed overlap < 80");

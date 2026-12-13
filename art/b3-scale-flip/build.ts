@@ -4,8 +4,8 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  ROOT, arch, bakeLayer, bridge, column, composite, cut, difference, ellipse, fern, glow, layer, mix, noise, offset,
-  pine, rect, rng, roots, ruinWall, scatter, shaft, sheet, stairs, stalactites, tower, tree, union, vine,
+  ROOT, arch, bakeLayer, bridge, column, composite, cut, difference, ellipse, fern, layer, mix, noise, offset,
+  pine, rect, rng, roots, ruinWall, scatter, shaft, sheet, stairs, stalactites, tree, union, vine,
   harmonic, densify, ridgeH, structure, structures, STRUCT_KINDS,
   type Frag, type Layer, type Palette, type Poly, type Pt, type Rng, type Shape,
 } from "../lib/index.ts";
@@ -112,7 +112,6 @@ function strataBands(r: Rng, x0: number, x1: number, y: number, base: number, ba
 
 /* ---------- bg + light tiers ---------- */
 function bgLayer(id: string, w: number, h: number, vp: Pt, radii: number[], seed: number): Layer {
-  const r = R(seed);
   const fills = [cn("vault-far", "vault-glow", 0.3), cn("vault-far", "vault-glow", 0.62), cn("vault-far", "vault-glow", 0.85), P["vault-glow"]!];
   return layer(id, 0, sheet(rect(0, 0, w, h), P["vault-far"]!, { shadow: false }),
     ...radii.map((rad, i) => sheet(hring(ellipse(vp[0], vp[1], rad * 1.25, rad * 0.9, 120), seed * 7 + i, 5, 150, 8), fills[i]!, { shadow: false })));
@@ -179,8 +178,15 @@ function bridgeFar(id: string, x0: number, x1: number, y: number, arches: number
   const sh = bridge(r, x0, x1, y, 10, arches);
   const T1 = structure(r, "tower", x0 + 20, y + 4, 0.3), T2 = structure(r, "gate", x1 - 70, y + 4, 0.3);
   out.push(paper(union(sh, T1.body, T2.body), P["vault-far-2"]!, B.far, vp, { holes: [...T1.holes, ...T2.holes] }));
-  const lamps: Poly[] = []; let lx = x0 + 70;
-  for (let i = 0; i < 6; i++) { lamps.push(ellipse(lx, y - 8, 1.8, 1.8, 6)); lx += r.range(60, 180); }
+  const lamps: Poly[] = [], span = x1 - x0 - 140;
+  let lx = x0 + 70, pg = 0;
+  for (let i = 0; i < 6; i++) {
+    lamps.push(ellipse(Math.min(x1 - 50, lx), y - 8, 1.8, 1.8, 6));
+    const rem = 5 - i, hi = rem > 0 ? Math.min(180, Math.max(70, (x0 + 70 + span - lx) / rem * 1.25)) : 120;
+    let gap = r.range(60, hi);
+    for (let t = 0; t < 8 && pg && Math.abs(gap - pg) / pg < 0.1; t++) gap = r.range(60, hi);
+    pg = gap; lx += gap;
+  }
   out.push(sheet(union(...lamps), P.lamp!, { shadow: false }));
   return layer(id, 2, ...out);
 }
@@ -212,8 +218,13 @@ function arcadeWall(id: string, c: WallCfg): Layer {
     out.push(...pile(ap, [cn("vault-far", "vault-glow", 0.25), cn("vault-far", "vault-glow", 0.55), cn("vault-far", "vault-glow", 0.85)], 14, B.far, c.sun));
     const sw = a.w * 0.56, st = stairs(a.cx - sw / 2, a.base - a.h * 0.34, sw, a.h * 0.26, 9, i % 2 ? 1 : -1);
     out.push(paper(st, cn("vault-mid", "vault-far-2", 0.4), B.far, c.sun));
-    const wn = Array.from({ length: 3 }, (_, k) => arch(r, a.cx + (k - 1) * a.w * 0.22, a.base - a.h * 0.62, 5, 9, 0.2));
-    out.push(sheet(union(...wn), P["vault-mid-2"]!, { shadow: false }));
+    const wn: Poly[] = [];
+    for (let wx = a.cx - a.w * 0.28; wx <= a.cx + a.w * 0.28; wx += r.range(16, 36)) {
+      if (r() < 0.3) continue;
+      const ww = r() < 0.15 ? r.range(8.5, 11) : r.range(4, 7.5), wy = a.base - a.h * r.range(0.56, 0.72);
+      wn.push(arch(r, wx, wy, ww, ww * r.range(1.4, 1.9), 0.2));
+    }
+    if (wn.length) out.push(sheet(union(...wn), P["vault-mid-2"]!, { shadow: false }));
   }
   const vines: Shape[] = [], ferns: Shape[] = [];
   for (let i = 0; i < c.vineN; i++) { const x = r.range(c.xr[0], c.xr[1]); vines.push(vine(r, x, c.topAt(x) + r.range(26, 44), r.range(60, 190), 10)); }
@@ -246,7 +257,7 @@ function cliffCity(w: Wall): Frag[] {
   const bandFills = [cn("rock", "rock-mid", 0.9), cn("rock", "rock-mid", 0.65), cn("rock", "rock-mid", 0.4), P.rock!];
   const b0 = w.y0 + 90;
   const sx0 = L ? -90 : w.cw - 700, sx1 = L ? 700 : w.cw + 90;
-  strataBands(r, sx0, sx1, b0, w.y1, bandFills.length).forEach((s, i) => { const q = inter(s, inner); if (ne(q)) out.push(sheet(q, bandFills[i]!, { shadow: { dx: 0, dy: 6, blur: 8, opacity: 0.25, color: P.shadow }, edge: { light: [0, -1], width: 1.5, color: mix(bandFills[i]!, P["rim-warm"]!, 0.2) } })); });
+  strataBands(r, sx0, sx1, b0, w.y1, bandFills.length).forEach((s, i) => { const q = inter(s, inner); if (ne(q)) out.push(sheet(q, bandFills[i]!, { shadow: { dx: 0, dy: 6, blur: 8, opacity: 0.25, color: P.shadow }, edge: { light: [0, -1], width: 1.5, color: mix(bandFills[i]!, EM["em-500"]!, 0.2) } })); });
   const wins: Poly[] = [], winFrames: Poly[] = [], ledgeS: Poly[] = [], bld: Shape[] = [], bldH: (Poly | Shape)[] = [], cols: Shape[] = [], ferns: Shape[] = [], vines: Shape[] = [], stairS: Poly[] = [], rts: Shape[] = [];
   w.ledges.forEach((y, i) => {
     const [a, b] = span(y), next = w.ledges[i + 1] ?? w.y1 + 60;
@@ -286,11 +297,13 @@ function cliffCity(w: Wall): Frag[] {
 /* ---------- floor: stepped terraces descending to the exit, trees, stairs, ruins, a river of light ---------- */
 type FloorCfg = {
   f: (x: number) => number; offs: number[]; litFills: string[]; calmFills: string[]; litN: number; split: number | null; x0: number; x1: number; base: number;
-  seed: number; sun: Pt; trees: number[]; th: [number, number]; amps: number[]; winN: number;
+  seed: number; sun: Pt; trees: number[]; th: [number, number]; winN: number; clearX?: [number, number];
+  river?: { afterK: number; x0: number; y0: number; y1: number; hw0: number; grow: number; meander: number };
 };
 function floorFrags(c: FloorCfg): { frags: Frag[]; r: Rng } {
   const r = R(c.seed), out: Frag[] = [];
   const split = c.split === null ? null : cut(rect(c.split, -200, 3000, 3400), r, 6, 50);
+  const blocked0 = (x: number, w = 0) => c.clearX !== undefined && x + w > c.clearX[0] && x < c.clearX[1];
   c.offs.forEach((o, k) => {
     const b = ridgeP((x) => c.f(x) + o, c.x0, c.x1, c.base, 30, 160, c.seed * 13 + k * 7);
     const litK = k < c.litN;
@@ -300,8 +313,7 @@ function floorFrags(c: FloorCfg): { frags: Frag[]; r: Rng } {
       if (ne(right)) out.push(paper(right, c.calmFills[k]!, B.mid, c.sun, { rm: 0.25 }));
     } else out.push(paper(b.poly, litK ? c.litFills[k]! : c.calmFills[k]!, B.mid, c.sun, { rm: litK ? 0.45 : 0.25 }));
     const isLit = (x: number) => litK && (c.split === null || x < c.split);
-    const Ls: (Poly | Shape)[] = [], Cs: (Poly | Shape)[] = [], LsP: Poly[] = [], CsP: Poly[] = [], LwH: Poly[] = [], CwH: Poly[] = [], Lw: Shape[] = [], Cw: Shape[] = [], Lt: Shape[] = [], Ct: Shape[] = [], Lc: Shape[] = [], Cc: Shape[] = [];
-    void Ls; void Cs;
+    const LsP: Poly[] = [], CsP: Poly[] = [], LwH: Poly[] = [], CwH: Poly[] = [], Lw: Shape[] = [], Cw: Shape[] = [], Lt: Shape[] = [], Ct: Shape[] = [], Lc: Shape[] = [], Cc: Shape[] = [];
     for (let i = 0; i < c.winN; i++) { const x = r.range(c.x0 + 10, c.x1 - 10), w = r.range(4, 7), y = b.top(x) + r.range(14, 34); (isLit(x) ? LsP : CsP).push(arch(r, x, y, w, w * 1.7, 0.3)); }
     out.push(sheet(union(...(LsP.length ? LsP : [rect(0, 0, 0.1, 0.1)])), P["rock-dark"]!, { shadow: false }));
     if (CsP.length) out.push(sheet(union(...CsP), P["rock-dark"]!, { shadow: false }));
@@ -310,16 +322,21 @@ function floorFrags(c: FloorCfg): { frags: Frag[]; r: Rng } {
       let x = r.range(c.x0 + 60, c.x1 - 80), pv = 0;
       for (let j = 0; j < n; j++) {
         let h = r.range(c.th[0] + k * 3, c.th[1]); for (let t = 0; t < 10 && pv && Math.abs(h - pv) / pv < 0.15; t++) h = r.range(c.th[0] + k * 3, c.th[1]);
-        pv = h; (isLit(x) ? Lt : Ct).push((j + k) % 2 ? pine(r, x, b.top(x) + 3, h) : tree(r, x, b.top(x) + 3, h)); x += r.range(9, 16);
+        pv = h;
+        if (k > 0 || !blocked0(x, 12)) (isLit(x) ? Lt : Ct).push((j + k) % 2 ? pine(r, x, b.top(x) + 3, h) : tree(r, x, b.top(x) + 3, h));
+        x += r.range(9, 16);
       }
     }
     for (let i = 0; i < 2; i++) {
-      const x = r.range(c.x0 + 60, c.x1 - 100), st = stairs(x, b.top(x) - 26, r.range(54, 70), 26, 8, i ? 1 : -1);
-      (isLit(x) ? Lc : Cc).push([st]);
-      const x2 = r.range(c.x0 + 60, c.x1 - 100), q = ruinWall(r, x2, b.top(x2) + 2, r.range(90, 150), r.range(34, 56));
-      if (isLit(x2)) { Lw.push(q.body); LwH.push(...q.holes); } else { Cw.push(q.body); CwH.push(...q.holes); }
-      const x3 = r.range(c.x0 + 60, c.x1 - 60), cl = column(r, x3, b.top(x3) + 2, r.range(14, 18), r.range(40, 70), true);
-      (isLit(x3) ? Lc : Cc).push(cl);
+      const x = r.range(c.x0 + 60, c.x1 - 100), sw = r.range(54, 70);
+      if (k > 0 || !blocked0(x, sw)) (isLit(x) ? Lc : Cc).push([stairs(x, b.top(x) - 26, sw, 26, 8, i ? 1 : -1)]);
+      const x2 = r.range(c.x0 + 60, c.x1 - 100), rw = r.range(90, 150);
+      if (k > 0 || !blocked0(x2, rw)) {
+        const q = ruinWall(r, x2, b.top(x2) + 2, rw, r.range(34, 56));
+        if (isLit(x2)) { Lw.push(q.body); LwH.push(...q.holes); } else { Cw.push(q.body); CwH.push(...q.holes); }
+      }
+      const x3 = r.range(c.x0 + 60, c.x1 - 60);
+      if (k > 0 || !blocked0(x3, 20)) (isLit(x3) ? Lc : Cc).push(column(r, x3, b.top(x3) + 2, r.range(14, 18), r.range(40, 70), true));
     }
     const lf = k < 2 ? P["vault-near"]! : P["rock-mid"]!;
     if (Lt.length) out.push(sheet(union(...Lt), lf, { shadow: flatS() }));
@@ -328,6 +345,7 @@ function floorFrags(c: FloorCfg): { frags: Frag[]; r: Rng } {
     if (Cw.length) out.push(paper(union(...Cw), P.rock!, B.mid, c.sun, { holes: CwH, rm: 0.25 }));
     if (Lc.length) out.push(paper(union(...Lc), P["vault-near"]!, B.mid, c.sun, { rm: 0.4 }));
     if (Cc.length) out.push(paper(union(...Cc), P.rock!, B.mid, c.sun, { rm: 0.25 }));
+    if (c.river && k === c.river.afterK) out.push(...riverFrags(r, c.river.x0, c.river.y0, c.river.y1, c.river.hw0, c.river.grow, c.river.meander));
   });
   return { frags: out, r };
 }
@@ -376,7 +394,7 @@ function columnsLayer(id: string, cols: Col[], sun: Pt): Layer {
     rt.push(vine(r, c.x - c.w * 0.4, top + c.h * 0.3, 190, 10), vine(r, c.x + c.w * 0.35, top + c.h * 0.5, 140, 10));
     out.push(sheet(union(...rt), P["rock-dark"]!, { shadow: false }));
     const sx = c.w * 1.55;
-    out.push(paper(union(rect(c.x - sx, c.base - 10, sx * 2, 12), rect(c.x - sx * 0.8, c.base - 22, sx * 1.6, 12)), c.calm || c.litY ? P["rock-mid"]! : P["vault-near"]!, B.mid, sun, { rm: 0.3 }));
+    out.push(paper(union(rect(c.x - sx, c.base - 10, sx * 2, 12), rect(c.x - sx * 0.8, c.base - 22, sx * 1.6, 12)), c.calm || c.litY ? P["rock-mid"]! : P["vault-near"]!, B.mid, sun, { rm: c.calm || c.litY ? 0.25 : 0.35 }));
   }
   return layer(id, 7, ...out);
 }
@@ -390,19 +408,18 @@ function dustLayer(id: string, region: { x0: number; y0: number; x1: number; y1:
   // rising ember specks: 2-5 px, em-200 / em-300, opacity 0.4-0.8
   const groups: [string, number, number][] = [[P.dust!, 0.8, 0.3], [P.dust!, 0.55, 0.25], [P.lamp!, 0.7, 0.25], [P.lamp!, 0.4, 0.2]];
   return layer(id, 12, ...groups.map(([col, op, share]) =>
-    sheet(scatter(r, region, Math.round(n * share), (x, y) => { const d = r.range(1, 2.5); return ellipse(x, y, d, d * r.range(0.9, 1.3), 6); }, 18), col, { shadow: false, opacity: op })));
+    sheet(scatter(r, region, Math.round(n * share), (x, y) => { const d = r.range(1.5, 2.5); return ellipse(x, y, d, d * r.range(0.9, 1.3), 6); }, 18), col, { shadow: false, opacity: op })));
 }
 
 /* ---------- ribbed ceiling ---------- */
-function ceilingLayer(id: string, c: { w: number; band: number; vp: Pt; seed: number; oculi: number[]; nStal: number; litX: number; rootsN: number }): Layer {
+function ceilingLayer(id: string, c: { w: number; band: number; vp: Pt; seed: number; oculi: number[]; litX: number; rootsN: number }): Layer {
   const r = R(c.seed), n2 = noise(c.seed), out: Frag[] = [], [vx, vy] = c.vp;
   const botRaw: Poly = [];
   for (let x = -220; x <= c.w + 220; x += 50) botRaw.push([x, c.band - 22 + n2(x / 130, 3) * 10]);
   const bot = harmonic(botRaw, c.seed + 3, 9, 170, 0, 6);
-  const poly: Poly = [[-220, -400], [c.w + 220, -400], ...bot.reverse()];
+  const poly: Poly = [[-220, -240], [c.w + 220, -240], ...bot.reverse()];
   const nC = c.w > 1500 ? 6 : 4, slot = (c.w + 440) / nC, stal: Shape[] = []; // 4-6 clusters with gaps
   for (let i = 0; i < nC; i++) { const a0 = -220 + slot * i + r.range(10, slot * 0.25); stal.push(stalactites(r, a0, a0 + r.range(slot * 0.3, slot * 0.55), c.band - 14, r.range(70, 140), r.int(3, 7))); }
-  void c.nStal;
   const shape = union(poly, ...stal);
   const oc = c.oculi.map((x) => cut(ellipse(x, c.band * 0.42, 26, 16, 20), r, 1, 20));
   out.push(sheet(union(...oc.map((o) => offset(o, 3))), P.vellum!, { shadow: false }));
@@ -515,7 +532,7 @@ function gateBody(r: Rng, inner: Shape, bx: [number, number], by: [number, numbe
   const nb = Math.round((by[1] - by[0]) / 170);
   strataBands(r, bx[0], bx[1], by[0], by[1], nb).forEach((s, i) => {
     const f = mix(G, D, 0.2 + 0.55 * ((i * 0.61) % 1)), q = inter(s, inner);
-    if (ne(q)) out.push(sheet(q, f, { shadow: { dx: 0, dy: 8, blur: 10, opacity: 0.3, color: P.shadow }, edge: { light: [0, -1], width: 1.5, color: mix(f, P["rim-warm"]!, 0.18) } }));
+    if (ne(q)) out.push(sheet(q, f, { shadow: { dx: 0, dy: 8, blur: 10, opacity: 0.3, color: P.shadow }, edge: { light: [0, -1], width: 1.5, color: mix(f, P["vault-near"]!, 0.18) } }));
   });
   const area = (bx[1] - bx[0]) * (by[1] - by[0]) / 1e6;
   const br = inter(scatter(r, { x0: bx[0], y0: by[0], x1: bx[1], y1: by[1] }, Math.round(120 * area * dens), (x, y) => cut(rect(x, y, r.range(14, 34), r.range(6, 11)), r, 0.6, 20)), inner);
@@ -528,9 +545,9 @@ function gateBody(r: Rng, inner: Shape, bx: [number, number], by: [number, numbe
   for (let i = 0; i < Math.round(8 * area * dens); i++) { const x = r.range(bx[0] + 30, bx[1] - 30), y = r.range(by[0] + 200, by[1] - 40); cols.push(column(r, x, y, r.range(34, 58), r.range(140, 300), true)); }
   for (let i = 0; i < Math.round(7 * area * dens); i++) { const x = r.range(bx[0] + 30, bx[1] - 200), y = r.range(by[0] + 100, by[1] - 40), q = ruinWall(r, x, y, r.range(130, 220), r.range(50, 80)); rwB.push(q.body); rwH.push(...q.holes); }
   const co = inter(union(...cols), inner);
-  if (ne(co)) out.push(paper(co, mix(D, K, 0.35), B.mid, sun, { rm: 0.25 }));
+  if (ne(co)) out.push(paper(co, mix(D, K, 0.35), B.mid, sun, { rm: 0.25, rimTo: P["vault-near"]! }));
   const rw = inter(union(...rwB), inner);
-  if (ne(rw)) out.push(paper(rw, mix(D, K, 0.15), B.mid, sun, { holes: rwH, rm: 0.25 }));
+  if (ne(rw)) out.push(paper(rw, mix(D, K, 0.15), B.mid, sun, { holes: rwH, rm: 0.25, rimTo: P["vault-near"]! }));
   const rt: Shape[] = [];
   for (let i = 0; i < Math.round(14 * area * dens); i++) { const x = r.range(bx[0] + 30, bx[1] - 30), y = r.range(by[0], by[1] - 200); rt.push(roots(r, x, y, 40, r.range(80, 200), 4, 1), vine(r, x + 20, y, r.range(90, 200), 12)); }
   const ro = inter(union(...rt), inner);
@@ -564,8 +581,8 @@ function makeGate(id: string, depth: number, side: 1 | -1, xOf: (p: number) => n
 function gatePair(c: { ids: [string, string]; xl: (p: number) => number; gap: number; lo: number; hi: number; outerL: number; outerR: number; sun: Pt; seed: number; hold: [number, number]; shift: number; bxL: [number, number]; bxR: [number, number]; dens: number }) {
   const segs = phaseSegs(R(c.seed), c.lo, c.hi, c.hold[0], c.hold[1]);
   const xr = (p: number) => c.xl(p) + c.gap;
-  let gl!: ReturnType<typeof makeGate>, gr!: ReturnType<typeof makeGate>, minOv = 0, tries = 0;
-  for (let t = 0; t < 60 && minOv < 80; t++, tries = t + 1) { // pick the first lip seeds that keep the closed overlap >= 80
+  let gl!: ReturnType<typeof makeGate>, gr!: ReturnType<typeof makeGate>, minOv = 0;
+  for (let t = 0; t < 60 && minOv < 80; t++) { // pick the first lip seeds that keep the closed overlap >= 80
     const gl0 = makeGate(c.ids[0], 14, 1, c.xl, c.outerL, c.lo, c.hi, segs, c.seed + 10, c.sun, 0.5, c.bxL, c.dens, c.seed + 3 + t * 11);
     const gr0 = makeGate(c.ids[1], 15, -1, xr, c.outerR, c.lo, c.hi, segs, c.seed + 20, c.sun, 0.25, c.bxR, c.dens, c.seed + 5 + t * 13);
     let ov = 1e9;
@@ -576,19 +593,19 @@ function gatePair(c: { ids: [string, string]; xl: (p: number) => number; gap: nu
     if (ov > minOv || !gl) { minOv = ov; gl = gl0; gr = gr0; }
   }
   const ext = (pts: Pt[]) => [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0]))].map(Math.round);
-  void tries;
   return { gl: gl.lay, gr: gr.lay, minOv, restL: ext(gl.pts), restR: ext(gr.pts) };
 }
 
 /* ================= desktop assembly ================= */
 const fD = (x: number) => 650 + (x < 720 ? (720 - x) * 0.5 : (x - 720) * 0.45);
 const floorD = (() => {
-  const { frags, r } = floorFrags({
+  const { frags } = floorFrags({
     f: fD, offs: [0, 38, 84, 142, 212], litFills: [P["vault-mid"]!, P["vault-mid-2"]!, P["vault-near"]!, cn("vault-near", "rock-mid", 0.5), P["rock-mid"]!],
     calmFills: [P["rock-mid"]!, cn("rock-mid", "rock", 0.35), cn("rock-mid", "rock", 0.7), P.rock!, cn("rock", "rock-dark", 0.5)], litN: 5, split: 1000,
-    x0: -60, x1: 2000, base: 1180, seed: 60, sun: VP, trees: [3, 4, 4, 4, 3], th: [20, 50], amps: [6, 6, 7, 8, 9], winN: 30,
+    x0: -60, x1: 2000, base: 1180, seed: 60, sun: VP, trees: [3, 4, 4, 4, 3], th: [20, 50], winN: 30, clearX: [640, 800],
+    river: { afterK: 4, x0: 722, y0: 650, y1: 1090, hw0: 8, grow: 0.42, meander: 22 },
   });
-  return layer("floor-terraces", 6, ...frags, ...riverFrags(r, 722, 650, 1090, 8, 0.42, 22));
+  return layer("floor-terraces", 6, ...frags);
 })();
 const wallDEdge = interp([[-60, 1000], [200, 1015], [420, 1000], [640, 1018], [860, 1004], [1140, 1012]]);
 const wallRight = layer("wall-right", 5, ...cliffCity({ side: -1, edge: wallDEdge, cw: W, y0: -60, y1: 1140, ledges: [190, 330, 470, 610, 750], litY: -1000, sun: VP, seed: 50, k: 1, stairsN: 3 }));
@@ -610,22 +627,23 @@ const arcadeLeft = arcadeWall("arcade-left", {
 const wallDCols = columnsLayer("columns", [
   { x: 140, base: 1000, w: 90, h: 900, seed: 70 }, { x: 420, base: 900, w: 72, h: 760, seed: 71 }, { x: 1180, base: 930, w: 80, h: 820, calm: true, seed: 72 },
 ], VP);
-const ceilD = ceilingLayer("ceiling", { w: W, band: 220, vp: VP, seed: 80, oculi: [380, 560, 760, 900], nStal: 52, litX: 1000, rootsN: 22 });
+const ceilD = ceilingLayer("ceiling", { w: W, band: 220, vp: VP, seed: 80, oculi: [380, 560, 760, 900], litX: 1000, rootsN: 16 });
 const stairsD = stairsNear("stairs-near", { x: 1100, y: 830, w: 600, h: 250, steps: 14, landing: 280, seed: 90, sun: VP });
 const rockD = rockNear("rock-near", 92, -60, 2000, [[-60, 985], [300, 972], [700, 990], [1100, 968], [1500, 995], [1980, 970]], 1160, VP, 24);
-const rootsD = rootsNear("roots-near", { xs: Array.from({ length: 22 }, (_, i) => 300 + i * 58 + ((i * 37) % 23)), topY: 0, seed: 94, sun: VP, lenMax: 260, sparseFrom: 1000 });
+const rootsD = rootsNear("roots-near", { xs: Array.from({ length: 14 }, (_, i) => 280 + i * 92 + ((i * 37) % 29)), topY: 0, seed: 94, sun: VP, lenMax: 240, sparseFrom: 1000 });
 const gD = gatePair({ ids: ["gate-l", "gate-r"], xl: (p) => 180 + 130 * p, gap: 1305, lo: -320, hi: 1400, outerL: -800, outerR: 2720, sun: VP, seed: 100, hold: [110, 200], shift: 700, bxL: [-800, 330], bxR: [1500, 2720], dens: 1 });
 
 /* ================= portrait assembly ================= */
 const fP = (x: number) => 700 + Math.abs(x - 540) * 0.3;
 const floorP = (() => {
-  const { frags, r } = floorFrags({
-    f: fP, offs: [0, 70, 150, 240, 330, 430, 540, 660, 790],
+  const { frags } = floorFrags({
+    f: fP, offs: [0, 70, 150, 235, 305, 420, 535, 655, 790],
     litFills: [P["vault-mid"]!, P["vault-mid-2"]!, P["vault-near"]!, "", "", "", "", "", ""],
     calmFills: ["", "", "", cn("rock-mid", "rock", 0.2), cn("rock-mid", "rock", 0.5), cn("rock-mid", "rock", 0.8), P.rock!, cn("rock", "rock-dark", 0.5), P["rock-dark"]!],
-    litN: 3, split: null, x0: -60, x1: 1140, base: 2100, seed: 160, sun: PVP, trees: [2, 3, 3, 3, 2, 2, 1, 1, 1], th: [22, 50], amps: [5, 5, 6, 7, 8, 8, 9, 9, 9], winN: 26,
+    litN: 3, split: null, x0: -60, x1: 1140, base: 2100, seed: 160, sun: PVP, trees: [2, 3, 3, 3, 2, 2, 1, 1, 1], th: [22, 50], winN: 26, clearX: [440, 640],
+    river: { afterK: 3, x0: 541, y0: 700, y1: 1044, hw0: 6, grow: 0.22, meander: 10 },
   });
-  return layer("floor-terraces-p", 6, ...frags, ...riverFrags(r, 541, 700, 1040, 6, 0.22, 10));
+  return layer("floor-terraces-p", 6, ...frags);
 })();
 const wallPEdge = interp([[-60, 706], [300, 722], [600, 700], [900, 724], [1200, 708], [1500, 716]]);
 const wallRightP = layer("wall-right-p", 5, ...cliffCity({ side: -1, edge: wallPEdge, cw: PW, y0: -60, y1: 1300, ledges: [250, 370, 490, 610, 730, 850, 970, 1090], litY: 1000, sun: PVP, seed: 150, k: 0.85, stairsN: 4 }));
@@ -640,20 +658,24 @@ const slabLP = (() => {
 const arcadeLeftP = arcadeWall("arcade-left-p", {
   slab: slabLP, topAt: topLP, seed: 142, sun: PVP, xr: [-40, 360], yr: [240, 900], winN: 14, vineN: 8, bricksN: 260,
   ledges: [230, 450, 670],
-  arcs: [{ cx: 85, base: 400, w: 150, h: 190 }, { cx: 255, base: 400, w: 150, h: 190 }, { cx: 85, base: 620, w: 150, h: 190 }, { cx: 255, base: 620, w: 150, h: 190 }, { cx: 85, base: 840, w: 150, h: 190 }, { cx: 255, base: 840, w: 150, h: 190 }],
+  arcs: [
+    { cx: 88, base: 405, w: 156, h: 186 }, { cx: 266, base: 412, w: 124, h: 162 },
+    { cx: 78, base: 625, w: 132, h: 174 }, { cx: 256, base: 620, w: 162, h: 204 },
+    { cx: 92, base: 850, w: 168, h: 210 }, { cx: 274, base: 842, w: 136, h: 176 },
+  ],
   towerXs: [30, 160, 290],
 });
 const colsP = columnsLayer("columns-p", [
   { x: 90, base: 1560, w: 90, h: 1400, litY: 1040, seed: 170 }, { x: 990, base: 1560, w: 80, h: 1400, litY: 1040, seed: 171 },
 ], PVP);
-const ceilP = ceilingLayer("ceiling-p", { w: PW, band: 260, vp: PVP, seed: 180, oculi: [250, 420, 640, 820], nStal: 40, litX: 1200, rootsN: 18 });
+const ceilP = ceilingLayer("ceiling-p", { w: PW, band: 260, vp: PVP, seed: 180, oculi: [250, 420, 640, 820], litX: 1200, rootsN: 14 });
 const stairsP = stairsNear("stairs-near-p", { x: 140, y: 1600, w: 520, h: 320, steps: 15, landing: 240, seed: 190, sun: PVP });
 const rockP = rockNear("rock-near-p", 192, -60, 1140, [[-60, 1815], [300, 1802], [560, 1824], [860, 1806], [1140, 1820]], 2000, PVP, 26);
-const rootsP = rootsNear("roots-near-p", { xs: Array.from({ length: 15 }, (_, i) => 40 + i * 72 + ((i * 29) % 19)), topY: 0, seed: 194, sun: PVP, lenMax: 400, sparseFrom: 5000 });
+const rootsP = rootsNear("roots-near-p", { xs: Array.from({ length: 10 }, (_, i) => 50 + i * 106 + ((i * 29) % 23)), topY: 0, seed: 194, sun: PVP, lenMax: 360, sparseFrom: 5000 });
 const gP = gatePair({ ids: ["gate-l-p", "gate-r-p"], xl: (p) => 100 + 90 * p, gap: 780, lo: -500, hi: 2400, outerL: -560, outerR: 1640, sun: PVP, seed: 200, hold: [120, 210], shift: 460, bxL: [-560, 230], bxR: [850, 1640], dens: 1 });
 
 const farD = arcadeFar("arcade-far", { vp: VP, x0: 380, x1: 1020, y0: 250, y1: 700, tiers: [330, 410, 490], n: 14, seed: 20, stairsN: 7, bridgesN: 6, towersN: 8 });
-const farP = arcadeFar("arcade-far-p", { vp: PVP, x0: 200, x1: 880, y0: 300, y1: 960, tiers: [370, 450, 530, 790, 870], n: 14, seed: 120, stairsN: 7, bridgesN: 6, towersN: 8 });
+const farP = arcadeFar("arcade-far-p", { vp: PVP, x0: 200, x1: 880, y0: 300, y1: 780, tiers: [370, 450, 530], n: 14, seed: 120, stairsN: 6, bridgesN: 5, towersN: 8 });
 
 const all: Layer[] = [
   bgLayer("vault-glow", W, H, VP, [1250, 900, 640, 470], 1), farD, bridgeFar("bridge-far", 200, 1300, 600, 11, 30, VP), arcadeLeft, wallRight,
@@ -677,9 +699,9 @@ const BAKE: Record<string, [number, number]> = {
 const baked = new Map<string, NonNullable<Awaited<ReturnType<typeof bakeLayer>>>>();
 for (const l of all) {
   const [s0, quality] = BAKE[l.id] ?? [1, 60];
-  const TRIM: Record<string, number> = { "arcade-far-p": 0.78, ceiling: 0.85, "roots-near": 0.85, "roots-near-p": 0.85, "floor-terraces": 0.88, "arcade-left": 0.88, columns: 0.88, "gate-l-p": 0.85, "gate-r-p": 0.85, "arcade-far": 0.88, "ceiling-p": 0.88 };
-  const scale = s0 * (TRIM[l.id] ?? 0.95) * (l.id.startsWith("roots") ? 0.45 : l.id.startsWith("ceiling") ? 0.55 : 0.64); BAKE[l.id] = [scale, quality];
-  const b = await bakeLayer(SLUG, l, { scale, quality: Math.max(30, quality - 6) });
+  const TRIM: Record<string, number> = { "arcade-far-p": 0.85, ceiling: 0.86, "roots-near": 0.86, "roots-near-p": 0.86, "floor-terraces": 0.9, "arcade-left": 0.9, columns: 0.9, "gate-l-p": 0.85, "gate-r-p": 0.85, "arcade-far": 0.9, "ceiling-p": 0.88 };
+  const scale = s0 * (TRIM[l.id] ?? 0.95) * (l.id.startsWith("roots") ? 0.47 : l.id.startsWith("ceiling") ? 0.57 : 0.68); BAKE[l.id] = [scale, quality];
+  const b = await bakeLayer(SLUG, l, { scale, quality: Math.max(30, quality - 4) });
   if (!b) throw new Error(`layer ${l.id} empty`);
   baked.set(l.id, b);
 }
@@ -708,4 +730,3 @@ console.log("gate-l-p rest edge x", gP.restL, "gate-r-p rest edge x", gP.restR, 
 if (gD.minOv < 80 || gP.minOv < 80) throw new Error("gate closed overlap < 80");
 for (const id of ["gate-l", "gate-r", "gate-l-p", "gate-r-p"]) console.log(id, JSON.stringify([...manifest.compositions.desktop.layers, ...manifest.compositions.portrait.layers].find((l) => l.id === id)));
 for (const [id, b] of baked) console.log(" ", id.padEnd(18), String(b.bytes).padStart(7));
-void glow; void PH; void H; void pine; void tree;
