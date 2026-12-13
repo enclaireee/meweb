@@ -3,6 +3,7 @@
 Portfolio redesign, "The Hollow Mountain". Next.js 16 + React 19 + Tailwind v4. Build in progress; scope and all design choices are in `agents/decisions.md` (Build decisions). Design lives in `agents/` (not used by the app).
 
 ## Read first
+0. `handoff.md`: where the Direction C rollout stands and what to do next (start here).
 1. `agents/decisions.md`: source of truth (what is decided and dropped).
 2. `agents/tech-spec.md`: stack, rendering, scroll engine, budget.
 3. `agents/open-questions.md`: do not build on anything listed here; ask.

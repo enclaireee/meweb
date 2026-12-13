@@ -26,20 +26,22 @@ New content keys (all DRAFT; the owner edits copy):
 - `scenes.b5.door`, `scenes.b9.note`;
 - `ui.sheet` (field labels, `titles.b0`–`b9`, `schedule`) and `ui.notFound`.
 
-## In progress (not committed)
-The art agents for b3–b6 were stopped mid-work. Their partial `build.ts` changes are saved as patches; the
-sprites they half-baked are not committed (re-run the bake).
-- `agents/handoff/b3-scale-flip.wip.patch`: has a type error at `build.ts:183` (`Poly` passed where `Shape` is
-  expected). Fix it or start over from the brief.
-- `agents/handoff/b4-inner-sun.wip.patch`: type-checks. QA was not finished.
-- b5 and b6: nothing kept. Start from the brief.
+## In progress (committed, unfinished)
+The art agents for b3–b6 were stopped mid-work. What they had is committed as is, so main builds and runs:
+- **b3** (`art/b3-scale-flip/`): `build.ts` was partly re-baked (palette and structures done in part, plus a
+  one-line type fix at line 182). Its sprites and manifest come from that partial bake. QA is not done. Lint
+  shows unused-variable warnings there.
+- **b4** (`art/b4-inner-sun/`): the same state. The partial re-bake type-checks; QA is not done. The heron
+  sprite overlay is still in the composition.
+- **b5, b6:** untouched. Start from the brief.
 
-To use a patch: `git apply agents/handoff/b3-scale-flip.wip.patch`, then `npx tsx art/b3-scale-flip/build.ts`.
-Note that `tsconfig.json` includes `art/**`, so a broken art script breaks `npm run build`.
+Both partial scenes render without console errors under their old compositions (paper cards, stat numbers,
+heron). Finish them with an `art-scene` agent: re-run `npx tsx art/<beat>/build.ts`, then do QA against the
+brief. After that the composer pass is still needed.
 
 ## Next steps, in order
 ### 1. Wave 2: art (`art-scene`, one per beat, max 4 parallel)
-Still to do: b3, b4, b5, b6, b7, b8, b9, shell, p-web, p-data, p-hardware.
+Still to do: finish b3 and b4 (partial, see above); then b5, b6, b7, b8, b9, shell, p-web, p-data, p-hardware.
 
 Brief each agent with:
 - **Owns:** `art/<beat>/**` and `public/art/<beat>/**`.
