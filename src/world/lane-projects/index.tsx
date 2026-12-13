@@ -74,15 +74,15 @@ function Card({ p, n, of }: { p: Project; n: number; of: number }) {
             </>
           )}
         </dl>
-        <h2 className="font-display font-semibold text-balance break-words">
-          {/* "Name: subtitle" titles set the name large and the subtitle a step down, so long titles still fit the card. */}
-          <span className="text-title block">{head}</span>
-          {sub && <span className="text-lead mt-1 block">{sub}</span>}
+        <h2 className="text-balance">
+          {/* "Name: subtitle" titles set the name in role-title and the subtitle a step down, so long titles fit cleanly. */}
+          <span className="role-title block">{head}</span>
+          {sub && <span className="role-meta mt-1 block text-[#4a3c2d]">{sub}</span>}
         </h2>
-        <p className="text-lead break-words">{t(p.summary)}</p>
+        <p className="role-body text-pretty">{t(p.summary)}</p>
         {p.facts.length > 0 && (
           // portrait card area is under half a phone screen, so facts stay desktop-only (full list in <Plain>)
-          <ul className="text-body flex flex-col gap-1.5 break-words portrait:hidden">
+          <ul className="role-meta flex flex-col gap-1.5 text-pretty portrait:hidden">
             {p.facts.map((f, i) => (
               // Static, author-written strings from src/content (may contain <strong>).
               <li key={i} className="border-l-2 border-[#2a2118]/40 pl-3" dangerouslySetInnerHTML={{ __html: t(f) }} />
@@ -244,7 +244,7 @@ const district = (g: Group): BeatDef => {
     rests: list.map((_, i) => (LEAD + i * CARD + CARD / 2) / screens), // each card fully in
     desktop: {
       ...comp('desktop'),
-      overlays: cards(`${x0} top-[12svh] w-[min(35vw,36rem)]`, 'left-[5vw] bottom-[calc(var(--sb-b)+14px)]'),
+      overlays: cards(`${x0} top-[10svh] w-[min(37vw,36rem)]`, 'left-[5vw] bottom-[calc(var(--sb-b)+14px)]'),
     },
     portrait: { ...comp('portrait'), overlays: cards('left-[6vw] bottom-[8svh] w-[88vw] max-w-[36rem]', 'left-[6vw] top-[11svh]') },
   };

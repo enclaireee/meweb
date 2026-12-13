@@ -560,13 +560,22 @@ li:nth-last-child(-n + 3) > .sheet-num .sheet-num-tip {
   right: 0;
   translate: 0 4px;
 }
-.sheet-num:hover .sheet-num-tip,
-.sheet-num:focus-visible .sheet-num-tip {
+@media (hover: hover) and (pointer: fine) {
+  .sheet-num:not([aria-current]):hover .sheet-num-tip {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  li:nth-child(-n + 3) > .sheet-num:not([aria-current]):hover .sheet-num-tip,
+  li:nth-last-child(-n + 3) > .sheet-num:not([aria-current]):hover .sheet-num-tip {
+    translate: 0 0;
+  }
+}
+.sheet-num:not([aria-current]):focus-visible .sheet-num-tip {
   opacity: 1;
   translate: -50% 0;
 }
-li:nth-child(-n + 3) > .sheet-num:is(:hover, :focus-visible) .sheet-num-tip,
-li:nth-last-child(-n + 3) > .sheet-num:is(:hover, :focus-visible) .sheet-num-tip {
+li:nth-child(-n + 3) > .sheet-num:not([aria-current]):focus-visible .sheet-num-tip,
+li:nth-last-child(-n + 3) > .sheet-num:not([aria-current]):focus-visible .sheet-num-tip {
   translate: 0 0;
 }
 .title-block {

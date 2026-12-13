@@ -84,11 +84,11 @@ function ContactTitleBlock() {
           <div aria-hidden className="grid grid-cols-2 border-t border-[var(--sb-line)]">
             <div className="min-w-0 px-4 py-2 portrait:px-3.5 portrait:py-1.5">
               <span className="role-label block text-gr-300">{t(ui.sheet.drawnBy)}</span>
-              <span className="role-meta mt-0.5 block truncate text-drafting">{profile.name}</span>
+              <span className="role-meta mt-0.5 block text-balance text-drafting">{profile.name}</span>
             </div>
             <div className="min-w-0 border-l border-[var(--sb-line)] px-4 py-2 portrait:px-3.5 portrait:py-1.5">
               <span className="role-label block text-gr-300">{t(ui.sheet.place)}</span>
-              <span className="role-meta mt-0.5 block truncate text-gr-200">{t(s.place)}</span>
+              <span className="role-meta mt-0.5 block text-balance text-gr-200">{t(s.place)}</span>
             </div>
           </div>
         </div>
