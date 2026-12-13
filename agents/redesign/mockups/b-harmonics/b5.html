@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B Harmonics, b5 understory (mockup)</title>
+<link rel="stylesheet" href="../_shared.css">
+<link rel="stylesheet" href="b.css">
+<style>
+  /* b5 at rest. Inside = ochre (the green forest is re-inked: one family). Treatment: QUIET. One caption, the door,
+     nothing else: no heading word, no count stat, no fireflies, no stag. The door is a real button. */
+  .plate { position: fixed; inset: auto 0 0 0; height: 46vh; background: linear-gradient(0deg, rgb(28 16 6 / 0.9) 0, rgb(28 16 6 / 0.65) 45%, rgb(28 16 6 / 0)); }
+  .q { position: fixed; left: 7.5vw; bottom: 92px; width: min(30rem, 40vw); }
+  .door { position: fixed; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 22px; color: var(--chalk); background: rgb(28 16 6 / 0.72); outline: 2px solid var(--mag); outline-offset: 3px; }
+  .door { left: calc(50vw - 50 / 100 * max(100vw, 100vh * 16 / 9) + 400 / 1920 * max(100vw, 100vh * 16 / 9)); top: calc(50vh - 50 / 100 * max(100vh, 100vw * 9 / 16) + 800 / 1080 * max(100vh, 100vw * 9 / 16)); }
+  .door svg { width: 14px; height: 14px; }
+  @media (max-width: 600px) {
+    .plate { height: 40vh; }
+    .q { left: 24px; right: 24px; width: auto; bottom: 74px; }
+    .door { left: calc(50vw - 50 / 100 * max(100vw, 100vh * 9 / 16) + 200 / 1080 * max(100vw, 100vh * 9 / 16)); top: calc(50vh - 50 / 100 * max(100vh, 100vw * 16 / 9) + 990 / 1920 * max(100vh, 100vw * 16 / 9)); }
+  }
+</style>
+</head>
+<body data-now="6" data-label="Projects">
+<div class="stage">
+  <div class="cv d"><img src="plates/b5-d.webp" alt=""></div>
+  <div class="cv p"><img src="plates/b5-p.webp" alt=""></div>
+</div>
+<div class="plate"></div>
+<div class="grain"></div>
+<p class="q cap"><b>Fig. 6</b>Projects. Eight of them, in three groups: web platforms, data and machine learning, hardware and automation.</p>
+<button class="door chrome">Enter the projects <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+<div class="draft">mockup B · b5 · draft copy · focus ring shown on the door button</div>
+<script src="b.js"></script>
+</body>
+</html>

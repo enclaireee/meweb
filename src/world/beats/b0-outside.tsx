@@ -1,7 +1,8 @@
 'use client';
 // b0: the mountain outside, at night. Choreography comes from ../transitions (dolly toward the window,
 // dive into it at the end). Hero: the mist drifts apart and the one warm window ignites.
-// Text: the name set huge behind the far ridge (the ridge and mist pass over it), a map label by the window.
+// Text: the name set huge behind the far ridge (the ridge and mist pass over it); a leader from the window to the
+// label, and the cutting plane A–A through the window (the promise of the b2 section).
 // Opening (intro, 2.3 s): dark stage, the name rises first, the moon rises in, the sheets settle front to back in
 // front of the name, then the label and one soft pulse of the window light. Idle: stars twinkle, the mist drifts, the window flickers.
 import type { CSSProperties } from 'react';
@@ -11,6 +12,7 @@ import manifest from '../../../public/art/b0-outside/manifest.json';
 import owlMoth from '../../../public/art/creatures/owl-moth/manifest.json';
 import { Particles } from '../Ambient';
 import { Creature } from '../Creature';
+import { CutLine, DATUM, Leader } from '../Drawing';
 import { useT } from '../lang';
 import { onLayer, world } from '../transitions';
 
@@ -34,17 +36,27 @@ const nameNode = (k: string, big: string) => (
 );
 const name = nameNode('text-[2.4cqw] my-[0.6cqw]', 'text-[28cqw]');
 const nameP = nameNode('text-[4.6cqw] my-[1.2cqw]', 'text-[31cqw]');
-function Label() {
+// Annotation (Build decisions e): a leader from the lit window to the label, and the cutting plane A–A through the
+// window with its note, the promise that the mountain is cut open on sheet 03 (b2). Design px of each composition.
+function Marks({ portrait }: { portrait?: boolean }) {
   const t = useT();
-  return (
-    <div aria-hidden className="hero-label @container beat-text flex h-full items-center text-[#f6e7c8]">
-      <span className="h-px w-[7cqw] shrink-0 bg-current opacity-70" />
-      <span className="ml-[3cqw] size-[2.6cqw] shrink-0 rounded-full border border-current" />
-      <span className="ml-[3cqw] whitespace-pre-line text-[max(11px,3.6cqw)] leading-[1.35] tracking-[0.16em] uppercase">{t(s.label)}</span>
-    </div>
+  const lines = t(s.label).split('\n');
+  return portrait ? (
+    <svg aria-hidden className="dwg size-full" viewBox="100 700 880 620">
+      <CutLine x0={250} x1={880} y={836} k={1.6} />
+      <Leader from={[560, 836]} knee={[300, 1110]} to={150} k={1.7} size={17.6} lines={lines} below />
+      <text x={150} y={1290} fontSize={26} fill={DATUM} strokeWidth={5}>{t(s.promise)}</text>
+    </svg>
+  ) : (
+    <svg aria-hidden className="dwg size-full" viewBox="580 400 1100 280">
+      <CutLine x0={880} x1={1576} y={558} />
+      <text x={1556} y={536} fontSize={19} fill="#e6eaee" textAnchor="end" strokeWidth={4}>{t(s.promise)}</text>
+      <Leader from={[1262, 558]} knee={[1150, 470]} to={610} lines={lines} />
+    </svg>
   );
 }
-const label = <Label />;
+const marks = <Marks />;
+const marksP = <Marks portrait />;
 
 // ---- opening sequence: intro progress u = elapsed / INTRO_MS ----
 const settle = (a: number, y: number, x = 0, d = 0.2): Track => [
@@ -110,6 +122,7 @@ export const b0Outside: BeatDef = {
   slug: 'b0-outside',
   screens: SCREENS,
   rests: [0], // the name, as it opens
+  still: 0, // reduced motion: the hero as it opens (at 0.5 the sinking name would meet the label)
   manifest,
   intro: { ms: INTRO_MS },
   desktop: {
@@ -119,7 +132,7 @@ export const b0Outside: BeatDef = {
       stars(desktop, 'sky', { x: 380, y: 10, w: 1240, h: 520 }),
       starsFar(desktop, 'sky', { x: 380, y: 10, w: 1240, h: 520 }),
       { ...onLayer(desktop, 'range-far', { x: 500, y: 40, w: 860, h: 330 }, name, { behind: true, track: nameT }), intro: nameIntro },
-      { ...onLayer(desktop, 'window-glow', { x: 1278, y: 470, w: 390, h: 170 }, label, { track: labelT }), intro: labelIntro },
+      { ...onLayer(desktop, 'window-glow', { x: 580, y: 400, w: 1100, h: 280 }, marks, { track: labelT }), intro: labelIntro },
       { node: moth, rect: { x: 1250, y: 180, w: 300, h: 200 }, parallax: 0.2, track: [{ at: 0, x: 0, y: 0 }, { at: 0.9, x: 510, y: 120 }], intro: mothIntro },
     ],
   },
@@ -130,7 +143,7 @@ export const b0Outside: BeatDef = {
       stars(portrait, 'sky-p', { x: 80, y: 40, w: 920, h: 700 }),
       starsFar(portrait, 'sky-p', { x: 80, y: 40, w: 920, h: 700 }),
       { ...onLayer(portrait, 'range-far-p', { x: 210, y: 330, w: 680, h: 300 }, nameP, { behind: true, track: nameT }), intro: nameIntro },
-      { ...onLayer(portrait, 'window-glow', { x: 170, y: 880, w: 720, h: 110 }, label, { track: labelT }), intro: labelIntro },
+      { ...onLayer(portrait, 'window-glow', { x: 100, y: 700, w: 880, h: 620 }, marksP, { track: labelT }), intro: labelIntro },
       { node: moth, rect: { x: 600, y: 250, w: 260, h: 173 }, parallax: 0.2, track: [{ at: 0, x: 0, y: 0 }, { at: 0.9, x: 380, y: 110 }], intro: mothIntro },
     ],
   },

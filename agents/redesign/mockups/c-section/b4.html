@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Section A-A, b4 inner sun (mockup)</title>
+<link rel="stylesheet" href="../_shared.css">
+<link rel="stylesheet" href="c.css">
+<style>
+  /* b4 inside = ember family. The near rock band is a CUT FACE: drawn with section hatching (here a hatch
+     plate baked from the rock layer's alpha). Treatment: ANNOTATION on a level line: the facts hang
+     from a datum, like notes on a drawing. No card, no heron. */
+  .plate { position: fixed; inset: 0; background: linear-gradient(90deg, rgb(26 9 5 / 0.9) 0, rgb(26 9 5 / 0.76) 31%, rgb(26 9 5 / 0) 50%); }
+  .col { position: fixed; left: calc(12px + 6.5vw); top: 50%; translate: 0 -46%; width: min(33rem, 38vw); }
+  .datum { display: flex; align-items: flex-end; gap: 10px; padding-bottom: 8px; border-bottom: 1.5px solid var(--datum); color: var(--datum); }
+  .datum svg { width: 16px; height: 13px; flex: none; }
+  .note { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0 12px; margin-top: 26px; }
+  .note .n { font: var(--label); font-stretch: var(--label-wdth); letter-spacing: var(--label-ls); color: var(--em-300); padding-top: 0.55em; }
+  .note h3 { font: var(--title); font-stretch: var(--title-wdth); letter-spacing: var(--title-ls); color: var(--drafting); text-wrap: balance; }
+  .note .meta { margin-top: 8px; font: var(--meta); font-stretch: var(--meta-wdth); color: var(--em-300); font-variant-numeric: tabular-nums; }
+  .note p { margin-top: 8px; color: rgb(238 241 243 / 0.9); max-width: 44ch; }
+  @media (max-width: 600px) {
+    .plate { background: linear-gradient(0deg, rgb(26 9 5 / 0.95) 0, rgb(26 9 5 / 0.86) 54%, rgb(26 9 5 / 0) 70%); }
+    .col { left: 24px; right: 24px; top: auto; bottom: 40px; translate: none; width: auto; }
+    .note { grid-template-columns: 1.75rem 1fr; margin-top: 16px; }
+    .note .meta, .note p { margin-top: 5px; }
+    .tb { display: none; }
+  }
+</style>
+</head>
+<body data-now="5" data-label="Teaching">
+<div class="stage">
+  <div class="cv d"><img src="plates/b4-d.webp" alt=""><img src="plates/b4-hatch-d.webp" alt=""></div>
+  <div class="cv p"><img src="plates/b4-p.webp" alt=""><img src="plates/b4-hatch-p.webp" alt=""></div>
+</div>
+<div class="plate"></div>
+<div class="grain"></div>
+<section class="col" aria-labelledby="h">
+  <h2 id="h" class="datum label"><svg viewBox="0 0 16 13" aria-hidden="true"><path d="M1 1h14L8 12z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Level 05 · Teaching</span></h2>
+  <article class="note">
+    <span class="n">05.1</span>
+    <div><h3>Teaching Assistant, Advanced Mathematics 2</h3>
+    <p class="meta">Faculty of Engineering, UI · Aug 2026 to now</p>
+    <p>Laplace, Fourier and z-transforms; ordinary and partial differential equations. Class of 50. Weekly practice sessions and grading.</p></div>
+  </article>
+  <article class="note">
+    <span class="n">05.2</span>
+    <div><h3>Teaching Assistant, Computational Thinking</h3>
+    <p class="meta">Faculty of Engineering, UI · Aug 2025 to Jun 2026 · 2 terms</p>
+    <p>Python problem solving for every engineering major at FTUI. Lectures co-delivered with 2 lecturers.</p></div>
+  </article>
+</section>
+<div class="draft">mockup C · b4 · draft copy · hatch = cut face</div>
+<script src="c.js"></script>
+</body>
+</html>

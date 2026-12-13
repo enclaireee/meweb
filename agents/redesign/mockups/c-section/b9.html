@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Section A-A, b9 window (mockup)</title>
+<link rel="stylesheet" href="../_shared.css">
+<link rel="stylesheet" href="c.css">
+<style>
+  /* b9: the small title block that sat in the corner of every sheet grows into the contact block. Treatment:
+     TITLE BLOCK (a ruled table; the only boxed text on the site besides project cards). */
+  .plate { position: fixed; inset: 0; background: linear-gradient(90deg, rgb(10 13 16 / 0.7) 0, rgb(10 13 16 / 0.4) 36%, rgb(10 13 16 / 0) 52%); }
+  .big { position: fixed; left: calc(12px + 6.5vw); top: 50%; translate: 0 -50%; width: min(38rem, 46vw); border: 1px solid rgb(163 173 183 / 0.6); background: rgb(10 13 16 / 0.9); }
+  .big .r { display: grid; grid-template-columns: 7.5rem 1fr; border-top: 1px solid rgb(163 173 183 / 0.35); }
+  .big .r > * { display: flex; align-items: center; min-height: 46px; padding: 0 14px; }
+  .big .r > .label { color: var(--gr-200); border-right: 1px solid rgb(163 173 183 / 0.35); }
+  .big .hd { display: flex; justify-content: space-between; align-items: flex-end; padding: 18px 14px 12px; }
+  .big h2 { font: var(--head); font-stretch: var(--head-wdth); letter-spacing: var(--head-ls); color: var(--drafting); }
+  .big .hd .label { color: var(--datum); padding-bottom: 6px; }
+  .big a { color: var(--drafting); text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+  .big .mail { font: var(--mail); text-decoration-color: var(--datum); overflow-wrap: anywhere; }
+  .big .copy { margin-left: auto; min-height: 44px; padding: 0 4px 0 12px; color: var(--gr-200); }
+  .big .two { display: grid; grid-template-columns: 7.5rem 1fr 5.5rem 1fr; }
+  .big .two > .label + * { border-right: 1px solid rgb(163 173 183 / 0.35); }
+  .big .two > *:last-child { border-right: 0; }
+  .big .note { padding: 14px; border-top: 1px solid rgb(163 173 183 / 0.35); color: rgb(238 241 243 / 0.9); }
+  @media (max-width: 600px) {
+    .plate { background: linear-gradient(0deg, rgb(10 13 16 / 0.9) 0, rgb(10 13 16 / 0.6) 50%, rgb(10 13 16 / 0) 64%); }
+    .big { left: 16px; right: 16px; top: auto; bottom: 30px; translate: none; width: auto; }
+    .big .r { grid-template-columns: 5.25rem 1fr; }
+    .big .r > * { padding: 0 10px; }
+    .big .two { grid-template-columns: 5.25rem 1fr; }
+    .big .two > .label + * { border-right: 0; }
+    .big .two > :nth-child(3) { border-top: 1px solid rgb(163 173 183 / 0.35); }
+    .big .two > :nth-child(4) { border-top: 1px solid rgb(163 173 183 / 0.35); }
+    .big .mail { font-size: 1.0625rem; overflow-wrap: normal; }
+    .big .em { grid-template-columns: 1fr; }
+    .big .em > .label { border-right: 0; min-height: 0; padding-top: 10px; }
+    .big .em > span:last-child { padding-bottom: 4px; }
+    .big .hd { padding: 12px 10px 8px; }
+    .big .note { padding: 10px; }
+  }
+</style>
+</head>
+<body data-now="10" data-label="Contact" data-tb="off">
+<div class="stage">
+  <div class="cv d"><img src="plates/b9-d.webp" alt=""><img src="plates/b9-glow-d.webp" alt=""></div>
+  <div class="cv p"><img src="plates/b9-p.webp" alt=""><img src="plates/b9-glow-p.webp" alt=""></div>
+</div>
+<div class="plate"></div>
+<div class="grain"></div>
+<section class="big" aria-labelledby="h">
+  <div class="hd"><h2 id="h">Contact</h2><span class="label">Sheet 10 / 10</span></div>
+  <div class="r em"><span class="label">Email</span><span><a class="mail" href="mailto:muhfatihzamzami@gmail.com">muhfatihzamzami@gmail.com</a><button class="copy label">Copy</button></span></div>
+  <div class="r"><span class="label">LinkedIn</span><a href="#">linkedin.com/in/fatihzamzami</a></div>
+  <div class="r"><span class="label">GitHub</span><a href="#">github.com/enclaireee</a></div>
+  <div class="r"><span class="label">CV</span><a href="#">PDF</a></div>
+  <div class="r two"><span class="label">Drawn by</span><span>M. Fatih Zamzami</span><span class="label">Place</span><span>Depok, West Java</span></div>
+  <p class="note">Write about a project, a role or a course, in English or Bahasa Indonesia.</p>
+</section>
+<div class="draft">mockup C · b9 · draft copy</div>
+<script src="c.js"></script>
+</body>
+</html>

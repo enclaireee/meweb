@@ -1,0 +1,50 @@
+/* Direction A: Black Start. Two families (slate, lamp) + one accent (arc). Type: Archivo only. */
+:root {
+  --slate-950: #070d18; --slate-900: #0b1420; --slate-800: #142336; --slate-700: #1e3349; --slate-600: #2c4763;
+  --slate-500: #4a6788; --slate-300: #8fb2d4; --slate-200: #b9cadb; --slate-100: #dfe9f2;
+  --lamp-950: #1f0e07; --lamp-900: #33180c; --lamp-800: #4a2413; --lamp-700: #613019; --lamp-600: #7a3d1c;
+  --lamp-500: #b0652a; --lamp-400: #d98e3a; --lamp-300: #f6c56b; --lamp-200: #ffdf9e; --lamp-100: #fff1cf;
+  --paper: #f2eadb;
+  --arc: #bfe3ff; /* accent, one job: "live / you can act here" (focus, current breaker, link hover) */
+
+  --f: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
+  /* Roles. Tracked caps ONLY in --chrome. */
+  --name: 740 clamp(2.75rem, 1rem + 5.4vw, 6.25rem) / 0.9 var(--f);
+  --head: 600 clamp(1.25rem, 1rem + 0.6vw, 1.625rem) / 1.15 var(--f);
+  --title: 640 clamp(1.625rem, 1.1rem + 1.6vw, 2.5rem) / 1.06 var(--f);
+  --lead: 420 clamp(1.0625rem, 0.98rem + 0.35vw, 1.3125rem) / 1.42 var(--f);
+  --body: 400 clamp(1rem, 0.97rem + 0.12vw, 1.0625rem) / 1.55 var(--f);
+  --meta: 520 clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem) / 1.35 var(--f);
+  --chrome: 620 0.75rem / 1 var(--f);
+}
+body { background: var(--slate-950); color: var(--paper); font: var(--body); }
+
+.chrome { font: var(--chrome); font-stretch: 112%; text-transform: uppercase; letter-spacing: 0.14em; }
+
+/* Nav: plain text controls, 44 px targets, no paper tabs. */
+.nav { position: fixed; top: 0; right: 0; left: 0; display: flex; justify-content: flex-end; align-items: center; gap: 4px; padding: 14px 28px 30px; background: linear-gradient(rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.62) 60%, rgb(0 0 0 / 0)); }
+.nav a, .nav button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; color: rgb(242 234 219 / 0.86); text-decoration: none; }
+.nav .on { color: var(--paper); }
+.nav .off { color: rgb(242 234 219 / 0.74); }
+.nav .sep { color: rgb(242 234 219 / 0.5); padding: 0; }
+.nav svg { width: 16px; height: 16px; }
+
+/* Breakers: the section gauge. Passed = energised (lamp), current = energised + arc ring, ahead = dead (outline). */
+.breakers { position: fixed; right: 30px; top: 50%; translate: 0 -50%; display: grid; gap: 9px; justify-items: end; }
+.breakers ol { list-style: none; display: grid; gap: 9px; }
+.breakers li { position: relative; display: grid; place-items: center; width: 44px; height: 22px; }
+.breakers li i { width: 6px; height: 18px; border: 1px solid var(--slate-500); border-radius: 1px; }
+.breakers li.live i { background: var(--lamp-300); border-color: var(--lamp-300); }
+.breakers li.now i { background: var(--lamp-200); border-color: var(--lamp-200); outline: 1px solid var(--arc); outline-offset: 3px; }
+.breakers li.now span { position: absolute; right: 40px; white-space: nowrap; color: var(--paper); padding: 5px 8px; background: rgb(0 0 0 / 0.66); }
+.breakers li.now span b { font-weight: 620; color: var(--lamp-300); margin-right: 10px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 600px) {
+  .nav { padding: 8px 10px 26px; justify-content: space-between; gap: 0; }
+  .nav a, .nav button { padding: 0 9px; }
+  .breakers { top: auto; bottom: 14px; right: 50%; translate: 50% 0; justify-items: center; }
+  .breakers ol { grid-auto-flow: column; gap: 2px; }
+  .breakers li { width: 26px; height: 44px; }
+  .breakers li i { width: 14px; height: 5px; }
+  .breakers li.now span { right: auto; bottom: 38px; left: 50%; translate: -50% 0; }
+}

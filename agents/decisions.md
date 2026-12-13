@@ -108,6 +108,29 @@ Awwwards-rubric audit fixes. These override everything above where they conflict
 | Tap targets | Every control in the stage is **at least 44 px tall** (gauge ticks, contact links), whatever its visual size. |
 | 404 | `app/global-not-found.tsx`: the b0 night mountain as a still, with a bilingual paper note and links to `/en` and `/id`. |
 
+## Build decisions e (owner, 2026-12-13)
+Redesign: **Direction C, "Section A–A"**, with type **T1**. Full proposal, boards and scoring: `agents/redesign/concept.md` §5 to §7.
+These override everything above where they conflict. Rows marked *default* follow the concept's recommendation where the owner has
+not answered yet (`concept.md` §9); the owner may override them.
+
+| Topic | Decision |
+|---|---|
+| Direction | **Section A–A**: the Hollow Mountain drawn by an engineer. The site cuts the mountain open on a section line and labels what is inside. The world stays a fantasy mountain; what changes is how it is read. |
+| Identity | Replaces "neutral fantasy": **a fantasy mountain, drawn and read by an engineer.** The art-bible bans on circuits, screens and text in the art stay. Drawing marks (cut lines, leaders, labels) are HTML/SVG overlays, never baked. |
+| Palette | Two families plus one accent. **Graphite** outside: gr-950 `#0a0d10`, gr-900 `#11161b`, gr-800 `#1a2128`, gr-700 `#252e37`, gr-600 `#36424d`, gr-500 `#55626e`, gr-400 `#7b8794`, gr-300 `#a3adb7`, gr-200 `#c8d0d7`, gr-100 `#e6eaee`. **Ember** inside: em-950 `#1a0905`, em-900 `#2b110a`, em-800 `#45190d`, em-700 `#642412`, em-600 `#883318`, em-500 `#b0461f`, em-400 `#d8683a`, em-300 `#ee9a66`, em-200 `#f7c7a4`, em-100 `#fce8d8`. Text `drafting #eef1f3`. **Datum yellow `#ffd23f`** has one job: the active mark (cutting plane, current sheet, focus). Graphite at b0 and b1; the cut at b2 reveals ember; b3 to b6 ember; flip back to graphite at b7; b8 graphite; b9 graphite with the ember window. Replaces the `night` / `fold` / `hall` blues and golds in `art-bible.md` as beats are re-baked. |
+| Type | **T1**: **Literata** (variable, optical size) for name, head and title; **Mona Sans** (variable, width axis) for body, meta, label and nav. Replaces Cormorant Garamond and Source Sans 3. Roles: name 44→97 px, head 32→50, title 24→33, body 16→17, meta 14→15 (tabular), label 12 px set wide (125%) in caps +0.12em, nav 15. **Tracked caps only in the label role.** No display italics. |
+| Signature | **Section A–A at b2 First Fold.** Cut (a datum chain line draws across the mountain at window height), Lift (the front above the cut lifts away; the cut rock shows as a hatched section), Light (the interior lights ember from the window outward: the palette flip), Drop (dolly into the cut, hand over to b3). Scrubbed and reversible. **b0 carries the promise**: the chain line through the lit window with the note "Section on sheet 03". |
+| Reduced motion (b2) | Transforms freeze before the lift, so the same reveal happens by opacity alone: the cut line appears whole, the front fades, the hatched section and the lit interior fade in. (The concept's side-by-side two-view sheet is not built; see `open-questions.md`.) |
+| Layout | Five treatments, no two adjacent beats alike: Annotation, Notes, Quiet, Title block, Schedule. Map: b0 A, b1 N, b2 Q, b3 B, b4 A, b5 Q, b6 S, b7 A, b8 N, b9 B. **At most 2 ambient effects per beat**, each with a job (`concept.md` §5). |
+| Numbers | *default* No stat cards: numbers only inside sentences. |
+| Trimming | *default* Education is one quiet line at b2; the coursework stays in `<Plain>` and the CV. |
+| Creatures | *default* **Whale only** (b7), redrawn at scene detail. Owl-moth, heron, stag and jellyfish are cut. |
+| Frame and gauge | *default* A **drawing-sheet border** (zone letters on top, sheet numbers 01 to 10 along the bottom as the gauge and real navigation, hit areas at least 44 px) replaces the torn paper frame and the lantern gauge. A small title block bottom-right grows into the b9 contact block. The 404 becomes "sheet not found" on the same border. |
+| Art | *default* Re-bake every beat into the two families; edges get a **harmonic** frequency hierarchy (big slow waves far, small fast ones near) instead of uniform jitter; vary towers and windows. Hatching marks cut rock (section convention). |
+| Copy | Every new line is **DRAFT** for the owner to edit. Voice keeps the drawing conceit (*default*: "Section A–A", "Sheet 03 / 10", "Notes"). |
+| Pilot | **b2 First Fold** end to end on the real engine, with the b0 promise and the T1 type site-wide. The owner checks it in a browser before the rollout waves. Frame, gauge and the other beats keep their current art until then. |
+| Kept | Engine, lanes, deep links, reduced-motion parity, no-JS `<Plain>`, EN/ID, keyboard and focus, 44 px targets, the 404, the LCP fix (name lit first), CLS 0, the b0 hero (night mountain, one lit window), the project-card design. No GSAP, Lenis or three. No phone number. |
+
 ## Superseded (do not use)
 - Traveller / small always-on-screen figure; cinematic story lines as the main copy; projects lane as one static shell scene with dialog cards. Replaced by Build decisions b.
 - Projects as diegetic chambers with their own objects/panels; experience, skills and awards as places or objects in the scene (the "first mapping ideas" in `content-inventory.md`). Replaced by cards and labels, see Build decisions.

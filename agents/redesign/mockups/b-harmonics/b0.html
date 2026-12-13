@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B Harmonics, b0 outside (mockup)</title>
+<link rel="stylesheet" href="../_shared.css">
+<link rel="stylesheet" href="b.css">
+<style>
+  /* b0: the kept hero mountain and lit window, re-inked in the indigo family. The two far ranges are REPLACED by
+     ridges whose edges are explicit sums of 4-6 harmonics (slow form first, small detail last), instead of uniform
+     jitter. One magenta line, the fundamental, is plotted over the scene and passes through the window. */
+  .who { position: fixed; left: 7.5vw; top: 13vh; width: min(46rem, 52vw); }
+  .who h1 { font: var(--name); letter-spacing: -0.012em; color: var(--chalk); }
+  .who h1 span { display: block; }
+  .who .cap { margin-top: 26px; max-width: 30ch; }
+  @media (max-width: 600px) {
+    .who { left: 24px; right: 24px; top: auto; bottom: 86px; width: auto; }
+    .who h1 { font-size: 2.625rem; }
+    .who .cap { margin-top: 16px; max-width: 22ch; font-size: 1rem; }
+  }
+</style>
+</head>
+<body data-now="1" data-label="Outside">
+<div class="stage">
+  <div class="cv d" data-w="1920" data-h="1080" data-win="1262,558">
+    <img src="plates/b0-back-d.webp" alt="">
+    <svg class="ridges" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <img src="plates/b0-front-d.webp" alt=""><img src="plates/b0-glow-d.webp" alt="">
+    <svg class="fund" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </div>
+  <div class="cv p" data-w="1080" data-h="1920" data-win="559,836">
+    <img src="plates/b0-back-p.webp" alt="">
+    <svg class="ridges" viewBox="0 0 1080 1920" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <img src="plates/b0-front-p.webp" alt=""><img src="plates/b0-glow-p.webp" alt="">
+    <svg class="fund" viewBox="0 0 1080 1920" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </div>
+</div>
+<div class="grain"></div>
+<header class="who">
+  <h1><span>Muhammad</span><span>Fatih <br class="ph">Zamzami</span></h1>
+  <p class="cap"><b>Fig. 1</b>Electrical engineering student, Universitas Indonesia. Control systems, full-stack development, industrial automation.</p>
+</header>
+<div class="draft">mockup B · b0 · draft copy · far ridges regenerated as harmonic sums</div>
+<script src="b.js"></script>
+<script>
+  // Ridge edge = base - sum_k (A / k^1.5) sin(2 pi k c x / W + phi_k). Deterministic phases.
+  const rnd = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (const cv of document.querySelectorAll('.cv')) {
+    const W = +cv.dataset.w, H = +cv.dataset.h, [wx, wy] = cv.dataset.win.split(',').map(Number), por = H > W;
+    const sheets = por
+      ? [[1030, 54, 7, 1.1, '#3b4386', '#6870b4', 3], [1085, 46, 8, 1.6, '#2c3270', '#4b5396', 7], [1140, 40, 9, 2.2, '#20255a', '#3a417e', 11]]
+      : [[690, 60, 7, 1.4, '#3b4386', '#6870b4', 3], [740, 50, 8, 2.1, '#2c3270', '#4b5396', 7], [790, 40, 9, 2.9, '#20255a', '#3a417e', 11]];
+    let out = `<defs><filter id="sh${W}" x="-5%" y="-20%" width="110%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#06081a" flood-opacity="0.55"/></filter></defs>`;
+    for (const [base, A, K, c, fill, rim, seed] of sheets) {
+      const r = rnd(seed), ph = Array.from({ length: K }, () => r() * Math.PI * 2);
+      const y = (x) => base - ph.reduce((s, p, k) => s + (A / (k + 1) ** 1.35) * Math.sin(2 * Math.PI * (k + 1) * c * x / W + p), 0);
+      const pts = [];
+      for (let x = -40; x <= W + 40; x += 6) pts.push(`${x},${y(x).toFixed(1)}`);
+      out += `<path d="M-40,${H + 40} L${pts.join(' L')} L${W + 40},${H + 40} Z" fill="${fill}" filter="url(#sh${W})"/>`;
+      out += `<path d="M${pts.join(' L')}" fill="none" stroke="${rim}" stroke-width="2.2"/>`;
+    }
+    cv.querySelector('.ridges').innerHTML = out;
+    // The fundamental: one clean sine through the lit window, plotted over everything, with an open sample mark.
+    const a = por ? 34 : 46, cyc = por ? 0.9 : 1.1, x0 = por ? -20 : 880;
+    const pts = [];
+    for (let x = x0; x <= W + 20; x += 6) pts.push(`${x},${(wy - a * Math.sin(2 * Math.PI * cyc * (x - wx) / W)).toFixed(1)}`);
+    cv.querySelector('.fund').innerHTML =
+      `<path d="M${pts.join(' L')}" fill="none" stroke="#ff5ca8" stroke-width="${por ? 3 : 2.4}" stroke-linecap="round"/>` +
+      (por ? '' : `<line x1="${x0}" y1="${(wy - a * Math.sin(2 * Math.PI * cyc * (x0 - wx) / W)) - 12}" x2="${x0}" y2="${(wy - a * Math.sin(2 * Math.PI * cyc * (x0 - wx) / W)) + 12}" stroke="#ff5ca8" stroke-width="2.4"/>`) +
+      `<circle cx="${wx}" cy="${wy}" r="${por ? 20 : 15}" fill="none" stroke="#ff5ca8" stroke-width="${por ? 3 : 2.4}"/>`;
+  }
+</script>
+</body>
+</html>

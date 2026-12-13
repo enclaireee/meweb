@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B Harmonics, b9 window (mockup)</title>
+<link rel="stylesheet" href="../_shared.css">
+<link rel="stylesheet" href="b.css">
+<style>
+  /* b9: indigo after the Second Fold, one ochre candle. Treatment: MARGIN COLUMN (a ruled side note, as in a
+     textbook margin), not a letter, not a card. The email carries the magenta underline: the accent marks the
+     one action. */
+  .plate { position: fixed; inset: 0; background: linear-gradient(90deg, rgb(6 8 26 / 0.86) 0, rgb(6 8 26 / 0.66) 33%, rgb(6 8 26 / 0) 52%); }
+  .col { position: fixed; left: 7.5vw; top: 50%; translate: 0 -50%; width: min(33rem, 40vw); padding-left: 28px; border-left: 1px solid rgb(243 239 230 / 0.32); }
+  .col h2 { font: var(--head); color: var(--chalk); }
+  .mail { display: inline-block; margin-top: 18px; font: 400 clamp(1.375rem, 0.9rem + 1.5vw, 2.25rem) / 1.15 var(--serif); color: var(--chalk); text-decoration: underline 2px var(--mag); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  .copy { display: inline-flex; align-items: center; min-height: 44px; margin-left: 4px; color: rgb(243 239 230 / 0.7); }
+  .col > p { margin-top: 16px; max-width: 36ch; color: rgb(243 239 230 / 0.92); font-size: 1.125rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 10px; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: 0.22em; }
+  .col .cap { margin-top: 26px; font-size: 1.0625rem; }
+  @media (max-width: 600px) {
+    .plate { background: linear-gradient(0deg, rgb(6 8 26 / 0.94) 0, rgb(6 8 26 / 0.84) 44%, rgb(6 8 26 / 0) 56%); }
+    .col { left: 24px; right: 24px; top: auto; bottom: 70px; translate: none; width: auto; padding-left: 18px; }
+    .mail { margin-top: 10px; }
+    .col > p { margin-top: 8px; font-size: 1.0625rem; }
+    .links { margin-top: 2px; }
+    .col .cap { margin-top: 10px; font-size: 1rem; }
+    .col .cap::before { display: none; }
+  }
+</style>
+</head>
+<body data-now="10" data-label="Contact">
+<div class="stage">
+  <div class="cv d"><img src="plates/b9-d.webp" alt=""><img src="plates/b9-glow-d.webp" alt=""></div>
+  <div class="cv p"><img src="plates/b9-p.webp" alt=""><img src="plates/b9-glow-p.webp" alt=""></div>
+</div>
+<div class="plate"></div>
+<div class="grain"></div>
+<section class="col" aria-labelledby="h">
+  <h2 id="h">Contact</h2>
+  <a class="mail" href="mailto:muhfatihzamzami@gmail.com">muhfatihzamzami@gmail.com</a><button class="copy chrome">Copy</button>
+  <p>Write about a project, a role or a course, in English or Bahasa Indonesia.</p>
+  <div class="links"><a href="#">LinkedIn</a><a href="#">GitHub</a><a href="#">CV (PDF)</a></div>
+  <p class="cap"><b>Fig. 10</b>Inside the lit window of Fig. 1. Depok, West Java.</p>
+</section>
+<div class="draft">mockup B · b9 · draft copy</div>
+<script src="b.js"></script>
+</body>
+</html>

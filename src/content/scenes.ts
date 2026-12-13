@@ -14,6 +14,8 @@ export const scenes = {
     given: 'Fatih',
     last: 'Zamzami',
     label: l('Electrical Engineering Student\nUniversitas Indonesia', 'Mahasiswa Teknik Elektro\nUniversitas Indonesia'),
+    // DRAFT (Build decisions e): the cutting-plane note that promises the b2 section.
+    promise: l('Section on sheet 03', 'Potongan di lembar 03'),
   },
   b1: {
     sentence: l(
@@ -22,6 +24,8 @@ export const scenes = {
     ),
   },
   b2: {
+    // DRAFT (Build decisions e): the title of the cut-open view.
+    section: l('Section A–A', 'Potongan A–A'),
     degree: l('B.Eng. Electrical Engineering', 'S1 Teknik Elektro'),
     school: 'Universitas Indonesia',
     period: l('Aug 2024 to present · 4th semester', 'Agu 2024 sampai sekarang · semester 4'),

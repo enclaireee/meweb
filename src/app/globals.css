@@ -16,6 +16,58 @@
   /* In-scene words pinned to art (name, section headings): container-relative, sized by the onLayer rect. */
   --text-display: 28cqw;
   --text-display--line-height: 0.82;
+
+  /* Direction C palette (Build decisions e): graphite outside, ember inside, one accent. */
+  --color-gr-950: #0a0d10;
+  --color-gr-900: #11161b;
+  --color-gr-800: #1a2128;
+  --color-gr-700: #252e37;
+  --color-gr-600: #36424d;
+  --color-gr-500: #55626e;
+  --color-gr-400: #7b8794;
+  --color-gr-300: #a3adb7;
+  --color-gr-200: #c8d0d7;
+  --color-gr-100: #e6eaee;
+  --color-em-950: #1a0905;
+  --color-em-900: #2b110a;
+  --color-em-700: #642412;
+  --color-em-400: #d8683a;
+  --color-em-300: #ee9a66;
+  --color-em-200: #f7c7a4;
+  --color-drafting: #eef1f3;
+  --color-datum: #ffd23f; /* one job: the active mark (cutting plane, current sheet, focus) */
+}
+
+/* T1 type roles (Build decisions e). Each sets face, weight, size, line height and tracking together; beats move to
+   these as they are rolled out. Literata's optical size follows the font size (font-optical-sizing: auto). */
+@utility role-name {
+  font: 560 clamp(2.75rem, 1rem + 5.6vw, 6.5rem) / 0.95 var(--font-display);
+  letter-spacing: -0.022em;
+}
+@utility role-head {
+  font: 600 clamp(2rem, 1.3rem + 2vw, 3.25rem) / 1 var(--font-display);
+  letter-spacing: -0.015em;
+}
+@utility role-title {
+  font: 600 clamp(1.5rem, 1.1rem + 1.1vw, 2.125rem) / 1.1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+@utility role-body {
+  font: 400 clamp(1rem, 0.97rem + 0.12vw, 1.0625rem) / 1.55 var(--font-sans);
+}
+@utility role-meta {
+  font: 500 clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem) / 1.35 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+/* The only tracked caps: set wide, like title-block lettering. */
+@utility role-label {
+  font: 560 0.75rem / 1.2 var(--font-sans);
+  font-stretch: 125%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+@utility role-nav {
+  font: 540 0.9375rem / 1 var(--font-sans);
 }
 
 /* Display italics use the real italic cut (loaded separately, see layout.tsx). */
@@ -503,18 +555,38 @@ html[data-scrolling] :is([class*='amb-'], [class*='amb-'] > *, .float-word),
   }
 }
 
-/* b0 label: a narrow landscape crop pushes it under the gauge, so set it left of the window instead. */
-@media (orientation: landscape) and (max-aspect-ratio: 3/2) {
-  .hero-label {
-    flex-direction: row-reverse;
-    translate: -120% 0;
-    text-align: right;
-  }
-  .hero-label > * {
-    margin-left: 0;
-    margin-right: 3cqw;
-  }
-  .hero-label > :first-child {
-    margin-right: 0;
-  }
+/* Drawing marks (src/world/Drawing.tsx, Build decisions e): SVG in canvas space. Labels use the label role; a dark
+   halo painted under the glyphs keeps them readable on any sheet. */
+.dwg {
+  overflow: visible;
+}
+.dwg text {
+  font-family: var(--font-sans);
+  font-weight: 560;
+  font-stretch: 125%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  paint-order: stroke;
+  stroke: rgb(10 13 16 / 0.72);
+  stroke-linejoin: round;
+}
+.dwg .dwg-letter {
+  font-weight: 640;
+  letter-spacing: 0;
+  stroke-width: 3px;
+}
+/* Cutting plane drawn with the scroll: from the left, between local t = --c0 and --c1 (transform only). */
+.cut-draw {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  scale: clamp(0, (var(--t, 1) - var(--c0)) / (var(--c1) - var(--c0)), 1) 1;
+}
+.cut-end {
+  opacity: clamp(0, (var(--t, 1) - var(--c1)) / 0.02 + 1, 1);
+}
+html[data-motion='reduce'] .cut-draw {
+  scale: none;
+}
+html[data-motion='reduce'] .cut-end {
+  opacity: 1;
 }

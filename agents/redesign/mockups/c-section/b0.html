@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Section A-A, b0 outside (mockup)</title>
+<link rel="stylesheet" href="../_shared.css">
+<link rel="stylesheet" href="c.css">
+<style>
+  /* b0: the kept hero, re-inked graphite; the window is the one ember point. Treatment: ANNOTATION. The name is the
+     drawing title; a leader pins the student line to the lit window; a cutting plane A-A runs through the window
+     and points to sheet 03, where the mountain is cut open (the signature). */
+  .who { position: fixed; left: calc(12px + 6.5vw); top: 11.5vh; }
+  .who h1 { font: var(--name); font-stretch: var(--name-wdth); letter-spacing: var(--name-ls); color: var(--drafting); }
+  .who h1 span { display: block; }
+  svg text { font-family: var(--label-face); font-weight: var(--label-weight); font-stretch: var(--label-wdth); letter-spacing: var(--label-ls); text-transform: uppercase; }
+  @media (max-width: 600px) {
+    .who { left: 24px; top: 76px; }
+    .who h1 { font-size: 3.25rem; }
+    /* type options: the name moves to the dark forest at the bottom (clear of the moon), under the leader label */
+    html[data-type]:not([data-type="was"]) .who { top: auto; bottom: 74px; }
+    html[data-type="t1"] .who h1 { font-size: 2.75rem; }
+    html[data-type="t2"] .who h1 { font-size: 3rem; }
+    html[data-type="t3"] .who h1 { font-size: 3.5rem; }
+    html[data-type="t1"] .cv.p svg text.lb, html[data-type="t2"] .cv.p svg text.lb { font-size: 30px; }
+  }
+</style>
+</head>
+<body data-now="1" data-label="Outside">
+<div class="stage">
+  <div class="cv d">
+    <img src="plates/b0-d.webp" alt=""><img src="plates/b0-glow-d.webp" alt="">
+    <svg viewBox="0 0 1920 1080" aria-hidden="true">
+      <!-- cutting plane A-A through the window, viewing down -->
+      <g stroke="#ffd23f" fill="#ffd23f">
+        <line x1="880" y1="558" x2="1610" y2="558" stroke-width="2.4" stroke-dasharray="46 10 7 10"/>
+        <line x1="846" y1="558" x2="884" y2="558" stroke-width="7"/><line x1="1606" y1="558" x2="1644" y2="558" stroke-width="7"/>
+        <path d="M850 572 h22 l-11 20 z M1612 572 h22 l-11 20 z" stroke="none"/>
+        <text x="861" y="630" font-size="26" stroke="none" text-anchor="middle">A</text>
+        <text x="1623" y="630" font-size="26" stroke="none" text-anchor="middle">A</text>
+        <text class="lb" x="1590" y="536" font-size="19" stroke="none" fill="#c8d0d7" text-anchor="end" style="fill:#e6eaee">Section on sheet 03</text>
+      </g>
+      <!-- leader: window -> label -->
+      <g stroke="#e6eaee" fill="none" stroke-width="1.6">
+        <circle cx="1262" cy="558" r="7" fill="#e6eaee" stroke="none"/>
+        <polyline points="1262,558 1150,470 610,470"/>
+      </g>
+      <text class="lb" x="610" y="456" font-size="21" fill="#e6eaee">Electrical engineering student</text>
+      <text class="lb" x="610" y="498" font-size="21" fill="#a3adb7">Universitas Indonesia</text>
+    </svg>
+  </div>
+  <div class="cv p">
+    <img src="plates/b0-p.webp" alt=""><img src="plates/b0-glow-p.webp" alt="">
+    <svg viewBox="0 0 1080 1920" aria-hidden="true">
+      <g stroke="#ffd23f" fill="#ffd23f">
+        <line x1="250" y1="836" x2="880" y2="836" stroke-width="4" stroke-dasharray="60 14 10 14"/>
+        <line x1="200" y1="836" x2="254" y2="836" stroke-width="11"/><line x1="876" y1="836" x2="930" y2="836" stroke-width="11"/>
+        <path d="M206 856 h32 l-16 28 z M882 856 h32 l-16 28 z" stroke="none"/>
+        <text x="222" y="936" font-size="40" stroke="none" text-anchor="middle">A</text>
+        <text x="898" y="936" font-size="40" stroke="none" text-anchor="middle">A</text>
+      </g>
+      <g stroke="#e6eaee" fill="none" stroke-width="3">
+        <circle cx="559" cy="836" r="12" fill="#e6eaee" stroke="none"/>
+        <polyline points="559,836 300,1110 150,1110"/>
+      </g>
+      <text class="lb" x="150" y="1162" font-size="36" fill="#e6eaee">Electrical engineering student</text>
+      <text class="lb" x="150" y="1224" font-size="36" fill="#a3adb7">Universitas Indonesia</text>
+    </svg>
+  </div>
+</div>
+<div class="grain"></div>
+<header class="who"><h1><span>Muhammad <br class="ph">Fatih</span><span>Zamzami</span></h1></header>
+<div class="draft">mockup C · b0 · draft copy</div>
+<script src="c.js"></script>
+</body>
+</html>

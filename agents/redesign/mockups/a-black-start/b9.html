@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Black Start, b9 window (mockup)</title>
+<link rel="stylesheet" href="../_shared.css">
+<link rel="stylesheet" href="a.css">
+<style>
+  /* b9: you are inside the lit window from b0. After the Second Fold the lamps are off (slate); the one live light
+     left is this window's candle, and the email, which is the only warm text. Treatment: SET IN THE ART. */
+  .glow { mix-blend-mode: normal; }
+  .plate { position: fixed; inset: 0; background: linear-gradient(90deg, rgb(7 13 24 / 0.86) 0, rgb(7 13 24 / 0.7) 32%, rgb(7 13 24 / 0) 52%); }
+  .col { position: fixed; left: 7.5vw; top: 50%; translate: 0 -50%; width: min(36rem, 44vw); }
+  .col h2 { font: var(--head); font-stretch: 112%; color: var(--slate-200); }
+  .mail { display: block; margin-top: 22px; font: 620 clamp(1.5rem, 0.9rem + 1.9vw, 2.75rem) / 1.08 var(--f); letter-spacing: -0.02em; color: var(--lamp-200); text-decoration: underline; text-decoration-color: rgb(246 197 107 / 0.55); text-decoration-thickness: 1px; text-underline-offset: 0.18em; overflow-wrap: anywhere; }
+  .copy { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: rgb(242 234 219 / 0.75); }
+  .col > p { margin-top: 14px; font: var(--lead); color: var(--paper); max-width: 30ch; text-wrap: pretty; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 18px; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+  .links a:first-child { outline: 2px solid var(--arc); outline-offset: 4px; border-radius: 2px; } /* focus state shown */
+  .col > p.place { margin-top: 26px; font: var(--meta); color: var(--slate-200); }
+  @media (max-width: 600px) {
+    .plate { background: linear-gradient(0deg, rgb(7 13 24 / 0.94) 0, rgb(7 13 24 / 0.84) 50%, rgb(7 13 24 / 0) 66%); }
+    .col { left: 24px; right: 24px; top: auto; bottom: 84px; translate: none; width: auto; }
+    .mail { margin-top: 12px; }
+    .col > p { margin-top: 8px; }
+    .links { margin-top: 6px; }
+    .col > p.place { margin-top: 6px; }
+  }
+</style>
+</head>
+<body data-now="10" data-label="Contact">
+<div class="stage">
+  <div class="cv d"><img src="plates/b9-d.webp" alt=""><img class="glow" src="plates/b9-glow-d.webp" alt=""></div>
+  <div class="cv p"><img src="plates/b9-p.webp" alt=""><img class="glow" src="plates/b9-glow-p.webp" alt=""></div>
+</div>
+<div class="plate"></div>
+<div class="grain"></div>
+<section class="col" aria-labelledby="h">
+  <h2 id="h">Contact</h2>
+  <a class="mail" href="mailto:muhfatihzamzami@gmail.com">muhfatihzamzami@gmail.com</a>
+  <button class="copy chrome">Copy email</button>
+  <p>Write about a project, a role or a course, in English or Bahasa Indonesia.</p>
+  <div class="links"><a href="#">LinkedIn</a><a href="#">GitHub</a><a href="#">CV (PDF)</a></div>
+  <p class="place">Depok, West Java</p>
+</section>
+<div class="draft">mockup A · b9 · draft copy · focus ring shown on LinkedIn</div>
+<script src="a.js"></script>
+</body>
+</html>

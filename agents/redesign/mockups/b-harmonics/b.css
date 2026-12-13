@@ -1,0 +1,46 @@
+/* Direction B: Harmonics. Two families (indigo, ochre) + one accent (magenta = the fundamental).
+   Type: STIX Two Text (display, captions) + Source Sans 3 (body, chrome). */
+:root {
+  --ind-950: #06081a; --ind-900: #0e1233; --ind-800: #181d4a; --ind-700: #262c62; --ind-600: #363d7c;
+  --ind-500: #4f57a0; --ind-300: #9097d0; --ind-200: #bcc0e6; --ind-100: #e4e5f6;
+  --och-950: #1c1006; --och-900: #2c1a0a; --och-800: #45290f; --och-700: #5e3a16; --och-600: #7f5020;
+  --och-500: #a56d2c; --och-400: #c99343; --och-300: #e2bb72; --och-200: #f0d8a4; --och-100: #f8ecd2;
+  --chalk: #f3efe6;
+  --mag: #ff5ca8; /* accent, one job: the fundamental line, current figure, focus */
+
+  --serif: 'STIX Two Text', 'STIX Two', 'Times New Roman', serif;
+  --sans: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  /* Roles. Tracked caps ONLY in --chrome. */
+  --name: italic 500 clamp(2.75rem, 1rem + 5vw, 6rem) / 0.95 var(--serif);
+  --head: 600 clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem) / 1.08 var(--serif);
+  --caption: 400 clamp(1.0625rem, 0.98rem + 0.3vw, 1.25rem) / 1.42 var(--serif);
+  --body: 400 clamp(1rem, 0.97rem + 0.12vw, 1.0625rem) / 1.55 var(--sans);
+  --meta: 600 clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem) / 1.35 var(--sans);
+  --chrome: 600 0.75rem / 1 var(--sans);
+}
+body { background: var(--ind-950); color: var(--chalk); font: var(--body); }
+.chrome { font: var(--chrome); text-transform: uppercase; letter-spacing: 0.13em; }
+
+/* A figure caption: "Fig. n" in bold roman, then the text. Sits under a short hairline. */
+.cap { font: var(--caption); color: rgb(243 239 230 / 0.92); text-wrap: pretty; }
+.cap::before { content: ''; display: block; width: 56px; height: 1px; margin-bottom: 14px; background: rgb(243 239 230 / 0.45); }
+.cap b { font-weight: 700; margin-right: 0.35em; }
+
+.nav { position: fixed; top: 0; right: 0; left: 0; display: flex; justify-content: flex-end; align-items: center; gap: 2px; padding: 14px 28px 30px; background: linear-gradient(rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.62) 60%, rgb(0 0 0 / 0)); }
+.nav a, .nav button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; color: rgb(243 239 230 / 0.86); text-decoration: none; }
+.nav .off { color: rgb(243 239 230 / 0.74); }
+.nav .sep { color: rgb(243 239 230 / 0.5); }
+.nav svg { width: 16px; height: 16px; }
+
+/* Figures gauge: ten half-wave humps; the current one is the magenta fundamental. */
+.figs { position: fixed; left: 7.5vw; bottom: 22px; display: flex; align-items: center; gap: 16px; }
+.figs svg { width: 250px; height: 44px; overflow: visible; }
+.figs span { white-space: nowrap; color: rgb(243 239 230 / 0.86); }
+.figs span b { color: var(--mag); font-weight: 600; margin-right: 8px; }
+
+@media (max-width: 600px) {
+  .nav { padding: 8px 10px 26px; justify-content: space-between; gap: 0; }
+  .nav a, .nav button { padding: 0 9px; }
+  .figs { left: 24px; right: 24px; bottom: 10px; justify-content: space-between; gap: 10px; }
+  .figs svg { width: 200px; }
+}

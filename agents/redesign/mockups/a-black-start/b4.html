@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Black Start, b4 inner sun (mockup)</title>
+<link rel="stylesheet" href="../_shared.css">
+<link rel="stylesheet" href="a.css">
+<style>
+  /* b4 at rest: fully energised, so the scene is the lamp family only (the old green exit arch is gone).
+     Treatment: TYPESET (no card, no giant heading). A soft plate of the darkest lamp tone holds the column.
+     No heron: fewer creatures rather than a flat one. */
+  .plate { position: fixed; inset: 0; background: linear-gradient(90deg, rgb(31 14 7 / 0.9) 0, rgb(31 14 7 / 0.78) 30%, rgb(31 14 7 / 0) 50%); }
+  .col { position: fixed; left: 7.5vw; top: 50%; translate: 0 -46%; width: min(34rem, 38vw); }
+  .col h2 { font: var(--head); font-stretch: 112%; color: var(--lamp-300); margin-bottom: 34px; }
+  .role + .role { margin-top: 38px; padding-top: 30px; border-top: 1px solid rgb(246 197 107 / 0.22); }
+  .role h3 { font: var(--title); letter-spacing: -0.015em; color: var(--paper); text-wrap: balance; }
+  .role .meta { margin-top: 10px; font: var(--meta); font-stretch: 92%; color: var(--lamp-300); font-variant-numeric: tabular-nums; }
+  .role p { margin-top: 12px; color: rgb(242 234 219 / 0.9); max-width: 46ch; text-wrap: pretty; }
+  @media (max-width: 600px) {
+    .plate { background: linear-gradient(0deg, rgb(31 14 7 / 0.94) 0, rgb(31 14 7 / 0.88) 58%, rgb(31 14 7 / 0) 76%); }
+    .col { left: 24px; right: 24px; top: auto; bottom: 86px; translate: none; width: auto; }
+    .col h2 { margin-bottom: 18px; }
+    .role + .role { margin-top: 20px; padding-top: 18px; }
+    .role .meta { margin-top: 6px; }
+    .role p { margin-top: 6px; }
+  }
+</style>
+</head>
+<body data-now="5" data-label="Teaching">
+<div class="stage">
+  <div class="cv d"><img src="plates/b4-d.webp" alt=""></div>
+  <div class="cv p"><img src="plates/b4-p.webp" alt=""></div>
+</div>
+<div class="plate"></div>
+<div class="grain"></div>
+<section class="col" aria-labelledby="h">
+  <h2 id="h">Teaching</h2>
+  <article class="role">
+    <h3>Teaching Assistant, Advanced Mathematics&nbsp;2</h3>
+    <p class="meta">Faculty of Engineering, UI · Aug 2026 to now</p>
+    <p>Laplace, Fourier and z-transforms and differential equations, for a class of 50. Weekly practice sessions, questions, grading.</p>
+  </article>
+  <article class="role">
+    <h3>Teaching Assistant, Computational Thinking</h3>
+    <p class="meta">Faculty of Engineering, UI · Aug 2025 to Jun 2026, two terms</p>
+    <p>Python problem solving in a course for every engineering major at FTUI, lectures co-delivered with two lecturers.</p>
+  </article>
+</section>
+<div class="draft">mockup A · b4 · draft copy</div>
+<script src="a.js"></script>
+</body>
+</html>

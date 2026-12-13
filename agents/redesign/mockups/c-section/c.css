@@ -1,0 +1,99 @@
+/* Direction C: Section A-A. Two families (graphite, ember) + one accent (datum yellow = cutting plane, current
+   sheet, focus). Type: Sofia Sans family (Extra Condensed display, Semi Condensed labels, Sans body). */
+:root {
+  --gr-950: #0a0d10; --gr-900: #11161b; --gr-800: #1a2128; --gr-700: #252e37; --gr-600: #36424d;
+  --gr-500: #55626e; --gr-400: #7b8794; --gr-300: #a3adb7; --gr-200: #c8d0d7; --gr-100: #e6eaee;
+  --em-950: #1a0905; --em-900: #2b110a; --em-800: #45190d; --em-700: #642412; --em-600: #883318;
+  --em-500: #b0461f; --em-400: #d8683a; --em-300: #ee9a66; --em-200: #f7c7a4; --em-100: #fce8d8;
+  --drafting: #eef1f3;
+  --datum: #ffd23f; /* accent, one job: the cutting plane, the current sheet, focus */
+
+  --xc: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --sc: 'Sofia Sans Semi Condensed', 'Arial Narrow', sans-serif;
+  --sans: 'Sofia Sans', system-ui, sans-serif;
+  /* Roles. Tracked caps ONLY in --label (annotations, title-block field names, zone marks). */
+  --name: 780 clamp(3.5rem, 1rem + 7.4vw, 8.5rem) / 0.86 var(--xc);
+  --head: 760 clamp(2.25rem, 1.4rem + 2.4vw, 3.75rem) / 0.92 var(--xc);
+  --title: 700 clamp(1.75rem, 1.2rem + 1.5vw, 2.625rem) / 1 var(--xc);
+  --body: 400 clamp(1rem, 0.97rem + 0.12vw, 1.0625rem) / 1.5 var(--sans);
+  --meta: 520 clamp(0.875rem, 0.85rem + 0.12vw, 0.9688rem) / 1.35 var(--sc);
+  --label: 640 0.75rem / 1.2 var(--sc);
+  --nav: 600 0.9375rem / 1 var(--sc);
+  --mail: 560 1.1875rem / 1.2 var(--sans);
+  /* Per-role width (variable fonts) and tracking; label face/weight split out for SVG text. */
+  --name-wdth: 100%; --name-ls: -0.004em; --head-wdth: 100%; --head-ls: 0; --title-wdth: 100%; --title-ls: 0;
+  --meta-wdth: 100%; --nav-wdth: 100%;
+  --label-face: var(--sc); --label-weight: 640; --label-wdth: 100%; --label-ls: 0.1em;
+}
+
+/* Type options, picked with ?type=t1|t2|t3|was. Default t1 (set by c.js). :root holds 'was' (the first C mockup, Sofia Sans). */
+/* t1: Literata (display, optical sizes) + Mona Sans (text; wide caps for drawing labels). */
+html[data-type="t1"] {
+  --disp: 'Literata', Georgia, serif; --text: 'Mona Sans', system-ui, sans-serif;
+  --name: 560 clamp(2.75rem, 1rem + 5.6vw, 6.5rem) / 0.95 var(--disp); --name-ls: -0.022em;
+  --head: 600 clamp(2rem, 1.3rem + 2vw, 3.25rem) / 1 var(--disp); --head-ls: -0.015em;
+  --title: 600 clamp(1.5rem, 1.1rem + 1.1vw, 2.125rem) / 1.1 var(--disp); --title-ls: -0.01em;
+  --body: 400 clamp(1rem, 0.97rem + 0.12vw, 1.0625rem) / 1.55 var(--text);
+  --meta: 500 clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem) / 1.35 var(--text);
+  --label: 560 0.75rem / 1.2 var(--text); --label-face: var(--text); --label-weight: 560; --label-wdth: 125%; --label-ls: 0.12em;
+  --nav: 540 0.9375rem / 1 var(--text);
+  --mail: 520 1.1875rem / 1.2 var(--text);
+}
+/* t2: Mona Sans only (one variable file): narrow display, normal text, wide caps labels. */
+html[data-type="t2"] {
+  --text: 'Mona Sans', system-ui, sans-serif;
+  --name: 760 clamp(3rem, 1rem + 6.4vw, 7.5rem) / 0.88 var(--text); --name-wdth: 82%; --name-ls: -0.02em;
+  --head: 740 clamp(2.25rem, 1.4rem + 2.4vw, 3.5rem) / 0.95 var(--text); --head-wdth: 82%; --head-ls: -0.015em;
+  --title: 680 clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem) / 1.05 var(--text); --title-wdth: 88%; --title-ls: -0.01em;
+  --body: 400 clamp(1rem, 0.97rem + 0.12vw, 1.0625rem) / 1.55 var(--text);
+  --meta: 500 clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem) / 1.35 var(--text);
+  --label: 560 0.75rem / 1.2 var(--text); --label-face: var(--text); --label-weight: 560; --label-wdth: 125%; --label-ls: 0.12em;
+  --nav: 540 0.9375rem / 1 var(--text);
+  --mail: 520 1.1875rem / 1.2 var(--text);
+}
+/* t3: Big Shoulders (industrial condensed, optical sizes) + Atkinson Hyperlegible Next (text, labels). */
+html[data-type="t3"] {
+  --disp: 'Big Shoulders', 'Arial Narrow', sans-serif; --text: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --name: 800 clamp(3.5rem, 1rem + 7.6vw, 8.75rem) / 0.86 var(--disp); --name-ls: 0;
+  --head: 800 clamp(2.5rem, 1.5rem + 2.6vw, 4rem) / 0.9 var(--disp);
+  --title: 700 clamp(1.875rem, 1.3rem + 1.5vw, 2.75rem) / 1 var(--disp); --title-ls: 0.005em;
+  --body: 400 clamp(1rem, 0.97rem + 0.12vw, 1.0625rem) / 1.55 var(--text);
+  --meta: 500 clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem) / 1.35 var(--text);
+  --label: 600 0.75rem / 1.2 var(--text); --label-face: var(--text); --label-weight: 600; --label-ls: 0.1em;
+  --nav: 500 0.9375rem / 1 var(--text);
+  --mail: 600 1.125rem / 1.2 var(--text);
+}
+body { background: var(--gr-950); color: var(--drafting); font: var(--body); }
+.label { font: var(--label); font-stretch: var(--label-wdth); text-transform: uppercase; letter-spacing: var(--label-ls); }
+
+/* Drawing-sheet border with zone marks; replaces the torn paper frame. */
+.sheet { position: fixed; inset: 12px; border: 1px solid rgb(163 173 183 / 0.55); pointer-events: none; }
+.sheet .z { position: absolute; display: grid; place-items: center; color: var(--gr-200); background: rgb(10 13 16 / 0.82); }
+.sheet .zt, .sheet .zb { top: -1px; bottom: auto; height: 22px; display: flex; left: 0; right: 0; }
+.sheet .zb { top: auto; bottom: -1px; }
+.sheet .zt span, .sheet .zb span { flex: 1; display: grid; place-items: center; border-left: 1px solid rgb(163 173 183 / 0.4); }
+.sheet .zt span:first-child, .sheet .zb span:first-child { border-left: 0; }
+.sheet .zt span { border-bottom: 1px solid rgb(163 173 183 / 0.4); }
+.sheet .zb span { border-top: 1px solid rgb(163 173 183 / 0.4); }
+.sheet .zb span.now { background: var(--datum); color: var(--gr-950); }
+.sheet .zb span.past { color: var(--drafting); }
+
+.nav { position: fixed; top: 38px; right: 40px; display: flex; align-items: center; gap: 2px; background: rgb(10 13 16 / 0.8); }
+.nav a, .nav button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; font: var(--nav); font-stretch: var(--nav-wdth); color: rgb(238 241 243 / 0.88); text-decoration: none; }
+.nav .off { color: rgb(238 241 243 / 0.74); }
+.nav .sep { color: rgb(238 241 243 / 0.5); }
+.nav svg { width: 15px; height: 15px; }
+
+/* Small persistent title block; at b9 it grows into the contact block. */
+.tb { position: fixed; right: 40px; bottom: 40px; display: grid; grid-template-columns: auto auto; border: 1px solid rgb(163 173 183 / 0.55); background: rgb(10 13 16 / 0.78); }
+.tb > * { padding: 7px 12px; border-left: 1px solid rgb(163 173 183 / 0.4); }
+.tb > *:first-child { border-left: 0; }
+.tb .v { font: var(--meta); font-stretch: var(--meta-wdth); color: var(--drafting); }
+
+@media (max-width: 600px) {
+  .sheet { inset: 6px; }
+  .sheet .zt, .sheet .zb { height: 18px; }
+  .nav { top: 22px; right: 10px; left: 10px; justify-content: space-between; }
+  .nav a, .nav button { padding: 0 8px; }
+  .tb { right: 16px; bottom: 28px; }
+}
