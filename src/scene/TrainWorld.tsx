@@ -13,6 +13,7 @@ import {
   smoothstep,
 } from './journeyMath';
 import { createSkyMaterial, createWaterMaterial } from './shaders';
+import { createSceneTextures } from './textures';
 import { buildTrain } from './buildTrain';
 import { buildWorld } from './buildWorld';
 
@@ -32,6 +33,51 @@ type TrainWorldProps = {
   progressBarRef: React.RefObject<HTMLDivElement | null>;
 };
 
+/**
+ * Generates a lightweight studio-sky PMREM environment cubemap once so PBR train paint,
+ * clearcoat lacquer, chrome headlamps, glass panes, brass rails, and steel tracks catch
+ * authentic luminous sky/horizon reflections (no external HDR download).
+ */
+function createSkyEnvTexture(renderer: THREE.WebGLRenderer): THREE.Texture {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envScene = new THREE.Scene();
+
+  const domeGeo = new THREE.SphereGeometry(50, 24, 16);
+  const domeMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    vertexShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() {
+        float y = vDir.y;
+        vec3 zenith = vec3(0.24, 0.56, 0.92);
+        vec3 horizon = vec3(0.98, 0.90, 0.78);
+        vec3 ground = vec3(0.18, 0.28, 0.24);
+        vec3 col = y >= 0.0
+          ? mix(horizon, zenith, pow(y, 0.65))
+          : mix(horizon * 0.65, ground, pow(-y, 0.55));
+        float sun = pow(max(dot(normalize(vDir), normalize(vec3(0.6, 0.45, -0.65))), 0.0), 32.0);
+        col += vec3(1.0, 0.92, 0.75) * sun * 2.2;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+  envScene.add(new THREE.Mesh(domeGeo, domeMat));
+
+  const rt = pmrem.fromScene(envScene, 0.04);
+  domeGeo.dispose();
+  domeMat.dispose();
+  pmrem.dispose();
+  return rt.texture;
+}
+
 export function TrainWorld({ forceInside, onStateChange, progressBarRef }: TrainWorldProps) {
   const hostRef = useRef<HTMLDivElement>(null);
 
@@ -50,8 +96,8 @@ export function TrainWorld({ forceInside, onStateChange, progressBarRef }: Train
     if (!container) return;
 
     let renderer: THREE.WebGLRenderer;
+    const isTouch = matchMedia('(hover: none) and (pointer: coarse)').matches;
     try {
-      const isTouch = matchMedia('(hover: none) and (pointer: coarse)').matches;
       renderer = new THREE.WebGLRenderer({
         antialias: !isTouch,
         powerPreference: 'high-performance',
@@ -60,48 +106,71 @@ export function TrainWorld({ forceInside, onStateChange, progressBarRef }: Train
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 1.75));
       renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = 1.06;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       container.appendChild(renderer.domElement);
     } catch {
       return;
     }
 
     const scene = new THREE.Scene();
-    const fog = new THREE.FogExp2(0xcbe5f5, 0.0032);
+    const envTex = createSkyEnvTexture(renderer);
+    scene.environment = envTex;
+    scene.environmentIntensity = 0.72;
+
+    const fog = new THREE.FogExp2(0xcbe5f5, 0.0028);
     scene.fog = fog;
 
     const camera = new THREE.PerspectiveCamera(
       44,
       (container.clientWidth || window.innerWidth) / Math.max(1, container.clientHeight || window.innerHeight),
-      0.15,
-      1100,
+      0.14,
+      1150,
     );
+
+    // ---- Procedural PBR Textures ----
+    const textures = createSceneTextures();
 
     // ---- Sky Dome ----
     const skyMat = createSkyMaterial();
-    const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(620, 24, 16), skyMat);
+    const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(680, 28, 20), skyMat);
     scene.add(skyMesh);
 
     // ---- Ocean Surface ----
     const waterMat = createWaterMaterial();
-    const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400, 64, 64), waterMat);
+    const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500, 72, 72), waterMat);
     waterMesh.rotation.x = -Math.PI / 2;
     waterMesh.position.set(40, -0.05, -310);
     scene.add(waterMesh);
 
-    // ---- Lights ----
-    const sunLight = new THREE.DirectionalLight(0xfff7e4, 2.1);
+    // ---- Moving Directional Sun/Moon Shadow Light + Hemisphere Fill ----
+    const sunLight = new THREE.DirectionalLight(0xfff7e4, 2.2);
+    sunLight.castShadow = true;
+    const shadowSize = isTouch ? 1024 : 2048;
+    sunLight.shadow.mapSize.set(shadowSize, shadowSize);
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 220;
+    const frust = 52;
+    sunLight.shadow.camera.left = -frust;
+    sunLight.shadow.camera.right = frust;
+    sunLight.shadow.camera.top = frust;
+    sunLight.shadow.camera.bottom = -frust;
+    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.normalBias = 0.035;
     scene.add(sunLight);
-    const hemiLight = new THREE.HemisphereLight(0x8cc8f5, 0x4b7051, 0.72);
+    scene.add(sunLight.target);
+
+    const hemiLight = new THREE.HemisphereLight(0x8cc8f5, 0x4b7051, 0.75);
     scene.add(hemiLight);
 
-    // ---- Track, World & 2-Car Train ----
+    // ---- Track, World & Detailed 2-Car Train ----
     const curve = createTrackCurve();
-    const world = buildWorld(curve);
+    const world = buildWorld(curve, textures);
     scene.add(world.root);
 
-    const train = buildTrain();
+    const train = buildTrain(textures);
     scene.add(train.leadCar, train.rearCar);
 
     // ---- Runtime loop state (zero React state per frame) ----
@@ -178,33 +247,29 @@ export function TrainWorld({ forceInside, onStateChange, progressBarRef }: Train
       smoothT += (rawT - smoothT) * damp;
       if (Math.abs(rawT - smoothT) < 0.00015) smoothT = rawT;
 
-      // Update thin DOM progress bar directly (no React re-render)
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${smoothT.toFixed(4)})`;
       }
 
-      // Smooth manual interior toggle transition
       const goalInterior = forceInsideRef.current ? 1 : 0;
       interiorLerp += (goalInterior - interiorLerp) * (rm ? 1 : 1 - Math.exp(-dt * 5.2));
 
-      // Smooth pointer look-around
       const pDamp = rm ? 1 : 1 - Math.exp(-dt * 4.5);
       pointerX += ((rm ? 0 : targetPx) - pointerX) * pDamp;
       pointerY += ((rm ? 0 : targetPy) - pointerY) * pDamp;
 
-      // 1. Position Lead & Rear Cars along spline
+      // 1. Position Articulated 2-Car Train along spline
       const uLead = scrollToSplineU(smoothT);
-      const uRear = Math.max(0.005, uLead - 0.0215);
+      const uRear = Math.max(0.005, uLead - 0.0232);
 
       curve.getPointAt(uLead, leadPos);
       curve.getTangentAt(uLead, leadTan).normalize();
       leadRight.crossVectors(leadTan, up).normalize();
       leadUp.crossVectors(leadRight, leadTan).normalize();
 
-      // Subtle living rail suspension rhythm (zero sway when parked at Terminal Station)
       const movingFactor = 1 - smoothstep(0.95, 1.0, smoothT);
-      const swayRoll = rm ? 0 : Math.sin(elapsed * 2.7) * 0.014 * movingFactor;
-      const bobY = rm ? 0 : Math.sin(elapsed * 5.4) * 0.022 * movingFactor;
+      const swayRoll = rm ? 0 : Math.sin(elapsed * 2.6) * 0.012 * movingFactor;
+      const bobY = rm ? 0 : Math.sin(elapsed * 5.2) * 0.018 * movingFactor;
 
       train.leadCar.position.set(leadPos.x, leadPos.y + bobY, leadPos.z);
       lookTarget.copy(leadPos).add(leadTan);
@@ -218,18 +283,20 @@ export function TrainWorld({ forceInside, onStateChange, progressBarRef }: Train
       train.rearCar.lookAt(lookTarget);
       train.rearCar.rotateZ(-swayRoll * 0.7);
 
-      // Gentle commuter hand-strap sway inside the carriage
+      // Swaying commuter hand straps
       for (let i = 0; i < train.straps.length; i++) {
-        train.straps[i]!.rotation.z = rm ? 0 : Math.sin(elapsed * 2.5 + i * 0.7) * 0.09 * movingFactor;
-        train.straps[i]!.rotation.x = rm ? 0 : Math.cos(elapsed * 1.9 + i * 0.5) * 0.05 * movingFactor;
+        train.straps[i]!.rotation.z = rm ? 0 : Math.sin(elapsed * 2.4 + i * 0.65) * 0.085 * movingFactor;
+        train.straps[i]!.rotation.x = rm ? 0 : Math.cos(elapsed * 1.8 + i * 0.5) * 0.045 * movingFactor;
       }
 
-      // 2. Atmosphere & Time-of-Day lighting
+      // 2. Atmosphere, IBL intensity & Moving Directional Shadows
       sampleAtmosphere(smoothT, atmo);
       fog.color.copy(atmo.fogColor);
-      fog.density = atmo.fogDensity;
+      fog.density = atmo.fogDensity * 0.86;
+      scene.environmentIntensity = THREE.MathUtils.lerp(0.85, 0.22, THREE.MathUtils.clamp(atmo.lampIntensity / 2.0, 0, 1));
 
-      sunLight.position.copy(leadPos).addScaledVector(atmo.sunDir, 120);
+      sunLight.target.position.copy(leadPos);
+      sunLight.position.copy(leadPos).addScaledVector(atmo.sunDir, 95);
       sunLight.color.copy(atmo.sunColor);
       sunLight.intensity = atmo.sunIntensity;
 
@@ -237,12 +304,11 @@ export function TrainWorld({ forceInside, onStateChange, progressBarRef }: Train
       hemiLight.groundColor.copy(atmo.hemiGround);
       hemiLight.intensity = atmo.ambientIntensity;
 
-      // Tunnel darkness boost around u = 0.62..0.69 so headlights illuminate the tunnel bore
       const tunnelFactor =
-        smoothstep(0.61, 0.635, uLead) * (1 - smoothstep(0.675, 0.70, uLead));
+        smoothstep(0.595, 0.612, uLead) * (1 - smoothstep(0.645, 0.662, uLead));
       train.updateLights(atmo.lampIntensity, tunnelFactor);
 
-      // Update Sky Dome & Ocean Shader uniforms
+      // Sky Dome & Shimmering Ocean uniforms
       skyMesh.position.copy(camera.position);
       skyMat.uniforms.uSkyTop!.value.copy(atmo.skyTop);
       skyMat.uniforms.uSkyMid!.value.copy(atmo.skyMid);
@@ -258,11 +324,18 @@ export function TrainWorld({ forceInside, onStateChange, progressBarRef }: Train
       waterMat.uniforms.uSpec!.value.copy(atmo.waterSpec);
       waterMat.uniforms.uSkyHorizon!.value.copy(atmo.skyHorizon);
       waterMat.uniforms.uFogColor!.value.copy(atmo.fogColor);
-      waterMat.uniforms.uFogDensity!.value = atmo.fogDensity;
+      waterMat.uniforms.uFogDensity!.value = atmo.fogDensity * 0.86;
       waterMat.uniforms.uSunDir!.value.copy(atmo.sunDir);
       waterMat.uniforms.uSunIntensity!.value = atmo.sunIntensity;
 
-      world.updateWorld(elapsed, atmo.cloudLight, atmo.lampIntensity);
+      world.updateWorld(
+        elapsed,
+        atmo.cloudLight,
+        atmo.cloudShadow,
+        atmo.fogColor,
+        atmo.fogDensity,
+        atmo.lampIntensity,
+      );
 
       // 3. Dynamic Multi-Angle Camera Rig
       const isPortrait = window.innerHeight > window.innerWidth;
@@ -287,7 +360,7 @@ export function TrainWorld({ forceInside, onStateChange, progressBarRef }: Train
 
       renderer.render(scene, camera);
 
-      // 4. Discrete React notification (only when stop/tone/interior crosses boundary)
+      // 4. Discrete React notification
       const stopIndex = getActiveStopIndex(smoothT);
       const inCarriage = camPose.interiorBlend > 0.55;
       if (stopIndex !== lastStop || atmo.tone !== lastTone || inCarriage !== lastInCarriage) {
@@ -305,6 +378,8 @@ export function TrainWorld({ forceInside, onStateChange, progressBarRef }: Train
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
+      envTex.dispose();
+      textures.dispose();
       scene.traverse((obj) => {
         if ((obj as THREE.Mesh).geometry) (obj as THREE.Mesh).geometry.dispose();
         const mat = (obj as THREE.Mesh).material;

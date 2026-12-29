@@ -26,7 +26,8 @@
 
 ## Performance Architecture
 
-- Single WebGL canvas (`antialias` on desktop, `dpr` capped at `1.75` desktop / `1.25` touch).
-- `InstancedMesh` for pine trees, sleepers, utility poles, distant hillside houses, clouds, and night stars — keeping total draw calls under ~45.
+- Single WebGL canvas (`antialias` on desktop, `dpr` capped at `1.75` desktop / `1.25` touch) with `PMREMGenerator` sky environment reflections and a moving `PCFSoftShadowMap` directional shadow frustum centered on the train (`2048px` desktop, `1024px` touch).
+- Procedural in-memory PBR textures (`src/scene/textures.ts`: cedar wood grain, brushed train metal with seams/rivets, woven moquette seat fabric, cut stone masonry, crushed gravel ballast, coastal meadow micro-detail, soft volumetric cloud puffs, and radial lantern glow sprites — 0 KB external texture downloads).
+- One continuous high-resolution fBm-sculpted heightmap terrain mesh (`145×250` smooth vertex-colored & textured) paired with `InstancedMesh` organic multi-cluster trees, catenary masts/insulators, gabled hillside houses, sleepers, trestle pilings, and billboarded volumetric clouds.
 - Zero React state updates per scroll frame: scroll progress lives in a ref/store read inside the `rAF` loop, while React only updates when the active stop index (`0..6`) or selected project changes.
-- Dynamic quality throttling and pause-on-hidden-tab (`document.hidden`).
+- Pause-on-hidden-tab (`document.hidden`) and full GPU geometry/material/texture disposal on unmount.
