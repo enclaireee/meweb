@@ -38,12 +38,12 @@
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "reducedMotion": "honored",
       "chapters": [
-        "sky-7plane-proscenium-descent",
-        "work-scroll-tracking-shadowbox-depth",
-        "valley-6plane-horizontal-canyon-dolly",
-        "dusk-5plane-velocity-pendulum-lanterns",
-        "skills-3plane-ridge-deckled-accordion-folio",
-        "night-5plane-starlit-cut-paper-moonrise"
+        "sky-8plane-pine-portal-zoom-through",
+        "work-hollow-cavern-kamishibai-gallery",
+        "about-deckled-cotton-drop-to-6plane-valley-dolly",
+        "dusk-veranda-eaves-lanterns-and-twilight-playbills",
+        "skills-swatch-studio-and-double-leaf-shoji-split",
+        "night-observatory-archway-and-cut-paper-moonrise"
       ]
     },
     "focusRing": "2px solid #f0b36a; outline-offset: 3px"

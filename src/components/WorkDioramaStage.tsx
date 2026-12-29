@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useRef, useState } from 'react';
 import { journey, projects, ui, type Lang, type Project, type ProjectGroup } from '@/content';
 import { ArrowLeftIcon, ArrowRightIcon } from './Icons';
 
@@ -16,7 +16,6 @@ export const PROJECT_ART: Record<string, string> = {
   'solar-lighting-monitor': '/art/proj-solar-lighting-monitor.webp',
 };
 
-// Lead with our two museum-grade cut-paper diorama interiors, then industrial OT & full portfolio
 const SHOWCASE_ORDER = [
   'nest-ui-2026',
   'demandx',
@@ -28,119 +27,88 @@ const SHOWCASE_ORDER = [
   'solar-lighting-monitor',
 ];
 
-const orderedProjects: Project[] = SHOWCASE_ORDER.map(
+export const ORDERED_PROJECTS: Project[] = SHOWCASE_ORDER.map(
   (id) => projects.find((p) => p.id === id)!,
 ).filter(Boolean);
 
 /**
- * Chapter 2 — Scroll-Tracking Asymmetric Cut-Paper Exhibition Ledger & Interactive Shadowbox Stage.
- * Dynamic interactions beyond passive scrolling:
- * 1. Peripheral deep-pine cut-paper forest wings parallax silently along wide desktop edges.
- * 2. Scrolling down the 8-project ledger automatically cycles the sticky right-side recessed
- *    shadowbox diorama stage (while hover/focus/arrow stepper give instant direct control).
- * 3. Hovering the gallery matboard window drives real inner-recess 2D parallax depth inside
- *    the thick 300gsm bevel frame without ever shifting the outer frame target.
+ * Act 2 — The Hollow Mountain Exhibition Chamber (Full-World Kamishibai Paper Gallery).
+ *
+ * Replaces normal vertical project lists with a real sliding cut-paper Kamishibai
+ * shadowbox stage nested inside the deep pine cavern:
+ * - Emerges directly through Hero's parting pine portal (`scale(0.80 -> 1.00)`)
+ * - Flanked by newly crafted layered woodland paper curtains (`cavern-curtain-left/right.webp`)
+ * - Scrolling glides smoothly along the horizontal theater rail of 300gsm matboard plates
+ *   with recessed neighboring plates peeking on the wings + inner pointer-depth parallax
+ * - Exits causally as the woodland curtains pull outward behind the rising Cotton About folio!
  */
 export function WorkDioramaStage({
   lang,
-  stageRef,
+  mode = 'stage',
+  visible = true,
+  interactive = true,
   activeGroup,
+  activeIndex,
   onSelectGroup,
+  onSelectPlate,
   onOpenProject,
 }: {
   lang: Lang;
-  stageRef: RefObject<HTMLElement | null>;
+  mode?: 'stage' | 'flow';
+  visible?: boolean;
+  interactive?: boolean;
   activeGroup: 'all' | ProjectGroup;
+  activeIndex: number;
   onSelectGroup: (g: 'all' | ProjectGroup) => void;
+  onSelectPlate: (index: number) => void;
   onOpenProject: (id: string) => void;
 }) {
-  const visible =
+  const filtered =
     activeGroup === 'all'
-      ? orderedProjects
-      : orderedProjects.filter((p) => p.group === activeGroup);
+      ? ORDERED_PROJECTS
+      : ORDERED_PROJECTS.filter((p) => p.group === activeGroup);
 
-  const [selectedId, setSelectedId] = useState<string>(orderedProjects[0]?.id ?? 'nest-ui-2026');
-  const manualLockedRef = useRef<boolean>(false);
-  const unlockTimerRef = useRef<number | null>(null);
-  const rowRefs = useRef<Record<string, HTMLElement | null>>({});
+  const [flowIdx, setFlowIdx] = useState(0);
   const stageBoxRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (unlockTimerRef.current !== null) {
-        window.clearTimeout(unlockTimerRef.current);
-      }
-    };
-  }, []);
-
-  // Scroll-linked project spotlight on desktop lg+: scrolling through the ledger cycles the shadowbox!
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
-
-    const handleScrollSync = () => {
-      if (window.innerWidth < 1024) return;
-      if (manualLockedRef.current) return;
-
-      const sectionTop = stageRef.current?.getBoundingClientRect().top ?? -999;
-      if (sectionTop >= -36) {
-        const first = visible[0];
-        if (first) setSelectedId((prev) => (prev === first.id ? prev : first.id));
-        return;
-      }
-
-      const targetY = window.innerHeight * 0.34;
-      let closestId: string | null = null;
-      let closestDist = Number.POSITIVE_INFINITY;
-
-      for (const proj of visible) {
-        const el = rowRefs.current[proj.id];
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        const center = rect.top + rect.height * 0.5;
-        const dist = Math.abs(center - targetY);
-        if (dist < closestDist && rect.bottom > 100 && rect.top < window.innerHeight - 100) {
-          closestDist = dist;
-          closestId = proj.id;
-        }
-      }
-
-      if (closestId) {
-        setSelectedId((prev) => (prev === closestId ? prev : closestId));
-      }
-    };
-
-    window.addEventListener('scroll', handleScrollSync, { passive: true });
-    return () => window.removeEventListener('scroll', handleScrollSync);
-  }, [stageRef, visible]);
-
-  const activeIdx = Math.max(
-    0,
-    visible.findIndex((p) => p.id === selectedId),
+  const safeIdx = Math.min(
+    Math.max(0, mode === 'flow' ? flowIdx : activeIndex),
+    Math.max(0, filtered.length - 1),
   );
-  const activeProject = visible[activeIdx] ?? visible[0] ?? orderedProjects[0]!;
+  const activeProject = filtered[safeIdx] ?? filtered[0] ?? ORDERED_PROJECTS[0]!;
   const activeArt = PROJECT_ART[activeProject.id] ?? '/art/proj-nest-ui-2026.webp';
 
-  const selectManually = (id: string) => {
-    manualLockedRef.current = true;
-    if (unlockTimerRef.current !== null) {
-      window.clearTimeout(unlockTimerRef.current);
+  const countByGroup = (key: 'all' | ProjectGroup) =>
+    key === 'all'
+      ? ORDERED_PROJECTS.length
+      : ORDERED_PROJECTS.filter((p) => p.group === key).length;
+
+  const filterTabs: { key: 'all' | ProjectGroup; label: string }[] = [
+    { key: 'all', label: ui.projects.all[lang] },
+    { key: 'web', label: ui.projects.groups.web[lang] },
+    { key: 'data', label: ui.projects.groups.data[lang] },
+    { key: 'hardware', label: ui.projects.groups.hardware[lang] },
+  ];
+
+  const handleGroupClick = (key: 'all' | ProjectGroup) => {
+    onSelectGroup(key);
+    if (mode === 'flow') {
+      setFlowIdx(0);
+    } else {
+      onSelectPlate(0);
     }
-    unlockTimerRef.current = window.setTimeout(() => {
-      manualLockedRef.current = false;
-      unlockTimerRef.current = null;
-    }, 900);
-    setSelectedId(id);
   };
 
-  const stepProject = (delta: number) => {
-    if (visible.length <= 1) return;
-    const nextIdx = (activeIdx + delta + visible.length) % visible.length;
-    const next = visible[nextIdx];
-    if (next) selectManually(next.id);
+  const handleStep = (delta: number) => {
+    if (filtered.length <= 1) return;
+    const next = (safeIdx + delta + filtered.length) % filtered.length;
+    if (mode === 'flow') {
+      setFlowIdx(next);
+    } else {
+      onSelectPlate(next);
+    }
   };
 
-  // Real physical depth-recess parallax inside the shadowbox window on pointer move
   const handleBoxPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse' || !stageBoxRef.current) return;
     const rect = stageBoxRef.current.getBoundingClientRect();
@@ -156,80 +124,236 @@ export function WorkDioramaStage({
     stageBoxRef.current.style.setProperty('--box-y', '0');
   };
 
-  const countByGroup = (key: 'all' | ProjectGroup) =>
-    key === 'all'
-      ? orderedProjects.length
-      : orderedProjects.filter((p) => p.group === key).length;
+  // MOBILE / TABLET / REDUCED-MOTION FLOW EDITION
+  if (mode === 'flow') {
+    return (
+      <section
+        id="work"
+        aria-labelledby="work-heading"
+        className="relative scroll-mt-14 overflow-hidden bg-gradient-to-b from-[#20393d] via-[#1c3236] to-[#172b2f] pb-16 pt-20 sm:pb-20 sm:pt-24"
+      >
+        <div
+          aria-hidden
+          className="paper-grain pointer-events-none absolute inset-0 opacity-24 mix-blend-multiply"
+        />
 
-  const filterTabs: { key: 'all' | ProjectGroup; label: string }[] = [
-    { key: 'all', label: ui.projects.all[lang] },
-    { key: 'web', label: ui.projects.groups.web[lang] },
-    { key: 'data', label: ui.projects.groups.data[lang] },
-    { key: 'hardware', label: ui.projects.groups.hardware[lang] },
-  ];
+        <div className="relative z-10 mx-auto max-w-4xl px-5 sm:px-8">
+          <div className="flex flex-col justify-between gap-4 border-b border-[#f4ecdc]/20 pb-5 sm:flex-row sm:items-end">
+            <h2
+              id="work-heading"
+              className="font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-[#f4ecdc] sm:text-4xl"
+            >
+              {journey.projectsSection.heading[lang]}
+            </h2>
 
+            <div
+              role="tablist"
+              aria-label={journey.projectsSection.heading[lang]}
+              className="flex flex-wrap items-center gap-x-4 gap-y-1"
+            >
+              {filterTabs.map((tab) => {
+                const selected = activeGroup === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => handleGroupClick(tab.key)}
+                    className={`relative inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-xs font-semibold transition-colors sm:text-sm ${
+                      selected ? 'text-[#f0b36a]' : 'text-[#bed0cd] hover:text-[#f4ecdc]'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span className="tabular-nums text-xs text-[#9eb5b2]">
+                      ({countByGroup(tab.key)})
+                    </span>
+                    {selected && (
+                      <span
+                        aria-hidden
+                        className="absolute inset-x-0 bottom-1.5 h-[2px] bg-[#f0b36a]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Kamishibai Touch Diorama Stage */}
+          <div className="mt-7">
+            <button
+              type="button"
+              onClick={() => onOpenProject(activeProject.id)}
+              className="shadowbox-mat block w-full p-2.5 text-left sm:p-3.5"
+              aria-label={`${ui.projects.inspect[lang]}: ${activeProject.title[lang]}`}
+            >
+              <div className="shadowbox-window relative aspect-[10/7] w-full overflow-hidden">
+                <Image
+                  key={activeProject.id}
+                  src={activeArt}
+                  alt={activeProject.title[lang]}
+                  width={800}
+                  height={560}
+                  unoptimized
+                  className="shadowbox-plate-enter h-full w-full object-cover"
+                />
+              </div>
+            </button>
+
+            <div className="mt-5 flex items-center justify-between border-b border-[#f4ecdc]/16 pb-3.5">
+              <div className="tabular-nums text-xs font-semibold text-[#f0b36a]">
+                0{safeIdx + 1} / 0{filtered.length} · {ui.projects.groups[activeProject.group][lang]} ·{' '}
+                {activeProject.period[lang]}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleStep(-1)}
+                  aria-label={ui.projects.prev[lang]}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#f4ecdc]/24 text-[#f4ecdc]"
+                >
+                  <ArrowLeftIcon className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStep(1)}
+                  aria-label={ui.projects.next[lang]}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#f4ecdc]/24 text-[#f4ecdc]"
+                >
+                  <ArrowRightIcon className="size-4" />
+                </button>
+              </div>
+            </div>
+
+            <h3 className="font-display mt-4 text-2xl font-bold text-[#fff9ee]">
+              {activeProject.title[lang]}
+            </h3>
+            <p className="mt-1.5 text-sm font-semibold text-[#f0b36a]">
+              {activeProject.role[lang]}
+            </p>
+            <p className="mt-3 text-[15px] leading-relaxed text-[#e5eeec]">
+              {activeProject.summary[lang]}
+            </p>
+            <p className="mt-3 text-xs font-medium text-[#b5c9c6]">
+              {activeProject.tags.join(' · ')}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => onOpenProject(activeProject.id)}
+              className="mt-5 inline-flex min-h-11 items-center gap-2 border-b-2 border-[#f0b36a] pb-1 text-sm font-bold text-[#f0b36a]"
+            >
+              <span>{ui.projects.inspect[lang]}</span>
+              <ArrowRightIcon className="size-4" />
+            </button>
+
+            {/* Compact direct-select plate strip */}
+            <div className="mt-7 divide-y divide-[#f4ecdc]/12 border-t border-[#f4ecdc]/14">
+              {filtered.map((proj, idx) => {
+                const active = idx === safeIdx;
+                return (
+                  <button
+                    key={proj.id}
+                    type="button"
+                    onClick={() => setFlowIdx(idx)}
+                    className={`flex min-h-11 w-full items-center justify-between gap-3 py-2.5 text-left text-sm transition-colors ${
+                      active ? 'font-bold text-[#f0b36a]' : 'text-[#cad9d7]'
+                    }`}
+                  >
+                    <span className="truncate">
+                      <span className="tabular-nums mr-3 text-xs opacity-70">0{idx + 1}</span>
+                      {proj.title[lang]}
+                    </span>
+                    <span className="tabular-nums shrink-0 text-xs opacity-70">
+                      {proj.period[lang]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // CONTINUOUS 100SVH DESKTOP CINEMA STAGE (z-20: unveiled right through Hero's parting forest portal!)
   return (
     <section
       id="work"
-      ref={stageRef}
       aria-labelledby="work-heading"
-      className="relative overflow-x-clip bg-gradient-to-b from-[#223b3f] via-[#1f363a] to-[#1b3135] pb-24 pt-12 sm:pb-32 sm:pt-16"
-      style={
-        {
-          '--work-p': 1,
-          '--work-travel': 0,
-        } as React.CSSProperties
-      }
+      aria-hidden={!visible}
+      className={`absolute inset-0 z-20 flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#1e363a] via-[#1a2f33] to-[#14262a] ${
+        visible ? 'visible' : 'invisible'
+      } ${interactive ? 'pointer-events-auto' : 'pointer-events-none'}`}
+      style={{
+        opacity: 'calc(var(--work-enter, 0) * (1 - var(--work-exit, 0) * 0.72))',
+        transform:
+          'scale(calc(0.84 + var(--work-enter, 0) * 0.16 - var(--work-exit, 0) * 0.06))',
+        transformOrigin: '50% 52%',
+        willChange: 'transform, opacity',
+      }}
     >
       <div
         aria-hidden
         className="paper-grain pointer-events-none absolute inset-0 opacity-24 mix-blend-multiply"
       />
 
-      {/* Peripheral Cut-Paper Pine Forest Wings moving at contrasting parallax depths on wide screens */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* Hand-Cut Layered Woodland Cavern Stage Curtains hugging outer edges cleanly (zero UI collision!) */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 top-[52px] z-30 overflow-hidden"
+      >
         <Image
-          src="/art/layer-wing-left.webp"
+          src="/art/cavern-curtain-left.webp"
           alt=""
-          width={520}
-          height={480}
+          width={310}
+          height={810}
+          priority
           unoptimized
-          className="paper-shadow-wing absolute -left-24 top-[14%] hidden w-[260px] select-none opacity-35 2xl:block"
+          className="paper-shadow-wing absolute bottom-0 left-0 h-full w-auto max-w-none select-none"
           style={{
-            transform: 'translate3d(0, calc(var(--work-travel) * -90px), 0)',
+            transform:
+              'translate3d(calc(-54% + (1 - var(--work-enter, 0)) * -18vw + var(--work-exit, 0) * -22vw + var(--ptr-x, 0) * -10px), calc(var(--work-exit, 0) * -10vh), 0)',
             willChange: 'transform',
           }}
         />
         <Image
-          src="/art/layer-wing-right.webp"
+          src="/art/cavern-curtain-right.webp"
           alt=""
-          width={520}
-          height={480}
+          width={310}
+          height={810}
+          priority
           unoptimized
-          className="paper-shadow-wing absolute -right-24 bottom-[10%] hidden w-[280px] select-none opacity-35 2xl:block"
+          className="paper-shadow-wing absolute bottom-0 right-0 h-full w-auto max-w-none select-none"
           style={{
-            transform: 'translate3d(0, calc(var(--work-travel) * 110px), 0)',
+            transform:
+              'translate3d(calc(54% + (1 - var(--work-enter, 0)) * 18vw + var(--work-exit, 0) * 22vw + var(--ptr-x, 0) * -10px), calc(var(--work-exit, 0) * -10vh), 0)',
             willChange: 'transform',
           }}
         />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
-        {/* Asymmetric Exhibition Header + Clean Hairline Typographic Filter Tabs */}
-        <div className="flex flex-col justify-between gap-6 border-b border-[#f4ecdc]/20 pb-7 md:flex-row md:items-end">
-          <div>
+      {/* Top Cavern Header + Hairline Category Filters (generous open air inside woodland curtains!) */}
+      <div className="relative z-20 mx-auto w-full max-w-[920px] px-8 pt-[76px] xl:max-w-[1040px] xl:pt-[84px]">
+        <div className="flex items-end justify-between gap-6 border-b border-[#f4ecdc]/18 pb-3.5">
+          <div className="flex items-baseline gap-4">
             <h2
               id="work-heading"
-              className="font-display text-[clamp(2.25rem,4.6vw,3.85rem)] font-bold leading-[1.02] tracking-[-0.025em] text-[#f4ecdc]"
+              className="font-display text-[clamp(1.75rem,3vw,2.6rem)] font-bold leading-none tracking-[-0.025em] text-[#f4ecdc]"
             >
               {journey.projectsSection.heading[lang]}
             </h2>
+            <span className="tabular-nums text-xs font-semibold tracking-[0.06em] text-[#f0b36a]">
+              0{safeIdx + 1} / 0{filtered.length}
+            </span>
           </div>
 
           <div
             role="tablist"
             aria-label={journey.projectsSection.heading[lang]}
-            className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-6"
+            className="flex items-center gap-5 xl:gap-6"
           >
             {filterTabs.map((tab) => {
               const selected = activeGroup === tab.key;
@@ -239,11 +363,10 @@ export function WorkDioramaStage({
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => onSelectGroup(tab.key)}
-                  className={`relative inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-[13.5px] font-semibold transition-colors sm:text-sm ${
-                    selected
-                      ? 'text-[#f0b36a]'
-                      : 'text-[#bed0cd] hover:text-[#f4ecdc]'
+                  tabIndex={interactive ? 0 : -1}
+                  onClick={() => handleGroupClick(tab.key)}
+                  className={`relative inline-flex min-h-10 items-center gap-1 whitespace-nowrap text-sm font-semibold transition-colors ${
+                    selected ? 'text-[#f0b36a]' : 'text-[#bed0cd] hover:text-[#f4ecdc]'
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -253,7 +376,7 @@ export function WorkDioramaStage({
                   {selected && (
                     <span
                       aria-hidden
-                      className="absolute inset-x-0 bottom-1.5 h-[2px] bg-[#f0b36a]"
+                      className="absolute inset-x-0 bottom-1 h-[2px] bg-[#f0b36a]"
                     />
                   )}
                 </button>
@@ -261,215 +384,202 @@ export function WorkDioramaStage({
             })}
           </div>
         </div>
+      </div>
 
-        {/* 12-Column Asymmetric Exhibition Split (stable min-height prevents scroll jump when filtering) */}
-        <div className="mt-8 grid min-h-[640px] grid-cols-1 items-start gap-10 lg:mt-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
-          {/* LEFT 7 COLS: Full-Title Hairline-Ruled Exhibition Ledger */}
-          <div className="divide-y divide-[#f4ecdc]/16 border-b border-[#f4ecdc]/16 lg:col-span-7">
-            {visible.map((project, idx) => {
-              const isSelected = project.id === activeProject.id;
+      {/* CENTER STAGE: Continuous Horizontal Kamishibai Sliding Shadowbox Rail */}
+      <div
+        id="work-stage-box"
+        className="relative z-20 flex flex-1 items-center overflow-hidden"
+      >
+        <div
+          className="relative flex h-full w-full items-center"
+          style={
+            {
+              '--plate-step': 'min(840px, 64vw)',
+              '--plate-gap': 'min(58px, 4.2vw)',
+              '--plate-stride': 'calc(var(--plate-step) + var(--plate-gap))',
+            } as React.CSSProperties
+          }
+        >
+          {/* Sliding theater rail anchored so Plate 0 centers at workScroll = 0 */}
+          <div
+            className="flex items-center"
+            style={{
+              gap: 'var(--plate-gap)',
+              paddingLeft: 'calc(50vw - var(--plate-step) / 2)',
+              paddingRight: 'calc(50vw - var(--plate-step) / 2)',
+              transform: `translate3d(calc(var(--work-scroll, 0) * -${Math.max(0, filtered.length - 1)} * var(--plate-stride)), 0, 0)`,
+              willChange: 'transform',
+            }}
+          >
+            {filtered.map((project, idx) => {
+              const isCentered = idx === safeIdx;
+              const dist = Math.abs(idx - safeIdx);
               const art = PROJECT_ART[project.id] ?? '/art/proj-nest-ui-2026.webp';
-              const rowOffset = Math.min(idx, 5) * 7;
 
               return (
                 <article
                   key={project.id}
-                  ref={(node) => {
-                    rowRefs.current[project.id] = node;
-                  }}
+                  aria-current={isCentered ? 'true' : undefined}
+                  className="shrink-0 transition-[transform,opacity] duration-300 ease-out"
                   style={{
-                    transform: `translate3d(0, calc((1 - var(--work-p)) * ${12 + rowOffset}px), 0)`,
-                    willChange: 'transform',
+                    width: 'var(--plate-step)',
+                    transform: isCentered
+                      ? 'scale(1)'
+                      : dist === 1
+                        ? 'scale(0.85)'
+                        : 'scale(0.76)',
+                    opacity: isCentered ? 1 : dist === 1 ? 0.34 : 0.12,
                   }}
                 >
-                  <button
-                    type="button"
-                    onMouseEnter={() => selectManually(project.id)}
-                    onFocus={() => selectManually(project.id)}
-                    onClick={() => {
-                      if (window.innerWidth >= 1024) {
-                        onOpenProject(project.id);
-                      } else {
-                        selectManually(project.id);
+                  <div className="grid grid-cols-12 items-center gap-7 xl:gap-9">
+                    {/* Left 7 Cols: Recessed 300gsm Matboard Shadowbox Window with Inner Depth Parallax */}
+                    <div
+                      ref={isCentered ? stageBoxRef : undefined}
+                      onPointerMove={isCentered ? handleBoxPointerMove : undefined}
+                      onPointerLeave={isCentered ? handleBoxPointerLeave : undefined}
+                      className="col-span-7"
+                      style={
+                        {
+                          '--box-x': 0,
+                          '--box-y': 0,
+                        } as React.CSSProperties
                       }
-                    }}
-                    className="group flex w-full items-baseline justify-between gap-4 py-5 text-left transition-colors sm:py-6"
-                  >
-                    <div className="flex min-w-0 items-baseline gap-4 sm:gap-6">
-                      <span
-                        className={`tabular-nums shrink-0 text-xs font-bold tracking-wider transition-colors ${
-                          isSelected ? 'text-[#f0b36a]' : 'text-[#9eb5b2]'
-                        }`}
+                    >
+                      <button
+                        type="button"
+                        tabIndex={interactive && isCentered ? 0 : -1}
+                        onClick={() =>
+                          isCentered ? onOpenProject(project.id) : onSelectPlate(idx)
+                        }
+                        className="shadowbox-mat group block w-full p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f0b36a] xl:p-3.5"
+                        aria-label={`${ui.projects.inspect[lang]}: ${project.title[lang]}`}
                       >
-                        0{idx + 1}
-                      </span>
-
-                      <div className="min-w-0">
-                        <h3
-                          className={`font-display text-lg font-bold leading-snug transition-transform duration-200 sm:text-xl lg:text-[1.45rem] ${
-                            isSelected
-                              ? 'translate-x-1.5 text-[#fff9ee]'
-                              : 'text-[#dce6e4] group-hover:translate-x-1.5 group-hover:text-[#fff9ee]'
-                          }`}
-                        >
-                          {project.title[lang]}
-                        </h3>
-                        <p className="tabular-nums mt-1.5 text-xs font-medium text-[#b5c9c6] sm:text-sm">
-                          {ui.projects.groups[project.group][lang]} · {project.period[lang]}
-                        </p>
-                      </div>
+                        <div className="shadowbox-window relative aspect-[10/7] w-full overflow-hidden">
+                          <div
+                            className="h-full w-full transition-transform duration-300 ease-out"
+                            style={{
+                              transform: isCentered
+                                ? 'scale(1.06) translate3d(calc(var(--box-x, 0) * -10px + var(--scroll-v, 0) * -8px), calc(var(--box-y, 0) * -7px), 0)'
+                                : 'scale(1.04)',
+                              willChange: 'transform',
+                            }}
+                          >
+                            <Image
+                              src={art}
+                              alt={project.title[lang]}
+                              width={800}
+                              height={560}
+                              priority={idx < 2}
+                              unoptimized
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                        </div>
+                      </button>
                     </div>
 
-                    <span
-                      aria-hidden
-                      className={`shrink-0 text-base transition-transform duration-200 ${
-                        isSelected
-                          ? 'translate-x-0.5 text-[#f0b36a]'
-                          : 'text-[#9eb5b2] group-hover:translate-x-0.5 group-hover:text-[#f0b36a]'
-                      }`}
-                    >
-                      ↗
-                    </span>
-                  </button>
+                    {/* Right 5 Cols: Gallery Placard Typography directly on Deep Pine Paper */}
+                    <div className="col-span-5 flex flex-col justify-center">
+                      <p className="tabular-nums text-xs font-semibold tracking-[0.04em] text-[#bed0cd]">
+                        <span className="text-[#f0b36a]">0{idx + 1}</span>
+                        <span aria-hidden className="mx-2 opacity-50">
+                          ·
+                        </span>
+                        <span>{ui.projects.groups[project.group][lang]}</span>
+                        <span aria-hidden className="mx-2 opacity-50">
+                          ·
+                        </span>
+                        <span>{project.period[lang]}</span>
+                      </p>
 
-                  {/* Mobile / Tablet inline recessed shadowbox preview for selected row */}
-                  {isSelected && (
-                    <div className="pb-6 pl-0 sm:pl-10 lg:hidden">
-                      <div className="shadowbox-mat p-2.5 sm:p-3">
-                        <div className="shadowbox-window relative aspect-[10/7] w-full overflow-hidden">
-                          <Image
-                            key={`${project.id}-mobile`}
-                            src={art}
-                            alt={project.title[lang]}
-                            width={800}
-                            height={560}
-                            unoptimized
-                            className="shadowbox-plate-enter h-full w-full object-cover"
-                          />
-                        </div>
-                      </div>
+                      <h3 className="font-display mt-2.5 text-[clamp(1.4rem,2.15vw,1.95rem)] font-bold leading-[1.12] tracking-[-0.02em] text-[#fff9ee]">
+                        {project.title[lang]}
+                      </h3>
 
-                      <p className="mt-4 text-xs font-semibold text-[#f0b36a]">
+                      <p className="mt-2 text-xs font-semibold tracking-[0.02em] text-[#f0b36a]">
                         {project.role[lang]}
                       </p>
-                      <p className="mt-2 text-sm leading-relaxed text-[#e5eeec]">
+
+                      <p className="mt-3 text-[14.5px] leading-[1.64] text-[#e5eeec] xl:text-[15.5px]">
                         {project.summary[lang]}
                       </p>
-                      <p className="mt-3 text-xs font-medium text-[#b5c9c6]">
+
+                      <p className="mt-4 border-t border-[#f4ecdc]/16 pt-3 text-xs font-medium leading-relaxed text-[#b5c9c6]">
                         {project.tags.join(' · ')}
                       </p>
 
-                      <button
-                        type="button"
-                        onClick={() => onOpenProject(project.id)}
-                        className="mt-4 inline-flex min-h-11 items-center gap-2 border-b border-[#f0b36a] pb-0.5 text-sm font-bold text-[#f0b36a]"
-                      >
-                        <span>{ui.projects.inspect[lang]}</span>
-                        <ArrowRightIcon className="size-3.5" />
-                      </button>
+                      <div className="mt-5">
+                        <button
+                          type="button"
+                          tabIndex={interactive && isCentered ? 0 : -1}
+                          onClick={() => onOpenProject(project.id)}
+                          className="group inline-flex min-h-11 items-center gap-2 border-b-2 border-[#f0b36a] pb-1 text-sm font-bold tracking-[0.02em] text-[#f0b36a] transition-colors hover:border-[#fff5de] hover:text-[#fff5de]"
+                        >
+                          <span>{ui.projects.inspect[lang]}</span>
+                          <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+                        </button>
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </article>
               );
             })}
           </div>
+        </div>
+      </div>
 
-          {/* RIGHT 5 COLS (desktop lg+): Sticky Multi-Plane Recessed Shadowbox Stage with Depth Parallax */}
-          <div id="work-stage-box" className="hidden lg:sticky lg:top-24 lg:col-span-5 lg:block">
-            <div
-              ref={stageBoxRef}
-              onPointerMove={handleBoxPointerMove}
-              onPointerLeave={handleBoxPointerLeave}
-              style={
-                {
-                  '--box-x': 0,
-                  '--box-y': 0,
-                } as React.CSSProperties
-              }
-            >
-              <button
-                type="button"
-                onClick={() => onOpenProject(activeProject.id)}
-                className="shadowbox-mat group block w-full p-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f0b36a]"
-                aria-label={`${ui.projects.inspect[lang]}: ${activeProject.title[lang]}`}
-              >
-                <div className="shadowbox-window relative aspect-[10/7] w-full overflow-hidden">
-                  {/* Recessed inner diorama shifting smoothly on pointer & scroll inside stationary matboard */}
-                  <div
-                    className="h-full w-full transition-transform duration-300 ease-out"
-                    style={{
-                      transform:
-                        'scale(1.06) translate3d(calc(var(--box-x) * -10px), calc(var(--box-y) * -7px + var(--work-travel) * -8px), 0)',
-                      willChange: 'transform',
-                    }}
-                  >
-                    <Image
-                      key={activeProject.id}
-                      src={activeArt}
-                      alt={activeProject.title[lang]}
-                      width={800}
-                      height={560}
-                      priority
-                      unoptimized
-                      className="shadowbox-plate-enter h-full w-full object-cover"
-                    />
-                  </div>
-                </div>
-              </button>
-            </div>
-
-            {/* Plate counter + tactile Prev / Next folio stepper */}
-            <div className="mt-4 flex items-center justify-between border-b border-[#f4ecdc]/14 pb-3">
-              <p className="text-xs font-semibold tracking-[0.03em] text-[#f0b36a]">
-                {activeProject.role[lang]}
-              </p>
-
-              <div className="flex items-center gap-3">
-                <span className="tabular-nums text-xs font-semibold text-[#bed0cd]">
-                  0{activeIdx + 1} / 0{visible.length}
-                </span>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => stepProject(-1)}
-                    aria-label={ui.projects.prev[lang]}
-                    className="inline-flex min-h-9 min-w-9 items-center justify-center border border-[#f4ecdc]/22 text-[#f4ecdc] transition-colors hover:border-[#f0b36a] hover:text-[#f0b36a]"
-                  >
-                    <ArrowLeftIcon className="size-3.5" />
-                  </button>
-                  <button
-                    id="work-next-btn"
-                    type="button"
-                    onClick={() => stepProject(1)}
-                    aria-label={ui.projects.next[lang]}
-                    className="inline-flex min-h-9 min-w-9 items-center justify-center border border-[#f4ecdc]/22 text-[#f4ecdc] transition-colors hover:border-[#f0b36a] hover:text-[#f0b36a]"
-                  >
-                    <ArrowRightIcon className="size-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <p className="text-[15.5px] leading-[1.68] text-[#ebf3f1]">
-                {activeProject.summary[lang]}
-              </p>
-
-              <p className="mt-4 border-t border-[#f4ecdc]/16 pt-3.5 text-xs font-medium leading-relaxed text-[#bed0cd]">
-                {activeProject.tags.join(' · ')}
-              </p>
-
-              <div className="mt-5">
+      {/* Bottom Cavern Kamishibai Rail: Direct Plate Selector + Tactile Prev/Next Stepper */}
+      <div className="relative z-20 mx-auto w-full max-w-[920px] px-8 pb-6 xl:max-w-[1040px] xl:pb-8">
+        <div className="flex items-center justify-between gap-4 border-t border-[#f4ecdc]/16 pt-3.5">
+          <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto">
+            {filtered.map((proj, idx) => {
+              const active = idx === safeIdx;
+              return (
                 <button
+                  key={`${proj.id}-rail`}
                   type="button"
-                  onClick={() => onOpenProject(activeProject.id)}
-                  className="group inline-flex min-h-11 items-center gap-2 border-b-2 border-[#f0b36a] pb-1 text-sm font-bold tracking-[0.02em] text-[#f0b36a] transition-colors hover:border-[#fff5de] hover:text-[#fff5de]"
+                  tabIndex={interactive ? 0 : -1}
+                  onClick={() => onSelectPlate(idx)}
+                  aria-label={`${idx + 1}. ${proj.title[lang]}`}
+                  aria-current={active ? 'step' : undefined}
+                  className={`inline-flex min-h-9 items-center gap-2 px-2 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'border-b-2 border-[#f0b36a] text-[#fff9ee]'
+                      : 'text-[#9eb5b2] hover:text-[#f4ecdc]'
+                  }`}
                 >
-                  <span>{ui.projects.inspect[lang]}</span>
-                  <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  <span className="tabular-nums">0{idx + 1}</span>
+                  {active && (
+                    <span className="max-w-[180px] truncate text-[#f0b36a]">
+                      {proj.title[lang]}
+                    </span>
+                  )}
                 </button>
-              </div>
-            </div>
+              );
+            })}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              tabIndex={interactive ? 0 : -1}
+              onClick={() => handleStep(-1)}
+              aria-label={ui.projects.prev[lang]}
+              className="inline-flex min-h-9 min-w-9 items-center justify-center border border-[#f4ecdc]/24 text-[#f4ecdc] transition-colors hover:border-[#f0b36a] hover:text-[#f0b36a]"
+            >
+              <ArrowLeftIcon className="size-3.5" />
+            </button>
+            <button
+              id="work-next-btn"
+              type="button"
+              tabIndex={interactive ? 0 : -1}
+              onClick={() => handleStep(1)}
+              aria-label={ui.projects.next[lang]}
+              className="inline-flex min-h-9 min-w-9 items-center justify-center border border-[#f4ecdc]/24 text-[#f4ecdc] transition-colors hover:border-[#f0b36a] hover:text-[#f0b36a]"
+            >
+              <ArrowRightIcon className="size-3.5" />
+            </button>
           </div>
         </div>
       </div>

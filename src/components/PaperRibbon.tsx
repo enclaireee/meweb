@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CHAPTERS, profile, ui, type ChapterId, type Lang } from '@/content';
+import { profile, ui, type ChapterId, type Lang } from '@/content';
 import { ExternalIcon, MenuIcon } from './Icons';
 
 const CHAPTER_THEMES: Record<
@@ -10,40 +10,41 @@ const CHAPTER_THEMES: Record<
 > = {
   sky: {
     darkBg: false,
-    scrolledBg: 'bg-[#7eaac0]/98',
+    scrolledBg: 'bg-[#78a6bc]/94',
     borderColor: 'border-[#12212b]/14',
   },
   work: {
     darkBg: true,
-    scrolledBg: 'bg-[#1f363a]/98',
+    scrolledBg: 'bg-[#1d3438]/94',
     borderColor: 'border-[#f4ecdc]/14',
   },
   experience: {
     darkBg: false,
-    scrolledBg: 'bg-[#f4ecdc]/98',
+    scrolledBg: 'bg-[#f4ecdc]/94',
     borderColor: 'border-[#12212b]/14',
   },
   leadership: {
     darkBg: true,
-    scrolledBg: 'bg-[#261c29]/98',
+    scrolledBg: 'bg-[#261c29]/94',
     borderColor: 'border-[#f4ecdc]/14',
   },
   skills: {
     darkBg: false,
-    scrolledBg: 'bg-[#f3ebd9]/98',
+    scrolledBg: 'bg-[#f3ebd9]/94',
     borderColor: 'border-[#12212b]/14',
   },
   contact: {
     darkBg: true,
-    scrolledBg: 'bg-[#111e2e]/98',
+    scrolledBg: 'bg-[#111e2e]/94',
     borderColor: 'border-[#f4ecdc]/14',
   },
 };
 
 /**
  * Edge-aligned whisper-clean editorial top navigation.
- * Zero floating boxes or swallowtail ribbon clutter — adapts seamlessly between dark
- * and light paper ink tones as the visitor travels down through the 6 paper strata.
+ * Adapts seamlessly between dark and light paper ink tones as the continuous
+ * 100svh paper world morphs across its six acts, with a subtle 2px GPU-driven
+ * paper-ink thread along the bottom hairline and zero corner floating HUD pills.
  */
 export function PaperNavBar({
   lang,
@@ -67,6 +68,7 @@ export function PaperNavBar({
     { id: 'work', label: ui.nav.work[lang] },
     { id: 'experience', label: ui.nav.experience[lang] },
     { id: 'leadership', label: ui.nav.leadership[lang] },
+    { id: 'skills', label: ui.nav.skills[lang] },
     { id: 'contact', label: ui.nav.contact[lang] },
   ];
 
@@ -86,7 +88,7 @@ export function PaperNavBar({
       className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
         scrolled
           ? `${theme.scrolledBg} border-b ${theme.borderColor}`
-          : 'bg-transparent border-b border-transparent'
+          : 'border-b border-transparent bg-transparent'
       }`}
     >
       <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-5 py-2 sm:px-8 lg:px-12">
@@ -113,10 +115,10 @@ export function PaperNavBar({
           </span>
         </button>
 
-        {/* Center-Right: Hairline editorial chapter links (desktop) */}
+        {/* Center-Right: Five hairline editorial chapter links (desktop) */}
         <nav
           aria-label={ui.nav.label[lang]}
-          className="hidden items-center gap-6 md:flex lg:gap-9"
+          className="hidden items-center gap-5 md:flex lg:gap-8"
         >
           {navItems.map((item) => {
             const isActive = activeChapter === item.id;
@@ -125,8 +127,9 @@ export function PaperNavBar({
                 key={item.id}
                 type="button"
                 onClick={() => handleJump(item.id)}
-                className={`relative inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium tracking-[0.01em] transition-colors ${
-                  isActive ? `${inkPrimary} font-semibold` : inkMuted
+                aria-current={isActive ? 'location' : undefined}
+                className={`relative inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold tracking-[0.01em] transition-colors ${
+                  isActive ? inkPrimary : inkMuted
                 }`}
               >
                 {item.label}
@@ -205,6 +208,22 @@ export function PaperNavBar({
         </div>
       </div>
 
+      {/* Whisper-thin continuous scroll thread integrated cleanly along header bottom edge */}
+      <div
+        aria-hidden
+        className={`pointer-events-none h-[2px] w-full origin-left transition-opacity duration-300 ${
+          scrolled ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <div
+          className={`h-full w-full origin-left ${activeBar}`}
+          style={{
+            transform: 'scaleX(var(--world-p, 0))',
+            willChange: 'transform',
+          }}
+        />
+      </div>
+
       {/* Clean archival cotton mobile drop sheet */}
       {menuOpen && (
         <div className="paper-sheet-cotton border-y border-[#12212b]/18 px-5 py-5 md:hidden">
@@ -217,7 +236,7 @@ export function PaperNavBar({
                 className="font-display flex min-h-12 items-center justify-between py-2 text-left text-xl font-bold text-[#12212b]"
               >
                 <span>{item.label}</span>
-                <span aria-hidden className="text-sm font-sans text-[#8c5220]">
+                <span aria-hidden className="font-sans text-sm text-[#8c5220]">
                   →
                 </span>
               </button>
@@ -234,111 +253,5 @@ export function PaperNavBar({
         </div>
       )}
     </header>
-  );
-}
-
-/**
- * Quiet floating bottom-right editorial chapter folio index (`01 / 06 · Sky`).
- * Replaces the cluttered 6-box right rail so full-bleed cut-paper horizons breathe
- * completely unobscured while preserving instant random-access chapter navigation.
- */
-export function ElevationRail({
-  lang,
-  activeChapter,
-  scrollFraction,
-  onJump,
-}: {
-  lang: Lang;
-  activeChapter: ChapterId;
-  scrollFraction: number;
-  onJump: (id: ChapterId) => void;
-}) {
-  const [open, setOpen] = useState(false);
-
-  const currentIdx = Math.max(
-    0,
-    CHAPTERS.findIndex((c) => c.id === activeChapter),
-  );
-  const current = CHAPTERS[currentIdx] ?? CHAPTERS[0]!;
-  const isDark = CHAPTER_THEMES[activeChapter].darkBg;
-  const pct = Math.round(Math.min(100, Math.max(4, scrollFraction * 100)));
-
-  return (
-    <aside
-      aria-label={ui.nav.railLabel[lang]}
-      className="fixed bottom-5 right-5 z-30 hidden flex-col items-end gap-2 md:flex"
-    >
-      {open && (
-        <div
-          className={`w-52 border p-2 transition-opacity ${
-            isDark
-              ? 'border-[#f4ecdc]/22 bg-[#16272e] text-[#f4ecdc]'
-              : 'border-[#12212b]/20 bg-[#f7f0e2] text-[#12212b]'
-          }`}
-        >
-          <div className="flex flex-col">
-            {CHAPTERS.map((ch, idx) => {
-              const active = ch.id === activeChapter;
-              return (
-                <button
-                  key={ch.id}
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    onJump(ch.id);
-                  }}
-                  aria-current={active ? 'location' : undefined}
-                  className={`flex min-h-10 items-center justify-between px-3 text-left text-xs font-semibold transition-colors ${
-                    active
-                      ? isDark
-                        ? 'bg-[#f0b36a] text-[#12212b]'
-                        : 'bg-[#12212b] text-[#f4ecdc]'
-                      : isDark
-                        ? 'text-[#dce6e4] hover:bg-[#f4ecdc]/10'
-                        : 'text-[#243742] hover:bg-[#12212b]/8'
-                  }`}
-                >
-                  <span>{ch.section[lang]}</span>
-                  <span className="tabular-nums opacity-75">0{idx + 1}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className={`group flex min-h-10 items-center gap-3 border px-3.5 py-2 text-xs font-semibold tracking-[0.04em] transition-colors ${
-          isDark
-            ? 'border-[#f4ecdc]/24 bg-[#16272e]/95 text-[#f4ecdc] hover:border-[#f0b36a]'
-            : 'border-[#12212b]/22 bg-[#f7f0e2]/95 text-[#12212b] hover:border-[#8c5220]'
-        }`}
-      >
-        <span className="tabular-nums font-bold">
-          0{currentIdx + 1} / 0{CHAPTERS.length}
-        </span>
-        <span
-          aria-hidden
-          className={`h-3 w-px ${isDark ? 'bg-[#f4ecdc]/25' : 'bg-[#12212b]/25'}`}
-        />
-        <span>{current.shortLabel[lang]}</span>
-        <span
-          aria-hidden
-          className={`relative ml-1 block h-1 w-10 overflow-hidden ${
-            isDark ? 'bg-[#f4ecdc]/18' : 'bg-[#12212b]/18'
-          }`}
-        >
-          <span
-            className={`block h-full transition-[width] duration-150 ${
-              isDark ? 'bg-[#f0b36a]' : 'bg-[#8c5220]'
-            }`}
-            style={{ width: `${pct}%` }}
-          />
-        </span>
-      </button>
-    </aside>
   );
 }

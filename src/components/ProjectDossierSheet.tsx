@@ -2,9 +2,9 @@
 
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
-import { projects, ui, type Lang, type Project } from '@/content';
+import { ui, type Lang, type Project } from '@/content';
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, ExternalIcon } from './Icons';
-import { PROJECT_ART } from './WorkDioramaStage';
+import { ORDERED_PROJECTS, PROJECT_ART } from './WorkDioramaStage';
 
 /**
  * Unfolding archival cotton-paper Project Dossier sheet.
@@ -34,12 +34,13 @@ export function ProjectDossierSheet({
       if (e.key === 'Escape') {
         onClose();
       } else if (e.key === 'ArrowRight') {
-        const idx = projects.findIndex((p) => p.id === project.id);
-        const next = projects[(idx + 1) % projects.length];
+        const idx = ORDERED_PROJECTS.findIndex((p) => p.id === project.id);
+        const next = ORDERED_PROJECTS[(idx + 1) % ORDERED_PROJECTS.length];
         if (next) onNavigate(next.id);
       } else if (e.key === 'ArrowLeft') {
-        const idx = projects.findIndex((p) => p.id === project.id);
-        const prev = projects[(idx - 1 + projects.length) % projects.length];
+        const idx = ORDERED_PROJECTS.findIndex((p) => p.id === project.id);
+        const prev =
+          ORDERED_PROJECTS[(idx - 1 + ORDERED_PROJECTS.length) % ORDERED_PROJECTS.length];
         if (prev) onNavigate(prev.id);
       }
     };
@@ -52,9 +53,14 @@ export function ProjectDossierSheet({
 
   if (!project) return null;
 
-  const idx = projects.findIndex((p) => p.id === project.id);
-  const prevProject = projects[(idx - 1 + projects.length) % projects.length] ?? project;
-  const nextProject = projects[(idx + 1) % projects.length] ?? project;
+  const idx = Math.max(
+    0,
+    ORDERED_PROJECTS.findIndex((p) => p.id === project.id),
+  );
+  const prevProject =
+    ORDERED_PROJECTS[(idx - 1 + ORDERED_PROJECTS.length) % ORDERED_PROJECTS.length] ?? project;
+  const nextProject =
+    ORDERED_PROJECTS[(idx + 1) % ORDERED_PROJECTS.length] ?? project;
   const art = PROJECT_ART[project.id] ?? '/art/proj-nest-ui-2026.webp';
 
   return (
@@ -182,7 +188,7 @@ export function ProjectDossierSheet({
           </button>
 
           <span className="tabular-nums text-xs font-bold text-[#3d4f58]">
-            0{idx + 1} / 0{projects.length}
+            0{idx + 1} / 0{ORDERED_PROJECTS.length}
           </span>
 
           <button

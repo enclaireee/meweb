@@ -15,22 +15,95 @@ import {
   activeLandmarkIndex,
   clamp,
   dampedVelocity,
-  easeOutCubic,
-  rangeProgress,
-  revealProgress,
-  smoothstep,
   stickyProgress,
-  viewportTravelProgress,
 } from '@/lib/scrollMath';
-import { ExperienceValleyPan } from './ExperienceValleyPan';
+import {
+  ACT_JUMP_PROGRESS,
+  WORLD_TRACK_VH,
+  dampCameraProgress,
+  duskPlaybillProgress,
+  evaluateWorldTimeline,
+  scrollYForProgress,
+  valleyStationProgress,
+  workPlateProgress,
+} from '@/lib/worldTimeline';
+import {
+  AboutCottonLayer,
+  ExperienceValleyFlow,
+  ValleyCanyonLayer,
+} from './ExperienceValleyPan';
 import { HeroPaperStage } from './HeroPaperStage';
-import { LeadershipTerrace } from './LeadershipTerrace';
+import { DUSK_PLAYBILL_COUNT, LeadershipTerrace } from './LeadershipTerrace';
 import { NightOutpostContact } from './NightOutpostContact';
-import { ElevationRail, PaperNavBar } from './PaperRibbon';
+import { PaperNavBar } from './PaperRibbon';
 import { ProjectDossierSheet } from './ProjectDossierSheet';
 import { SkillsRidgeStrata } from './SkillsRidgeStrata';
-import { WorkDioramaStage } from './WorkDioramaStage';
+import { ORDERED_PROJECTS, WorkDioramaStage } from './WorkDioramaStage';
 
+interface ActFlags {
+  heroVis: boolean;
+  heroInt: boolean;
+  workVis: boolean;
+  workInt: boolean;
+  aboutVis: boolean;
+  aboutInt: boolean;
+  valleyVis: boolean;
+  valleyInt: boolean;
+  duskVis: boolean;
+  duskInt: boolean;
+  skillsVis: boolean;
+  skillsInt: boolean;
+  nightVis: boolean;
+  nightInt: boolean;
+}
+
+const INITIAL_FLAGS: ActFlags = {
+  heroVis: true,
+  heroInt: true,
+  workVis: false,
+  workInt: false,
+  aboutVis: false,
+  aboutInt: false,
+  valleyVis: false,
+  valleyInt: false,
+  duskVis: false,
+  duskInt: false,
+  skillsVis: false,
+  skillsInt: false,
+  nightVis: false,
+  nightInt: false,
+};
+
+function flagsEqual(a: ActFlags, b: ActFlags): boolean {
+  return (
+    a.heroVis === b.heroVis &&
+    a.heroInt === b.heroInt &&
+    a.workVis === b.workVis &&
+    a.workInt === b.workInt &&
+    a.aboutVis === b.aboutVis &&
+    a.aboutInt === b.aboutInt &&
+    a.valleyVis === b.valleyVis &&
+    a.valleyInt === b.valleyInt &&
+    a.duskVis === b.duskVis &&
+    a.duskInt === b.duskInt &&
+    a.skillsVis === b.skillsVis &&
+    a.skillsInt === b.skillsInt &&
+    a.nightVis === b.nightVis &&
+    a.nightInt === b.nightInt
+  );
+}
+
+/**
+ * Unified Continuous 100svh Cut-Paper World Orchestrator.
+ *
+ * - On desktop (`>= 1024px`) with standard motion: drives all 6 acts & 5 causal
+ *   physical paper transitions inside ONE locked `100svh` theater via a silky
+ *   camera-damped 60fps CSS-variable choreographer (at most 2 acts composited at once,
+ *   settling cleanly to 0% idle GPU).
+ * - On mobile / tablet (`< 1024px`) or `prefers-reduced-motion: reduce`: automatically
+ *   switches to a crisp, zero-scroll-trap vertical cut-paper showcase preserving every
+ *   crafted visual asset, bilingual toggle, and interactive project dossier.
+ */
 export function PaperWorldPortfolio({
   lang: initialLang,
   initialProjectId,
@@ -39,33 +112,62 @@ export function PaperWorldPortfolio({
   initialProjectId?: string;
 }) {
   const [lang, setLang] = useState<Lang>(initialLang);
+  const [cinemaMode, setCinemaMode] = useState<boolean>(true);
   const [activeChapter, setActiveChapter] = useState<ChapterId>('sky');
   const [scrolled, setScrolled] = useState(false);
-  const [scrollFraction, setScrollFraction] = useState(0);
   const [activeGroup, setActiveGroup] = useState<'all' | ProjectGroup>('all');
+  const [activeWorkIdx, setActiveWorkIdx] = useState(0);
   const [activeStation, setActiveStation] = useState(0);
+  const [activeDuskIdx, setActiveDuskIdx] = useState(0);
+  const [flags, setFlags] = useState<ActFlags>(INITIAL_FLAGS);
   const [openProjectId, setOpenProjectId] = useState<string | null>(
     initialProjectId && getProject(initialProjectId) ? initialProjectId : null,
   );
 
-  const heroRef = useRef<HTMLElement | null>(null);
-  const workRef = useRef<HTMLElement | null>(null);
-  const expTrackRef = useRef<HTMLDivElement | null>(null);
-  const duskRef = useRef<HTMLElement | null>(null);
-  const ridgeRef = useRef<HTMLElement | null>(null);
-  const folioTrackRef = useRef<HTMLDivElement | null>(null);
-  const nightRef = useRef<HTMLElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   const activeChapterRef = useRef<ChapterId>('sky');
-  const activeStationRef = useRef<number>(0);
   const scrolledRef = useRef<boolean>(false);
-  const lastFracRef = useRef<number>(0);
+  const activeWorkRef = useRef<number>(0);
+  const activeStationRef = useRef<number>(0);
+  const activeDuskRef = useRef<number>(0);
+  const flagsRef = useRef<ActFlags>(INITIAL_FLAGS);
+  const filteredCountRef = useRef<number>(ORDERED_PROJECTS.length);
 
-  // Shared 60fps pure-2D multiplane scroll, pointer & damped spring velocity choreographer
+  const filteredProjects =
+    activeGroup === 'all'
+      ? ORDERED_PROJECTS
+      : ORDERED_PROJECTS.filter((p) => p.group === activeGroup);
+
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    filteredCountRef.current = Math.max(1, filteredProjects.length);
+  }, [filteredProjects.length]);
+
+  // Detect desktop cinema mode vs mobile / reduced-motion flow mode cleanly
+  useEffect(() => {
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const evaluateMode = () => {
+      const nextCinema = window.innerWidth >= 1024 && !mqReduced.matches;
+      setCinemaMode(nextCinema);
+    };
+    evaluateMode();
+    window.addEventListener('resize', evaluateMode, { passive: true });
+    mqReduced.addEventListener('change', evaluateMode);
+    return () => {
+      window.removeEventListener('resize', evaluateMode);
+      mqReduced.removeEventListener('change', evaluateMode);
+    };
+  }, []);
+
+  // DESKTOP CINEMA MODE: Single 60fps silky camera-damped multiplane world loop
+  useEffect(() => {
+    if (!cinemaMode) return;
+
     let rafId = 0;
     let dirty = true;
+    let camP = -1; // Initialize to exact targetP on first frame (0ms jump on reload!)
     let targetPtrX = 0;
     let targetPtrY = 0;
     let ptrX = 0;
@@ -74,163 +176,158 @@ export function PaperWorldPortfolio({
     let lastTime = performance.now();
     let scrollVel = 0;
 
-    const updateFrame = (now: number) => {
+    const applyTimeline = (now: number) => {
       rafId = 0;
       const dt = Math.min(48, Math.max(8, now - lastTime));
       lastTime = now;
 
       const vh = window.innerHeight || 900;
-      const vw = window.innerWidth || 1440;
       const currScrollY = window.scrollY;
       const deltaY = currScrollY - lastScrollY;
       lastScrollY = currScrollY;
 
-      scrollVel = reduced ? 0 : dampedVelocity(scrollVel, deltaY, dt, 68);
-      const velStr = scrollVel.toFixed(4);
+      const track = trackRef.current;
+      const stage = stageRef.current;
+      if (!track || !stage) return;
 
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-      const frac = clamp(currScrollY / maxScroll, 0, 1);
+      const rect = track.getBoundingClientRect();
+      const targetP = stickyProgress(rect.top, rect.height, vh);
 
-      const nextScrolled = currScrollY > 36;
+      if (camP < 0) {
+        camP = targetP;
+      } else {
+        camP = dampCameraProgress(camP, targetP, dt, 72);
+      }
+
+      scrollVel = dampedVelocity(scrollVel, deltaY, dt, 64);
+
+      ptrX += (targetPtrX - ptrX) * 0.1;
+      ptrY += (targetPtrY - ptrY) * 0.1;
+
+      const st = evaluateWorldTimeline(camP);
+
+      // Update top progress thread on root
+      if (rootRef.current) {
+        rootRef.current.style.setProperty('--world-p', camP.toFixed(4));
+      }
+
+      // Write all GPU custom properties directly onto the single stage container (zero React re-renders!)
+      const s = stage.style;
+      s.setProperty('--ptr-x', ptrX.toFixed(4));
+      s.setProperty('--ptr-y', ptrY.toFixed(4));
+      s.setProperty('--scroll-v', scrollVel.toFixed(4));
+
+      s.setProperty('--hero-zoom', st.heroZoom.toFixed(4));
+      s.setProperty('--hero-fade', st.heroTitleFade.toFixed(4));
+      s.setProperty('--hero-mtn-clear', st.heroMountainsClear.toFixed(4));
+      s.setProperty('--hero-portal', st.heroPortalOpen.toFixed(4));
+      s.setProperty('--hero-op', st.heroOpacity.toFixed(4));
+
+      s.setProperty('--work-enter', st.workEnter.toFixed(4));
+      s.setProperty('--work-scroll', st.workScroll.toFixed(4));
+      s.setProperty('--work-exit', st.workExit.toFixed(4));
+
+      s.setProperty('--about-enter', st.aboutEnter.toFixed(4));
+      s.setProperty('--about-fade', st.aboutCopyFade.toFixed(4));
+      s.setProperty('--about-drop', st.aboutDrop.toFixed(4));
+
+      s.setProperty('--valley-reveal', st.valleyReveal.toFixed(4));
+      s.setProperty('--valley-pan', st.valleyPan.toFixed(4));
+      s.setProperty('--plinth-in', st.plinthCopyEnter.toFixed(4));
+      s.setProperty('--dusk-morph', st.duskMorph.toFixed(4));
+
+      s.setProperty('--dusk-enter', st.duskEnter.toFixed(4));
+      s.setProperty('--dusk-scroll', st.duskScroll.toFixed(4));
+      s.setProperty('--dusk-exit', st.duskExit.toFixed(4));
+
+      s.setProperty('--skills-enter', st.skillsEnter.toFixed(4));
+      s.setProperty('--sheet-0', st.sheetProgress[0].toFixed(4));
+      s.setProperty('--sheet-1', st.sheetProgress[1].toFixed(4));
+      s.setProperty('--sheet-2', st.sheetProgress[2].toFixed(4));
+      s.setProperty('--sheet-3', st.sheetProgress[3].toFixed(4));
+      s.setProperty('--shoji-fade', st.shojiCopyFade.toFixed(4));
+      s.setProperty('--shoji-split', st.shojiSplit.toFixed(4));
+
+      s.setProperty('--night-reveal', st.nightReveal.toFixed(4));
+
+      // Discrete semantic updates (only fire when crossing thresholds!)
+      const nextScrolled = currScrollY > 28;
       if (nextScrolled !== scrolledRef.current) {
         scrolledRef.current = nextScrolled;
         setScrolled(nextScrolled);
       }
 
-      if (Math.abs(frac - lastFracRef.current) > 0.008) {
-        lastFracRef.current = frac;
-        setScrollFraction(frac);
+      if (st.activeChapter !== activeChapterRef.current) {
+        activeChapterRef.current = st.activeChapter;
+        setActiveChapter(st.activeChapter);
       }
 
-      // Smooth pointer interpolation on Hero sky & mountain cutouts
-      if (!reduced && heroRef.current) {
-        ptrX += (targetPtrX - ptrX) * 0.1;
-        ptrY += (targetPtrY - ptrY) * 0.1;
-        heroRef.current.style.setProperty('--ptr-x', ptrX.toFixed(4));
-        heroRef.current.style.setProperty('--ptr-y', ptrY.toFixed(4));
+      const workIdx = activeLandmarkIndex(st.workScroll, filteredCountRef.current);
+      if (workIdx !== activeWorkRef.current) {
+        activeWorkRef.current = workIdx;
+        setActiveWorkIdx(workIdx);
       }
 
-      // Chapter 1: Sticky 7-Plane Proscenium Descent (lg+) / smooth parallax (< lg)
-      if (heroRef.current) {
-        const rect = heroRef.current.getBoundingClientRect();
-        const heroP = reduced
-          ? 0
-          : vw >= 1024
-            ? stickyProgress(rect.top, rect.height, vh)
-            : clamp(-rect.top / Math.max(1, rect.height * 0.85), 0, 1);
-        const heroFade = reduced ? 0 : smoothstep(rangeProgress(heroP, 0.04, 0.52));
-        heroRef.current.style.setProperty('--hero-p', heroP.toFixed(4));
-        heroRef.current.style.setProperty('--hero-fade', heroFade.toFixed(4));
-        heroRef.current.style.setProperty('--scroll-v', velStr);
+      const stationIdx = activeLandmarkIndex(st.valleyPan, journey.experience.roles.length);
+      if (stationIdx !== activeStationRef.current) {
+        activeStationRef.current = stationIdx;
+        setActiveStation(stationIdx);
       }
 
-      // Chapter 2: Selected Work exhibition ledger arrival + peripheral pine wing travel
-      if (workRef.current) {
-        const rect = workRef.current.getBoundingClientRect();
-        const p = reduced ? 1 : easeOutCubic(revealProgress(rect.top, vh, 1.0, 0.35));
-        const travel = reduced ? 0 : viewportTravelProgress(rect.top, rect.height, vh);
-        workRef.current.style.setProperty('--work-p', p.toFixed(4));
-        workRef.current.style.setProperty('--work-travel', travel.toFixed(4));
+      const duskIdx = activeLandmarkIndex(st.duskScroll, DUSK_PLAYBILL_COUNT);
+      if (duskIdx !== activeDuskRef.current) {
+        activeDuskRef.current = duskIdx;
+        setActiveDuskIdx(duskIdx);
       }
 
-      // Chapter 3: 6-Plane Horizontal Canyon Traverse (desktop lg+)
-      if (expTrackRef.current) {
-        const rect = expTrackRef.current.getBoundingClientRect();
-        if (rect.height > 0) {
-          const vp = stickyProgress(rect.top, rect.height, vh);
-          expTrackRef.current.style.setProperty('--valley-p', vp.toFixed(4));
-          expTrackRef.current.style.setProperty('--scroll-v', velStr);
-          const station = activeLandmarkIndex(vp, journey.experience.roles.length);
-          if (station !== activeStationRef.current) {
-            activeStationRef.current = station;
-            setActiveStation(station);
-          }
-        }
+      const nextFlags: ActFlags = {
+        heroVis: st.heroVisible,
+        heroInt: st.heroVisible && st.heroOpacity > 0.45 && st.heroPortalOpen < 0.55,
+        workVis: st.workVisible,
+        workInt: st.workVisible && st.workEnter > 0.55 && st.workExit < 0.45,
+        aboutVis: st.aboutVisible,
+        aboutInt: st.aboutVisible && st.aboutEnter > 0.65 && st.aboutDrop < 0.35,
+        valleyVis: st.valleyVisible,
+        valleyInt: st.valleyVisible && st.valleyReveal > 0.65 && st.duskMorph < 0.45,
+        duskVis: st.duskVisible,
+        duskInt: st.duskVisible && st.duskEnter > 0.65 && st.duskExit < 0.45,
+        skillsVis: st.skillsVisible,
+        skillsInt: st.skillsVisible && st.skillsEnter > 0.65 && st.shojiCopyFade < 0.45,
+        nightVis: st.nightVisible,
+        nightInt: st.nightVisible && st.nightReveal > 0.55,
+      };
+
+      if (!flagsEqual(nextFlags, flagsRef.current)) {
+        flagsRef.current = nextFlags;
+        setFlags(nextFlags);
       }
 
-      // Chapter 4: 5-Plane Dusk Lantern Theater + velocity-swaying paper lanterns
-      if (duskRef.current) {
-        const rect = duskRef.current.getBoundingClientRect();
-        const p = reduced ? 1 : easeOutCubic(revealProgress(rect.top, vh, 0.96, 0.24));
-        const travel = reduced ? 0 : viewportTravelProgress(rect.top, rect.height, vh);
-        duskRef.current.style.setProperty('--dusk-p', p.toFixed(4));
-        duskRef.current.style.setProperty('--dusk-travel', travel.toFixed(4));
-        duskRef.current.style.setProperty('--scroll-v', velStr);
-      }
+      const camStillMoving = Math.abs(targetP - camP) > 0.00008;
+      const ptrStillMoving =
+        Math.abs(targetPtrX - ptrX) > 0.004 || Math.abs(targetPtrY - ptrY) > 0.004;
+      const velStillSettling = Math.abs(scrollVel) > 0.003;
 
-      // Chapter 5: 3-Plane Limestone Ridge + Sticky Layered Accordion Cotton Swatch Unfold
-      if (ridgeRef.current) {
-        const rect = ridgeRef.current.getBoundingClientRect();
-        const p = reduced ? 1 : easeOutCubic(revealProgress(rect.top, vh, 0.96, 0.24));
-        const travel = reduced ? 0 : viewportTravelProgress(rect.top, rect.height, vh);
-        ridgeRef.current.style.setProperty('--ridge-p', p.toFixed(4));
-        ridgeRef.current.style.setProperty('--ridge-travel', travel.toFixed(4));
-      }
-      if (folioTrackRef.current) {
-        const rect = folioTrackRef.current.getBoundingClientRect();
-        if (rect.height > 0) {
-          const fp = reduced ? 1 : stickyProgress(rect.top, rect.height, vh);
-          // Stagger 4 hand-torn paper stock sheets rising smoothly into the stacked swatch deck
-          const windows: [number, number][] = [
-            [0.0, 0.26],
-            [0.16, 0.50],
-            [0.36, 0.74],
-            [0.58, 0.95],
-          ];
-          windows.forEach(([start, end], idx) => {
-            const sp = reduced ? 1 : easeOutCubic(rangeProgress(fp, start, end));
-            // Keep first sheet visible immediately on arrival so the stage never looks empty!
-            const finalVal = idx === 0 ? Math.max(0.85, sp) : sp;
-            folioTrackRef.current?.style.setProperty(`--sheet-${idx}`, finalVal.toFixed(4));
-          });
-        }
-      }
-
-      // Chapter 6: 5-Plane Starlit Night Outpost & Rising Golden Cut-Paper Crescent Moon
-      if (nightRef.current) {
-        const rect = nightRef.current.getBoundingClientRect();
-        const p = reduced ? 1 : easeOutCubic(revealProgress(rect.top, vh, 1.04, 0.36));
-        const travel = reduced ? 0 : viewportTravelProgress(rect.top, rect.height, vh);
-        nightRef.current.style.setProperty('--night-p', p.toFixed(4));
-        nightRef.current.style.setProperty('--night-travel', travel.toFixed(4));
-      }
-
-      // Active chapter highlight across adaptive header & bottom-right folio indicator
-      const chapterEls = CHAPTERS.map((ch) => document.getElementById(ch.id));
-      const tops = chapterEls.map((el) => (el ? el.getBoundingClientRect().top : 99999));
-      const idx = activeChapterIndex(tops, vh);
-      const nextChapter = CHAPTERS[idx]?.id ?? 'sky';
-      if (nextChapter !== activeChapterRef.current) {
-        activeChapterRef.current = nextChapter;
-        setActiveChapter(nextChapter);
-      }
-
-      const pointerStillMoving =
-        !reduced &&
-        (Math.abs(targetPtrX - ptrX) > 0.004 || Math.abs(targetPtrY - ptrY) > 0.004);
-      const velStillSettling = !reduced && Math.abs(scrollVel) > 0.003;
-
-      if (dirty || pointerStillMoving || velStillSettling) {
+      if (dirty || camStillMoving || ptrStillMoving || velStillSettling) {
         dirty = false;
-        if (pointerStillMoving || velStillSettling) {
-          rafId = window.requestAnimationFrame(updateFrame);
+        if (camStillMoving || ptrStillMoving || velStillSettling) {
+          rafId = window.requestAnimationFrame(applyTimeline);
         }
       }
     };
 
     const schedule = () => {
       dirty = true;
-      if (!rafId) rafId = window.requestAnimationFrame(updateFrame);
+      if (!rafId) rafId = window.requestAnimationFrame(applyTimeline);
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (reduced || e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse') return;
       targetPtrX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
       targetPtrY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
       schedule();
     };
 
-    updateFrame(performance.now());
+    applyTimeline(performance.now());
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -240,7 +337,45 @@ export function PaperWorldPortfolio({
       window.removeEventListener('resize', schedule);
       window.removeEventListener('pointermove', onPointerMove);
     };
-  }, []);
+  }, [cinemaMode]);
+
+  // MOBILE / REDUCED-MOTION FLOW MODE: lightweight scroll observer for adaptive header
+  useEffect(() => {
+    if (cinemaMode) return;
+
+    const onFlowScroll = () => {
+      const vh = window.innerHeight || 812;
+      const currY = window.scrollY;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      const frac = clamp(currY / maxScroll, 0, 1);
+      if (rootRef.current) {
+        rootRef.current.style.setProperty('--world-p', frac.toFixed(4));
+      }
+
+      const nextScrolled = currY > 28;
+      if (nextScrolled !== scrolledRef.current) {
+        scrolledRef.current = nextScrolled;
+        setScrolled(nextScrolled);
+      }
+
+      const chapterEls = CHAPTERS.map((ch) => document.getElementById(ch.id));
+      const tops = chapterEls.map((el) => (el ? el.getBoundingClientRect().top : 99999));
+      const idx = activeChapterIndex(tops, vh);
+      const nextChapter = CHAPTERS[idx]?.id ?? 'sky';
+      if (nextChapter !== activeChapterRef.current) {
+        activeChapterRef.current = nextChapter;
+        setActiveChapter(nextChapter);
+      }
+    };
+
+    onFlowScroll();
+    window.addEventListener('scroll', onFlowScroll, { passive: true });
+    window.addEventListener('resize', onFlowScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onFlowScroll);
+      window.removeEventListener('resize', onFlowScroll);
+    };
+  }, [cinemaMode]);
 
   // Sync browser Back/Forward with project deep links (/[lang]/p/[id])
   useEffect(() => {
@@ -256,27 +391,69 @@ export function PaperWorldPortfolio({
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const handleJump = useCallback((id: ChapterId) => {
-    if (id === 'sky') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const scrollToWorldProgress = useCallback((targetP: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const vh = window.innerHeight || 900;
+    const trackTop = track.getBoundingClientRect().top + window.scrollY;
+    const y = scrollYForProgress(targetP, trackTop, track.offsetHeight, vh);
+    window.scrollTo({ top: y, behavior: 'smooth' });
   }, []);
 
-  const handleSelectStation = useCallback((index: number) => {
-    const track = expTrackRef.current;
-    if (!track) return;
-    const totalRoles = journey.experience.roles.length;
-    const frac = totalRoles <= 1 ? 0 : index / (totalRoles - 1);
-    const travel = Math.max(0, track.offsetHeight - window.innerHeight);
-    const trackTop = track.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({
-      top: trackTop + travel * frac,
-      behavior: 'smooth',
-    });
-  }, []);
+  const handleJump = useCallback(
+    (id: ChapterId) => {
+      if (cinemaMode) {
+        scrollToWorldProgress(ACT_JUMP_PROGRESS[id]);
+        return;
+      }
+      if (id === 'sky') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    [cinemaMode, scrollToWorldProgress],
+  );
+
+  const handleSelectWorkGroup = useCallback(
+    (g: 'all' | ProjectGroup) => {
+      setActiveGroup(g);
+      activeWorkRef.current = 0;
+      setActiveWorkIdx(0);
+      if (cinemaMode) {
+        const nextCount =
+          g === 'all'
+            ? ORDERED_PROJECTS.length
+            : ORDERED_PROJECTS.filter((p) => p.group === g).length;
+        filteredCountRef.current = Math.max(1, nextCount);
+        scrollToWorldProgress(workPlateProgress(0, nextCount));
+      }
+    },
+    [cinemaMode, scrollToWorldProgress],
+  );
+
+  const handleSelectWorkPlate = useCallback(
+    (index: number) => {
+      const count = filteredCountRef.current;
+      scrollToWorldProgress(workPlateProgress(index, count));
+    },
+    [scrollToWorldProgress],
+  );
+
+  const handleSelectStation = useCallback(
+    (index: number) => {
+      scrollToWorldProgress(valleyStationProgress(index, journey.experience.roles.length));
+    },
+    [scrollToWorldProgress],
+  );
+
+  const handleSelectDuskPlaybill = useCallback(
+    (index: number) => {
+      scrollToWorldProgress(duskPlaybillProgress(index, DUSK_PLAYBILL_COUNT));
+    },
+    [scrollToWorldProgress],
+  );
 
   const handleSwitchLang = useCallback(
     (next: Lang) => {
@@ -315,10 +492,20 @@ export function PaperWorldPortfolio({
   const activeProject = openProjectId ? getProject(openProjectId) ?? null : null;
 
   return (
-    <div className="relative min-h-svh w-full overflow-x-clip">
+    <div
+      ref={rootRef}
+      className="relative min-h-svh w-full overflow-x-clip"
+      style={{ '--world-p': 0 } as React.CSSProperties}
+    >
       <a
         href="#work"
-        className="fixed left-4 top-4 z-50 -translate-y-24 border-2 border-[#12212b] bg-[#f4ecdc] px-4 py-2 text-sm font-bold text-[#12212b] transition-transform focus:translate-y-0"
+        onClick={(e) => {
+          if (cinemaMode) {
+            e.preventDefault();
+            handleJump('work');
+          }
+        }}
+        className="fixed left-4 top-4 z-[60] -translate-y-24 border-2 border-[#12212b] bg-[#f4ecdc] px-4 py-2 text-sm font-bold text-[#12212b] transition-transform focus:translate-y-0"
       >
         {ui.nav.skip[lang]}
       </a>
@@ -331,54 +518,159 @@ export function PaperWorldPortfolio({
         onSwitchLang={handleSwitchLang}
       />
 
-      <ElevationRail
-        lang={lang}
-        activeChapter={activeChapter}
-        scrollFraction={scrollFraction}
-        onJump={handleJump}
-      />
+      {cinemaMode ? (
+        /* DESKTOP CONTINUOUS 100SVH PAPER-CUT WORLD: ZERO NORMAL WEBPAGE SECTIONS! */
+        <div
+          ref={trackRef}
+          className="relative w-full"
+          style={{ height: `${WORLD_TRACK_VH}vh` }}
+        >
+          <main
+            ref={stageRef}
+            className="sticky top-0 h-svh w-full overflow-hidden bg-[#1b3135]"
+            style={
+              {
+                '--ptr-x': 0,
+                '--ptr-y': 0,
+                '--scroll-v': 0,
+                '--hero-zoom': 0,
+                '--hero-fade': 0,
+                '--hero-mtn-clear': 0,
+                '--hero-portal': 0,
+                '--hero-op': 1,
+                '--work-enter': 0,
+                '--work-scroll': 0,
+                '--work-exit': 0,
+                '--about-enter': 0,
+                '--about-fade': 0,
+                '--about-drop': 0,
+                '--valley-reveal': 0,
+                '--valley-pan': 0,
+                '--plinth-in': 0,
+                '--dusk-morph': 0,
+                '--dusk-enter': 0,
+                '--dusk-scroll': 0,
+                '--dusk-exit': 0,
+                '--skills-enter': 0,
+                '--sheet-0': 0.88,
+                '--sheet-1': 0,
+                '--sheet-2': 0,
+                '--sheet-3': 0,
+                '--shoji-fade': 0,
+                '--shoji-split': 0,
+                '--night-reveal': 0,
+              } as React.CSSProperties
+            }
+          >
+            {/* Act 1 (z-35): Sunlit Overlook -> Parts open through pine portal into Act 2 */}
+            <HeroPaperStage
+              lang={lang}
+              mode="stage"
+              visible={flags.heroVis}
+              interactive={flags.heroInt}
+              onExplore={() => handleJump('work')}
+            />
 
-      <main>
-        <HeroPaperStage
-          lang={lang}
-          stageRef={heroRef}
-          onExplore={() => handleJump('work')}
-        />
+            {/* Act 2 (z-20): Hollow Exhibition Chamber — Kamishibai Sliding Shadowbox Gallery */}
+            <WorkDioramaStage
+              lang={lang}
+              mode="stage"
+              visible={flags.workVis}
+              interactive={flags.workInt}
+              activeGroup={activeGroup}
+              activeIndex={activeWorkIdx}
+              onSelectGroup={handleSelectWorkGroup}
+              onSelectPlate={handleSelectWorkPlate}
+              onOpenProject={handleOpenProject}
+            />
 
-        <WorkDioramaStage
-          lang={lang}
-          stageRef={workRef}
-          activeGroup={activeGroup}
-          onSelectGroup={setActiveGroup}
-          onOpenProject={handleOpenProject}
-        />
+            {/* Act 3A (z-30): Deckled Cotton About Folio -> Rises over Work, then drops into Valley Plinth */}
+            <AboutCottonLayer
+              lang={lang}
+              visible={flags.aboutVis}
+              interactive={flags.aboutInt}
+            />
 
-        <ExperienceValleyPan
-          lang={lang}
-          trackRef={expTrackRef}
-          activeStation={activeStation}
-          onSelectStation={handleSelectStation}
-          onOpenProject={handleOpenProject}
-        />
+            {/* Act 3B (z-20): 6-Plane Sunlit Canyon Dolly -> Live Day-to-Dusk Sky Morph into Act 4 */}
+            <ValleyCanyonLayer
+              lang={lang}
+              visible={flags.valleyVis}
+              interactive={flags.valleyInt}
+              activeStation={activeStation}
+              onSelectStation={handleSelectStation}
+              onOpenProject={handleOpenProject}
+            />
 
-        <LeadershipTerrace
-          lang={lang}
-          stageRef={duskRef}
-          onOpenProject={handleOpenProject}
-        />
+            {/* Act 4 (z-30): Dusk Lantern Pavilion -> Eaves, Swinging Lanterns & 5 Twilight Playbills */}
+            <LeadershipTerrace
+              lang={lang}
+              mode="stage"
+              visible={flags.duskVis}
+              interactive={flags.duskInt}
+              activeIndex={activeDuskIdx}
+              onSelectPlaybill={handleSelectDuskPlaybill}
+              onOpenProject={handleOpenProject}
+            />
 
-        <SkillsRidgeStrata
-          lang={lang}
-          stageRef={ridgeRef}
-          folioTrackRef={folioTrackRef}
-        />
-      </main>
+            {/* Act 5 (z-40): Papermaker's Swatch Studio -> Double-Leaf Torn Shoji Cotton Screen Parting */}
+            <SkillsRidgeStrata
+              lang={lang}
+              mode="stage"
+              visible={flags.skillsVis}
+              interactive={flags.skillsInt}
+            />
 
-      <NightOutpostContact
-        lang={lang}
-        stageRef={nightRef}
-        onBackToSky={() => handleJump('sky')}
-      />
+            {/* Act 6 (z-25): Starlit Night Observatory & Moonrise Contact Finale */}
+            <NightOutpostContact
+              lang={lang}
+              mode="stage"
+              visible={flags.nightVis}
+              interactive={flags.nightInt}
+              onBackToSky={() => handleJump('sky')}
+            />
+          </main>
+        </div>
+      ) : (
+        /* MOBILE / TABLET / REDUCED-MOTION: CRISP VERTICAL LAYERED CUT-PAPER FLOW */
+        <>
+          <main>
+            <HeroPaperStage
+              lang={lang}
+              mode="flow"
+              onExplore={() => handleJump('work')}
+            />
+
+            <WorkDioramaStage
+              lang={lang}
+              mode="flow"
+              activeGroup={activeGroup}
+              activeIndex={activeWorkIdx}
+              onSelectGroup={handleSelectWorkGroup}
+              onSelectPlate={handleSelectWorkPlate}
+              onOpenProject={handleOpenProject}
+            />
+
+            <ExperienceValleyFlow
+              lang={lang}
+              onOpenProject={handleOpenProject}
+            />
+
+            <LeadershipTerrace
+              lang={lang}
+              mode="flow"
+              onOpenProject={handleOpenProject}
+            />
+
+            <SkillsRidgeStrata lang={lang} mode="flow" />
+          </main>
+
+          <NightOutpostContact
+            lang={lang}
+            mode="flow"
+            onBackToSky={() => handleJump('sky')}
+          />
+        </>
+      )}
 
       <ProjectDossierSheet
         lang={lang}
