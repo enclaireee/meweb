@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { getProject, projects, STOPS } from '../content';
 import {
   buildTrackPoints,
+  computeBoardAnchors,
   createAtmosphereState,
   createCameraPose,
   createTrackCurve,
@@ -12,7 +13,7 @@ import {
   scrollToSplineU,
 } from './journeyMath';
 
-describe('Summer Train journey math', () => {
+describe('Paper Coastal Line journey math & diegetic board geometry', () => {
   it('builds a continuous track curve with finite points and length > 500', () => {
     const pts = buildTrackPoints();
     expect(pts.length).toBeGreaterThan(10);
@@ -23,6 +24,23 @@ describe('Summer Train journey math', () => {
       expect(Number.isFinite(p.x)).toBe(true);
       expect(Number.isFinite(p.y)).toBe(true);
       expect(Number.isFinite(p.z)).toBe(true);
+    }
+  });
+
+  it('computes deterministic world anchors for all 6 standing exterior boards ahead of the train', () => {
+    const curve = createTrackCurve();
+    const anchors = computeBoardAnchors(curve);
+    expect(anchors.size).toBe(6);
+
+    for (const [stopId, anchor] of anchors.entries()) {
+      expect(stopId).toBeTruthy();
+      expect(anchor.normal.length()).toBeCloseTo(1, 3);
+      expect(anchor.right.length()).toBeCloseTo(1, 3);
+      // Board normal and right must be orthonormal
+      expect(Math.abs(anchor.normal.dot(anchor.right))).toBeLessThan(1e-4);
+      // Center must sit cleanly above the track elevation
+      const railPt = curve.getPointAt(anchor.u);
+      expect(anchor.center.y).toBeGreaterThan(railPt.y + 1.5);
     }
   });
 
@@ -43,22 +61,32 @@ describe('Summer Train journey math', () => {
     expect(a.lampIntensity).toBeGreaterThan(1.5);
   });
 
-  it('glides naturally inside the carriage at the viaduct stop and supports manual interior override', () => {
+  it('frames exterior boards on desktop & portrait and glides inside Seat 4A at the viaduct stop', () => {
+    const curve = createTrackCurve();
+    const anchors = computeBoardAnchors(curve);
     const pose = createCameraPose();
     const pos = new THREE.Vector3(0, 10, -150);
     const fwd = new THREE.Vector3(0, 0, -1);
     const right = new THREE.Vector3(1, 0, 0);
     const up = new THREE.Vector3(0, 1, 0);
 
-    sampleCameraRig(0, pos, fwd, right, up, 0, 0, false, 0, pose);
+    // Desktop exterior departure board
+    sampleCameraRig(0, pos, fwd, right, up, anchors, 0, 0, 16 / 10, 0, pose);
     expect(pose.interiorBlend).toBe(0);
+    expect(pose.fov).toBeCloseTo(42, 1);
 
-    sampleCameraRig(0.34, pos, fwd, right, up, 0, 0, false, 0, pose);
+    // Portrait exterior departure board zooms wider FOV so board stays legible
+    sampleCameraRig(0, pos, fwd, right, up, anchors, 0, 0, 375 / 812, 0, pose);
+    expect(pose.interiorBlend).toBe(0);
+    expect(pose.fov).toBeCloseTo(48, 1);
+
+    // Inside Lead Car at Viaduct stop
+    sampleCameraRig(0.34, pos, fwd, right, up, anchors, 0, 0, 16 / 10, 0, pose);
     expect(pose.interiorBlend).toBeGreaterThan(0.9);
-    expect(pose.fov).toBeGreaterThan(54);
+    expect(pose.fov).toBeGreaterThanOrEqual(55);
 
     // Manual override enters carriage at departure too
-    sampleCameraRig(0, pos, fwd, right, up, 0, 0, false, 1, pose);
+    sampleCameraRig(0, pos, fwd, right, up, anchors, 0, 0, 16 / 10, 1, pose);
     expect(pose.interiorBlend).toBe(1);
   });
 

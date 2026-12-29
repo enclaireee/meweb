@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getProject,
   journey,
@@ -12,16 +12,13 @@ import {
   type Project,
   type ProjectGroup,
 } from '@/content';
-import { TrainWorld, type WorldFrameEvent } from '@/scene/TrainWorld';
 import {
-  ArrowDownIcon,
-  ArrowRightIcon,
-  CopyIcon,
-  DownloadIcon,
-  ExternalIcon,
-  SoundIcon,
-  WindowIcon,
-} from './Icons';
+  TrainWorld,
+  type ActiveHotspotItem,
+  type WorldFrameEvent,
+} from '@/scene/TrainWorld';
+import type { HotspotAction } from '@/scene/paperPrints';
+import { DownloadIcon, SoundIcon, WindowIcon } from './Icons';
 import { ProjectDrawer } from './ProjectDrawer';
 
 type SummerTrainPortfolioProps = {
@@ -29,12 +26,15 @@ type SummerTrainPortfolioProps = {
   initialProjectId?: string;
 };
 
-const GROUPS: ('all' | ProjectGroup)[] = ['all', 'web', 'data', 'hardware'];
-
-export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: SummerTrainPortfolioProps) {
+export function SummerTrainPortfolio({
+  lang: initialLang,
+  initialProjectId,
+}: SummerTrainPortfolioProps) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [stopIndex, setStopIndex] = useState(() => (initialProjectId ? 3 : 0));
-  const [tone, setTone] = useState<'day' | 'dusk' | 'night'>(() => (initialProjectId ? 'dusk' : 'day'));
+  const [tone, setTone] = useState<'day' | 'dusk' | 'night'>(() =>
+    initialProjectId ? 'dusk' : 'day',
+  );
   const [inCarriage, setInCarriage] = useState(false);
   const [forceInside, setForceInside] = useState(false);
   const [activeGroup, setActiveGroup] = useState<'all' | ProjectGroup>('all');
@@ -44,9 +44,12 @@ export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: Su
   );
   const [soundOn, setSoundOn] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [activeHotspots, setActiveHotspots] = useState<ActiveHotspotItem[]>([]);
+  const [hoveredHotspotId, setHoveredHotspotId] = useState<string | null>(null);
 
   const progressBarRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const hotspotElsRef = useRef<Map<string, HTMLElement>>(new Map());
 
   const jumpToStop = useCallback((idx: number, smooth = true) => {
     const stop = STOPS[Math.max(0, Math.min(STOPS.length - 1, idx))]!;
@@ -58,14 +61,14 @@ export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: Su
     });
   }, []);
 
-  // On direct project deep links (/[lang]/p/[id]), scroll immediately to the Sea Crossing stop
+  // On direct project deep links (/[lang]/p/[id]), scroll immediately to the Sea Crossing gallery stop
   useEffect(() => {
     if (!initialProjectId) return;
     const raf = requestAnimationFrame(() => jumpToStop(3, false));
     return () => cancelAnimationFrame(raf);
   }, [initialProjectId, jumpToStop]);
 
-  // Sync browser back/forward navigation with the project sheet
+  // Sync browser back/forward navigation with the unfolding project folio
   useEffect(() => {
     const onPop = () => {
       const m = window.location.pathname.match(/^\/(en|id)\/p\/([^/]+)/);
@@ -80,7 +83,7 @@ export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: Su
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  // Optional ambient sound: switches gently between coastal breeze outside & warm hum inside carriage
+  // Optional ambient sound: cross-switches gently between coastal breeze outside & warm hum inside carriage
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -92,7 +95,7 @@ export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: Su
     if (!audio.src.endsWith(desired)) {
       audio.src = desired;
     }
-    audio.volume = 0.42;
+    audio.volume = 0.4;
     audio.play().catch(() => {});
   }, [soundOn, inCarriage]);
 
@@ -102,98 +105,245 @@ export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: Su
     setInCarriage(ev.inCarriage);
   }, []);
 
+  const handleHotspotsChange = useCallback((items: ActiveHotspotItem[]) => {
+    setActiveHotspots(items);
+  }, []);
+
   const toggleLang = () => {
     const next: Lang = lang === 'en' ? 'id' : 'en';
     setLang(next);
     document.documentElement.lang = next;
     const nextPath = window.location.pathname.replace(/^\/(en|id)(?=\/|$)/, `/${next}`);
-    window.history.replaceState(null, '', nextPath + window.location.search + window.location.hash);
+    window.history.replaceState(
+      null,
+      '',
+      nextPath + window.location.search + window.location.hash,
+    );
   };
 
-  const openProject = (p: Project) => {
-    setActiveProject(p);
-    window.history.pushState(null, '', `/${lang}/p/${p.id}`);
-  };
+  const openProject = useCallback(
+    (p: Project) => {
+      setActiveProject(p);
+      window.history.pushState(null, '', `/${lang}/p/${p.id}`);
+    },
+    [lang],
+  );
 
-  const closeProject = () => {
+  const closeProject = useCallback(() => {
     setActiveProject(null);
     if (window.location.pathname.includes('/p/')) {
       window.history.pushState(null, '', `/${lang}`);
     }
-  };
+  }, [lang]);
 
-  const copyEmail = () => {
+  const copyEmail = useCallback(() => {
     navigator.clipboard?.writeText(profile.contact.email).then(
       () => {
         setCopiedEmail(true);
-        window.setTimeout(() => setCopiedEmail(false), 2000);
+        window.setTimeout(() => setCopiedEmail(false), 2200);
       },
       () => {},
     );
-  };
+  }, []);
 
-  const filteredProjects = useMemo(
-    () => (activeGroup === 'all' ? projects : projects.filter((p) => p.group === activeGroup)),
-    [activeGroup],
+  const handleHotspotAction = useCallback(
+    (action: HotspotAction) => {
+      switch (action.kind) {
+        case 'jump':
+          setForceInside(false);
+          jumpToStop(action.stopIndex);
+          break;
+        case 'selectRole':
+          setSelectedRoleIdx(action.roleIndex);
+          break;
+        case 'setGroup':
+          setActiveGroup(action.group);
+          break;
+        case 'openProject': {
+          const proj = getProject(action.projectId);
+          if (proj) openProject(proj);
+          break;
+        }
+        case 'copyEmail':
+          copyEmail();
+          break;
+        case 'mailto':
+          window.location.href = `mailto:${action.email}`;
+          break;
+        case 'downloadCv': {
+          const a = document.createElement('a');
+          a.href = action.href;
+          a.download = 'CV_Muhammad_Fatih_Zamzami.pdf';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          break;
+        }
+        case 'external':
+          window.open(action.href, '_blank', 'noopener,noreferrer');
+          break;
+      }
+    },
+    [jumpToStop, openProject, copyEmail],
   );
 
-  const isDark = tone !== 'day';
   const currentStop = STOPS[stopIndex]!;
 
-  // Adaptive day -> dusk -> night readable surface palette
-  const panelClass =
+  // Whisper-quiet tactile cotton paper tags matching the handcrafted paper diorama
+  const tagClass =
     tone === 'day'
-      ? 'bg-[#faf5eb]/84 text-[#142230] border-[#142230]/12 shadow-[0_18px_50px_rgba(18,45,74,0.16)]'
-      : tone === 'dusk'
-        ? 'bg-[#171d2e]/78 text-[#f8f2e7] border-[#f8f2e7]/16 shadow-[0_20px_54px_rgba(10,12,24,0.34)]'
-        : 'bg-[#0c1426]/82 text-[#f6efe4] border-[#f6efe4]/15 shadow-[0_20px_54px_rgba(4,8,18,0.45)]';
+      ? 'bg-[#f7f1e3]/90 text-[#162230] border-[#162230]/18 shadow-[0_3px_10px_rgba(22,34,48,0.12)] hover:bg-[#fcf8ee] hover:border-[#c2462b]/50'
+      : 'bg-[#f7f1e3]/92 text-[#162230] border-[#162230]/20 shadow-[0_4px_14px_rgba(8,14,28,0.34)] hover:bg-[#fffaf0] hover:border-[#c2462b]/60';
 
-  const mutedText = tone === 'day' ? 'text-[#394b5c]' : 'text-[#d2d7e3]';
-  const subtleBorder = tone === 'day' ? 'border-[#142230]/14' : 'border-[#f8f2e7]/16';
-  const navPillClass =
-    tone === 'day'
-      ? 'bg-[#faf5eb]/80 text-[#142230] border-[#142230]/14 hover:bg-[#faf5eb]'
-      : 'bg-[#0d1629]/72 text-[#f8f2e7] border-[#f8f2e7]/18 hover:bg-[#0d1629]/90';
-
-  const activeRole = journey.experience.roles[selectedRoleIdx] ?? journey.experience.roles[0]!;
+  const registerHotspotEl = (id: string) => (el: HTMLElement | null) => {
+    if (el) hotspotElsRef.current.set(id, el);
+    else hotspotElsRef.current.delete(id);
+  };
 
   return (
     <div data-tone={tone} className="relative min-h-svh">
-      {/* Live full-bleed continuous 3D Summer Train world */}
+      {/* Live full-bleed continuous 3D Paper-Craft Diorama World (ALL portfolio content lives physically inside!) */}
       <TrainWorld
+        lang={lang}
+        selectedRoleIdx={selectedRoleIdx}
+        activeGroup={activeGroup}
+        copiedEmail={copiedEmail}
         forceInside={forceInside}
+        externalHoveredId={hoveredHotspotId}
         onStateChange={handleStateChange}
+        onHotspotsChange={handleHotspotsChange}
+        onHotspotAction={handleHotspotAction}
         progressBarRef={progressBarRef}
+        hotspotElsRef={hotspotElsRef}
+      />
+
+      {/* Subtle studio tabletop vignette framing the paper diorama without blocking clicks */}
+      <div
+        aria-hidden="true"
+        className="paper-vignette pointer-events-none fixed inset-0 z-[5]"
       />
 
       {/* Native scroll runway (~760svh) — zero scroll hijacking */}
       <div aria-hidden="true" className="pointer-events-none relative z-0 h-[760svh]" />
 
-      {/* Minimal persistent top navigation */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-3 px-4 pt-4 sm:px-8 sm:pt-6">
+      {/* Transparent 3D-projected interactive hotspots synced pixel-perfectly to the printed ink stamps on the active 3D paper board */}
+      <div
+        id="main-content"
+        aria-label={currentStop.section[lang]}
+        className="pointer-events-none fixed inset-0 z-20"
+      >
+        {activeHotspots.map((item) => {
+          const commonClass =
+            'pointer-events-auto fixed hidden cursor-pointer rounded-md bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b]';
+          const onEnter = () => setHoveredHotspotId(item.id);
+          const onLeave = () =>
+            setHoveredHotspotId((cur) => (cur === item.id ? null : cur));
+
+          if (item.action.kind === 'mailto') {
+            return (
+              <a
+                key={item.id}
+                ref={registerHotspotEl(item.id)}
+                href={`mailto:${item.action.email}`}
+                aria-label={item.label}
+                onPointerEnter={onEnter}
+                onPointerLeave={onLeave}
+                onFocus={onEnter}
+                onBlur={onLeave}
+                className={commonClass}
+              />
+            );
+          }
+          if (item.action.kind === 'downloadCv') {
+            return (
+              <a
+                key={item.id}
+                ref={registerHotspotEl(item.id)}
+                href={item.action.href}
+                download="CV_Muhammad_Fatih_Zamzami.pdf"
+                aria-label={item.label}
+                onPointerEnter={onEnter}
+                onPointerLeave={onLeave}
+                onFocus={onEnter}
+                onBlur={onLeave}
+                className={commonClass}
+              />
+            );
+          }
+          if (item.action.kind === 'external') {
+            return (
+              <a
+                key={item.id}
+                ref={registerHotspotEl(item.id)}
+                href={item.action.href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={item.label}
+                onPointerEnter={onEnter}
+                onPointerLeave={onLeave}
+                onFocus={onEnter}
+                onBlur={onLeave}
+                className={commonClass}
+              />
+            );
+          }
+          return (
+            <button
+              key={item.id}
+              ref={registerHotspotEl(item.id)}
+              type="button"
+              aria-label={item.label}
+              onClick={() => handleHotspotAction(item.action)}
+              onPointerEnter={onEnter}
+              onPointerLeave={onLeave}
+              onFocus={onEnter}
+              onBlur={onLeave}
+              className={commonClass}
+            />
+          );
+        })}
+      </div>
+
+      {/* Whisper-quiet minimal cotton-paper ticket tags at top corners (zero SaaS navbar!) */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-4 pt-3.5 sm:px-7 sm:pt-5">
         <a
           href="#main-content"
-          className="sr-only pointer-events-auto rounded-full bg-[#faf5eb] px-4 py-2 text-sm font-medium text-[#142230] focus:not-sr-only focus-visible:outline-2 focus-visible:outline-[#c85538]"
+          className="sr-only pointer-events-auto rounded-sm bg-[#f7f1e3] px-3 py-2 text-sm font-medium text-[#162230] focus:not-sr-only focus-visible:outline-2 focus-visible:outline-[#c2462b]"
         >
           {ui.nav.skip[lang]}
         </a>
 
         <button
           type="button"
-          onClick={() => jumpToStop(0)}
-          className={`pointer-events-auto inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66] ${navPillClass}`}
+          onClick={() => {
+            setForceInside(false);
+            jumpToStop(0);
+          }}
+          className={`pointer-events-auto inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-sm border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b] ${tagClass}`}
         >
-          <span className="font-editorial text-base font-medium tracking-tight">Fatih Zamzami</span>
-          <span className={`hidden text-xs tabular-nums sm:inline ${mutedText}`}>
+          <span
+            aria-hidden="true"
+            className="size-2 rounded-full bg-[#c2462b]"
+          />
+          <span className="font-editorial text-[0.98rem] font-medium tracking-tight">
+            Fatih Zamzami
+          </span>
+          <span className="hidden text-xs tabular-nums text-[#5a5347] sm:inline">
             {currentStop.time} · {currentStop.place[lang]}
           </span>
         </button>
 
-        <nav aria-label={ui.nav.label[lang]} className="pointer-events-auto flex items-center gap-2">
+        <nav
+          aria-label={ui.nav.label[lang]}
+          className="pointer-events-auto flex items-center gap-1.5"
+        >
           <button
             type="button"
-            onClick={() => jumpToStop(3)}
-            className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66] ${navPillClass}`}
+            onClick={() => {
+              setForceInside(false);
+              jumpToStop(3);
+            }}
+            className={`inline-flex min-h-10 cursor-pointer items-center rounded-sm border px-3.5 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b] sm:text-sm ${tagClass}`}
           >
             {ui.nav.work[lang]}
           </button>
@@ -201,9 +351,9 @@ export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: Su
           <a
             href={profile.contact.cv}
             download="CV_Muhammad_Fatih_Zamzami.pdf"
-            className={`hidden min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66] sm:inline-flex ${navPillClass}`}
+            className={`hidden min-h-10 items-center gap-1.5 rounded-sm border px-3.5 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b] sm:inline-flex sm:text-sm ${tagClass}`}
           >
-            <DownloadIcon className="size-3.5" />
+            <DownloadIcon className="size-3.5 text-[#c2462b]" />
             <span>{ui.nav.cv[lang]}</span>
           </a>
 
@@ -211,7 +361,7 @@ export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: Su
             type="button"
             onClick={toggleLang}
             aria-label={ui.nav.language[lang]}
-            className={`inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border px-3 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66] ${navPillClass}`}
+            className={`inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-sm border px-2.5 text-xs font-semibold tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b] ${tagClass}`}
           >
             {lang === 'en' ? 'ID' : 'EN'}
           </button>
@@ -222,7 +372,7 @@ export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: Su
             aria-pressed={soundOn}
             aria-label={soundOn ? ui.nav.soundOn[lang] : ui.nav.soundOff[lang]}
             title={soundOn ? ui.nav.soundOn[lang] : ui.nav.soundOff[lang]}
-            className={`inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66] ${navPillClass}`}
+            className={`inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-sm border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b] ${tagClass}`}
           >
             <SoundIcon on={soundOn} />
           </button>
@@ -231,363 +381,20 @@ export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: Su
         <audio ref={audioRef} loop preload="none" />
       </header>
 
-      {/* Main viewport stage for stop-specific content (leaves ~65%+ of the 3D world open) */}
-      <main
-        id="main-content"
-        className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-end px-4 pt-20 pb-24 sm:justify-center sm:px-8 sm:pb-24"
-      >
-        {/* Stop 0: Departure — Hero floating directly in sunlit sky */}
-        {stopIndex === 0 && (
-          <section className="stop-panel pointer-events-auto max-w-2xl sm:mt-[-10vh]">
-            <h1 className="font-editorial text-[clamp(2.65rem,6vw,5.25rem)] leading-[0.98] font-medium tracking-[-0.025em] text-[#fdfbf5] [text-shadow:0_2px_28px_rgba(12,42,78,0.45)]">
-              {profile.name}
-            </h1>
-            <p className="mt-4 max-w-lg text-base font-medium leading-relaxed text-[#f7fbff] [text-shadow:0_1px_14px_rgba(10,36,68,0.55)] sm:text-lg">
-              {journey.hero.subtitle[lang]}
-            </p>
-            <p className="mt-1.5 max-w-md text-sm leading-relaxed text-[#edf5fc] [text-shadow:0_1px_12px_rgba(10,36,68,0.55)] sm:text-base">
-              {journey.hero.line[lang]}
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => jumpToStop(1)}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#faf5eb] px-5 text-sm font-medium text-[#142230] shadow-md transition-colors hover:bg-[#f4be66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66]"
-              >
-                <span>{ui.scrollCue[lang]}</span>
-                <ArrowDownIcon className="scroll-float size-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => jumpToStop(3)}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#fdfbf5]/55 bg-[#123861]/35 px-5 text-sm font-medium text-[#fdfbf5] transition-colors hover:bg-[#123861]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66]"
-              >
-                <span>{ui.nav.work[lang]}</span>
-                <ArrowRightIcon className="size-3.5" />
-              </button>
-            </div>
-          </section>
-        )}
-
-        {/* Stop 1: The Coast — About */}
-        {stopIndex === 1 && (
-          <section className={`stop-panel pointer-events-auto max-w-lg rounded-2xl border p-6 sm:p-8 ${panelClass}`}>
-            <h2 className="font-editorial text-3xl font-medium tracking-tight sm:text-4xl">
-              {journey.about.heading[lang]}
-            </h2>
-            <div className="mt-4 flex flex-col gap-3.5 text-[0.95rem] leading-relaxed sm:text-base">
-              {journey.about.paragraphs.map((p, i) => (
-                <p key={i} className={i === 0 ? '' : mutedText}>
-                  {p[lang]}
-                </p>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Stop 2: The Viaduct (Inside the Sunlit Carriage!) — Experience */}
-        {stopIndex === 2 && (
-          <section className={`stop-panel pointer-events-auto max-w-xl rounded-2xl border p-5 sm:p-7 ${panelClass}`}>
-            <h2 className="font-editorial text-3xl font-medium tracking-tight sm:text-4xl">
-              {journey.experience.heading[lang]}
-            </h2>
-
-            {/* Role selector tabs */}
-            <div className={`mt-4 flex flex-wrap gap-1.5 border-b pb-3 ${subtleBorder}`} role="tablist">
-              {journey.experience.roles.map((r, i) => {
-                const selected = i === selectedRoleIdx;
-                const tabLabels = [
-                  lang === 'en' ? 'PGAS · SCADA' : 'PGAS · SCADA',
-                  lang === 'en' ? 'Adv. Math TA' : 'Asdos Mattek 2',
-                  lang === 'en' ? 'Comp. Thinking TA' : 'Asdos CT',
-                  'EXERCISE FTUI',
-                ];
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setSelectedRoleIdx(i)}
-                    className={`min-h-10 cursor-pointer rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66] ${
-                      selected
-                        ? isDark
-                          ? 'bg-[#f4be66] text-[#142230]'
-                          : 'bg-[#142230] text-[#faf5eb]'
-                        : isDark
-                          ? 'text-[#d8deea] hover:bg-[#f8f2e7]/10'
-                          : 'text-[#394b5c] hover:bg-[#142230]/8'
-                    }`}
-                  >
-                    {tabLabels[i] ?? (typeof r.org === 'string' ? r.org : r.org[lang])}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-editorial text-xl font-medium sm:text-2xl">
-                  {activeRole.title[lang]}
-                </h3>
-                <span className={`text-xs font-medium tabular-nums ${mutedText}`}>
-                  {activeRole.period[lang]}
-                </span>
-              </div>
-              <p className={`mt-1 text-sm font-medium ${isDark ? 'text-[#f4be66]' : 'text-[#265341]'}`}>
-                {typeof activeRole.org === 'string' ? activeRole.org : activeRole.org[lang]}
-              </p>
-              <p className="mt-3 text-sm leading-relaxed sm:text-[0.95rem]">
-                {activeRole.summary[lang]}
-              </p>
-              {activeRole.projectId && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const proj = getProject(activeRole.projectId!);
-                    if (proj) openProject(proj);
-                  }}
-                  className={`mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66] ${
-                    isDark ? 'text-[#f4be66] hover:text-[#fff5df]' : 'text-[#265341] hover:text-[#c85538]'
-                  }`}
-                >
-                  <span>{ui.projects.related[lang]}</span>
-                  <ArrowRightIcon className="size-3.5" />
-                </button>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* Stop 3: Sea Crossing (Sunset Mirror Water) — Projects */}
-        {stopIndex === 3 && (
-          <section className={`stop-panel pointer-events-auto max-w-xl rounded-2xl border p-5 sm:p-7 ${panelClass}`}>
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="font-editorial text-3xl font-medium tracking-tight sm:text-4xl">
-                {journey.projectsSection.heading[lang]}
-              </h2>
-              <div className="flex flex-wrap gap-1.5">
-                {GROUPS.map((g) => {
-                  const on = activeGroup === g;
-                  return (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => setActiveGroup(g)}
-                      className={`min-h-9 cursor-pointer rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66] ${
-                        on
-                          ? 'bg-[#f4be66] text-[#142230]'
-                          : 'text-[#e2e5ef] hover:bg-[#f8f2e7]/12'
-                      }`}
-                    >
-                      {g === 'all' ? ui.projects.all[lang] : ui.projects.groups[g][lang]}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <p className={`mt-2 text-sm leading-relaxed ${mutedText}`}>
-              {journey.projectsSection.lead[lang]}
-            </p>
-
-            <ul className={`mt-4 flex max-h-[38svh] flex-col divide-y overflow-y-auto pr-1 ${subtleBorder} divide-[#f8f2e7]/12`}>
-              {filteredProjects.map((p) => {
-                const full = p.title[lang];
-                const idx = full.indexOf(': ');
-                const shortName = idx > 0 ? full.slice(0, idx) : full;
-                const sub = idx > 0 ? full.slice(idx + 2) : '';
-                return (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      onClick={() => openProject(p)}
-                      className="group flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 py-2.5 text-left transition-colors hover:text-[#f4be66] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#f4be66]"
-                    >
-                      <span className="min-w-0">
-                        <span className="font-editorial block text-lg font-medium leading-snug">
-                          {shortName}
-                        </span>
-                        {sub && (
-                          <span className="block truncate text-xs text-[#cfd5e2]">
-                            {sub}
-                          </span>
-                        )}
-                      </span>
-                      <span className="flex shrink-0 items-center gap-2 text-xs tabular-nums text-[#cfd5e2] group-hover:text-[#f4be66]">
-                        <span className="hidden sm:inline">{p.period[lang]}</span>
-                        <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-
-        {/* Stop 4: Cedar Town (Blue Hour) — Leadership & Awards */}
-        {stopIndex === 4 && (
-          <section className={`stop-panel pointer-events-auto max-w-xl rounded-2xl border p-5 sm:p-7 ${panelClass}`}>
-            <h2 className="font-editorial text-3xl font-medium tracking-tight sm:text-4xl">
-              {journey.leadership.heading[lang]}
-            </h2>
-
-            <div className="mt-4 grid max-h-[44svh] gap-5 overflow-y-auto pr-1 sm:grid-cols-[1.25fr_1fr]">
-              <ul className="flex flex-col gap-3.5">
-                {journey.leadership.roles.map((r, i) => (
-                  <li key={i} className="border-b border-[#f8f2e7]/12 pb-3 last:border-b-0 last:pb-0">
-                    <div className="flex flex-wrap items-baseline justify-between gap-1">
-                      <span className="font-editorial text-base font-medium text-[#faf5eb]">
-                        {r.title[lang]}
-                      </span>
-                      <span className="text-xs tabular-nums text-[#c7d0e0]">{r.period[lang]}</span>
-                    </div>
-                    <p className="text-xs font-medium text-[#f4be66]">
-                      {typeof r.org === 'string' ? r.org : r.org[lang]}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#d7deeb]">{r.summary[lang]}</p>
-                  </li>
-                ))}
-              </ul>
-
-              <ul className="flex flex-col gap-3 border-t border-[#f8f2e7]/12 pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
-                {journey.leadership.awards.map((a, i) => (
-                  <li key={i}>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-editorial text-base font-medium text-[#f4be66]">
-                        {a.title[lang]}
-                      </span>
-                      <span className="text-xs tabular-nums text-[#c7d0e0]">{a.year}</span>
-                    </div>
-                    <p className="mt-0.5 text-xs leading-snug text-[#d7deeb]">{a.detail[lang]}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
-
-        {/* Stop 5: Twilight Ridge — Skills & Education */}
-        {stopIndex === 5 && (
-          <section className={`stop-panel pointer-events-auto max-w-xl rounded-2xl border p-5 sm:p-7 ${panelClass}`}>
-            <h2 className="font-editorial text-3xl font-medium tracking-tight sm:text-4xl">
-              {journey.skillsAndEducation.heading[lang]}
-            </h2>
-
-            <div className="mt-4 border-b border-[#f8f2e7]/14 pb-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-editorial text-xl font-medium text-[#faf5eb]">
-                  {journey.skillsAndEducation.education.degree[lang]}
-                </h3>
-                <span className="text-xs tabular-nums text-[#f4be66]">
-                  {journey.skillsAndEducation.education.period[lang]}
-                </span>
-              </div>
-              <p className="mt-0.5 text-sm font-medium text-[#dce2ee]">
-                {journey.skillsAndEducation.education.school}
-              </p>
-              <p className="mt-2 text-xs leading-relaxed text-[#c6cfdf]">
-                {journey.skillsAndEducation.education.coursework[lang]}
-              </p>
-            </div>
-
-            <dl className="mt-4 flex flex-col gap-3 text-sm">
-              {journey.skillsAndEducation.groups.map((g, i) => (
-                <div key={i} className="grid gap-1 sm:grid-cols-[9.5rem_1fr] sm:gap-3">
-                  <dt className="font-medium text-[#f4be66]">{g.label[lang]}</dt>
-                  <dd className="text-[#eef2f8]">
-                    {typeof g.items === 'string' ? g.items : g.items[lang]}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
-
-        {/* Stop 6: Terminal Station — Contact */}
-        {stopIndex === 6 && (
-          <section className={`stop-panel pointer-events-auto max-w-lg rounded-2xl border p-6 sm:p-8 ${panelClass}`}>
-            <h2 className="font-editorial text-3xl font-medium tracking-tight sm:text-4xl">
-              {journey.contact.heading[lang]}
-            </h2>
-            <p className={`mt-3 text-sm leading-relaxed sm:text-base ${mutedText}`}>
-              {journey.contact.note[lang]}
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-y border-[#f8f2e7]/14 py-3.5">
-              <a
-                href={`mailto:${profile.contact.email}`}
-                className="font-editorial text-lg font-medium text-[#faf5eb] underline decoration-[#f4be66]/70 underline-offset-4 transition-colors hover:text-[#f4be66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66]"
-              >
-                {profile.contact.email}
-              </a>
-              <button
-                type="button"
-                onClick={copyEmail}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#f8f2e7]/20 px-3.5 text-xs font-medium text-[#faf5eb] transition-colors hover:border-[#f4be66] hover:text-[#f4be66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66]"
-              >
-                <CopyIcon copied={copiedEmail} className="size-3.5" />
-                <span aria-live="polite">
-                  {copiedEmail ? ui.contact.copied[lang] : ui.contact.copy[lang]}
-                </span>
-              </button>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <a
-                href={profile.contact.cv}
-                download="CV_Muhammad_Fatih_Zamzami.pdf"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f4be66] px-5 text-sm font-medium text-[#142230] transition-colors hover:bg-[#faf5eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66]"
-              >
-                <DownloadIcon className="size-4" />
-                <span>{ui.contact.cv[lang]}</span>
-              </a>
-              <a
-                href={profile.contact.github}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#f8f2e7]/24 px-4 text-sm font-medium text-[#faf5eb] transition-colors hover:border-[#f4be66] hover:text-[#f4be66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66]"
-              >
-                <span>{ui.contact.github[lang]}</span>
-                <ExternalIcon />
-              </a>
-              <a
-                href={profile.contact.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#f8f2e7]/24 px-4 text-sm font-medium text-[#faf5eb] transition-colors hover:border-[#f4be66] hover:text-[#f4be66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66]"
-              >
-                <span>{ui.contact.linkedin[lang]}</span>
-                <ExternalIcon />
-              </a>
-            </div>
-
-            <div className="mt-6 flex items-center justify-between text-xs text-[#bfc8d8]">
-              <span>{profile.location[lang]}</span>
-              <button
-                type="button"
-                onClick={() => jumpToStop(0)}
-                className="cursor-pointer underline underline-offset-4 transition-colors hover:text-[#f4be66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66]"
-              >
-                {ui.contact.backToTop[lang]}
-              </button>
-            </div>
-          </section>
-        )}
-      </main>
-
-      {/* Quiet bottom route rail + interactive Inside Carriage / Exterior View switch */}
-      <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 px-4 pb-4 sm:px-8 sm:pb-6">
+      {/* Razor-thin stitched cotton-paper route strip + Seat 4A interior POV switch */}
+      <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2.5 px-4 pb-3.5 sm:px-7 sm:pb-5">
         <nav
           aria-label={ui.nav.routeLabel[lang]}
-          className={`pointer-events-auto relative flex flex-1 max-w-2xl items-center justify-between rounded-full border px-3 py-1.5 sm:px-5 ${navPillClass}`}
+          className={`pointer-events-auto relative flex flex-1 max-w-xl items-center justify-between rounded-sm border px-3 py-1 sm:px-5 ${tagClass}`}
         >
-          {/* Thin live progress track */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-1/2 h-px -translate-y-1/2 bg-current opacity-20">
+          {/* Stitched dashed railway route line */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-6 top-1/2 h-[2px] -translate-y-1/2 bg-[#162230]/15"
+          >
             <div
               ref={progressBarRef}
-              className="h-full origin-left bg-[#f4be66]"
+              className="h-full origin-left bg-[#c2462b]"
               style={{ transform: 'scaleX(0)' }}
             />
           </div>
@@ -598,17 +405,20 @@ export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: Su
               <button
                 key={s.id}
                 type="button"
-                onClick={() => jumpToStop(i)}
+                onClick={() => {
+                  setForceInside(false);
+                  jumpToStop(i);
+                }}
                 aria-current={active ? 'location' : undefined}
                 aria-label={`${s.place[lang]} — ${s.section[lang]}`}
                 title={`${s.time} · ${s.place[lang]} (${s.section[lang]})`}
-                className="group relative z-10 flex min-h-11 min-w-9 cursor-pointer flex-col items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66]"
+                className="group relative z-10 flex min-h-10 min-w-8 cursor-pointer flex-col items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b]"
               >
                 <span
-                  className={`block rounded-full transition-all duration-200 ${
+                  className={`block rounded-full border transition-all duration-200 ${
                     active
-                      ? 'size-3 bg-[#f4be66] ring-4 ring-[#f4be66]/30'
-                      : 'size-2 bg-current opacity-45 group-hover:scale-125 group-hover:opacity-90'
+                      ? 'size-3 border-[#f7f1e3] bg-[#c2462b] ring-2 ring-[#c2462b]/35'
+                      : 'size-2 border-[#f7f1e3] bg-[#162230]/55 group-hover:scale-125 group-hover:bg-[#c2462b]'
                   }`}
                 />
                 <span className="sr-only">{s.section[lang]}</span>
@@ -617,25 +427,27 @@ export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: Su
           })}
         </nav>
 
-        {/* Interactive Camera POV toggle: hop inside Seat 4A or step outside anytime */}
+        {/* Camera POV toggle: step inside Seat 4A or step out to the diorama anytime */}
         <button
           type="button"
           onClick={() => setForceInside((v) => !v)}
           aria-pressed={forceInside || inCarriage}
-          className={`pointer-events-auto inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66] sm:text-sm ${
+          className={`pointer-events-auto inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-sm border px-3.5 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b] sm:text-sm ${
             forceInside
-              ? 'border-[#f4be66] bg-[#f4be66] text-[#142230]'
-              : navPillClass
+              ? 'border-[#c2462b] bg-[#c2462b] text-[#faf5eb] shadow-md'
+              : tagClass
           }`}
         >
           <WindowIcon inside={forceInside || inCarriage} className="size-4" />
           <span className="hidden sm:inline">
-            {forceInside || inCarriage ? ui.cameraModes.inside[lang] : ui.cameraModes.outside[lang]}
+            {forceInside || inCarriage
+              ? ui.cameraModes.inside[lang]
+              : ui.cameraModes.outside[lang]}
           </span>
         </button>
       </footer>
 
-      {/* Slide-over Project Sheet */}
+      {/* Tactile Unfolding Archival Cotton-Paper Project Folio */}
       <ProjectDrawer
         project={activeProject}
         lang={lang}
@@ -643,16 +455,70 @@ export function SummerTrainPortfolio({ lang: initialLang, initialProjectId }: Su
         onSelect={openProject}
       />
 
-      {/* Screen-reader / crawler complete linear summary */}
+      {/* Full semantic HTML portfolio outline for screen readers & search crawlers */}
       <div className="sr-only">
-        <h2>{profile.name}</h2>
-        <p>{profile.bio[lang]}</p>
-        {projects.map((p) => (
-          <article key={p.id}>
-            <h3>{p.title[lang]}</h3>
-            <p>{p.summary[lang]}</p>
-          </article>
-        ))}
+        <h1>{profile.name}</h1>
+        <p>{journey.hero.subtitle[lang]}</p>
+        <p>{journey.hero.line[lang]}</p>
+        <section>
+          <h2>{journey.about.heading[lang]}</h2>
+          {journey.about.paragraphs.map((p, i) => (
+            <p key={i}>{p[lang]}</p>
+          ))}
+        </section>
+        <section>
+          <h2>{journey.experience.heading[lang]}</h2>
+          {journey.experience.roles.map((r, i) => (
+            <article key={i}>
+              <h3>{r.title[lang]}</h3>
+              <p>
+                {typeof r.org === 'string' ? r.org : r.org[lang]} — {r.period[lang]}
+              </p>
+              <p>{r.summary[lang]}</p>
+            </article>
+          ))}
+        </section>
+        <section>
+          <h2>{journey.projectsSection.heading[lang]}</h2>
+          {projects.map((p) => (
+            <article key={p.id}>
+              <h3>{p.title[lang]}</h3>
+              <p>{p.summary[lang]}</p>
+            </article>
+          ))}
+        </section>
+        <section>
+          <h2>{journey.leadership.heading[lang]}</h2>
+          {journey.leadership.roles.map((r, i) => (
+            <p key={i}>
+              {r.title[lang]} — {typeof r.org === 'string' ? r.org : r.org[lang]} ({r.period[lang]}):{' '}
+              {r.summary[lang]}
+            </p>
+          ))}
+          {journey.leadership.awards.map((a, i) => (
+            <p key={i}>
+              {a.title[lang]} ({a.year}): {a.detail[lang]}
+            </p>
+          ))}
+        </section>
+        <section>
+          <h2>{journey.skillsAndEducation.heading[lang]}</h2>
+          <p>
+            {journey.skillsAndEducation.education.degree[lang]} —{' '}
+            {journey.skillsAndEducation.education.school} (
+            {journey.skillsAndEducation.education.period[lang]})
+          </p>
+          {journey.skillsAndEducation.groups.map((g, i) => (
+            <p key={i}>
+              {g.label[lang]}: {typeof g.items === 'string' ? g.items : g.items[lang]}
+            </p>
+          ))}
+        </section>
+        <section>
+          <h2>{journey.contact.heading[lang]}</h2>
+          <p>{journey.contact.note[lang]}</p>
+          <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
+        </section>
       </div>
     </div>
   );

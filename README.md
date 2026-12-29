@@ -1,40 +1,27 @@
-# Summer Train — Portfolio
+# Paper Coastal Line — Portfolio of Muhammad Fatih Zamzami
 
-Personal portfolio of **Muhammad Fatih Zamzami** — electrical engineering undergraduate at Universitas Indonesia working across control systems, SCADA & industrial automation, full-stack web software, and time-series forecasting.
+An interactive 3D handcrafted paper-craft coastal train diorama built with Next.js 16, React 19, Three.js, and Tailwind CSS v4.
 
-Live: [meweb-lovat.vercel.app](https://meweb-lovat.vercel.app)
+Every portfolio section lives **diegetically inside the 3D world** — printed directly onto wooden-framed archival cotton-paper signboards, swaying overhead *Nakazuri* carriage placards, a framed wooden carriage plaque, a sunset seaside viewing pier gallery, backlit *washi* village boards, and an illuminated night terminal dispatch board, with zero detached floating content cards.
 
----
+## Architecture
+- **Paper-Craft 3D Scene (`src/scene/`)**
+  - `paperTextures.ts`: Procedural in-memory 300gsm cold-press cotton cardstock, mulberry *washi*, balsa wood, woven linen seats, and warm lantern glow textures.
+  - `paperShaders.ts`: Watercolor-on-cotton sky backdrop with pinhole stars and pleated folded-paper ocean shader.
+  - `paperPrints.ts`: High-DPI (`1600–1840px`) archival print `CanvasTexture` renderer for all 8 diegetic 3D surfaces with exact normalized UV interactive hitboxes.
+  - `buildPaperTrain.ts`: 1:24 handcrafted paper-and-balsa 2-car vintage coastal train with layered celadon/cream cardstock panels, folded arch roof, brass diamond pantograph, accordion gangway bellows, swaying overhead *Nakazuri* posters, framed wooden Carriage Plaque, and windowsill origami crane.
+  - `buildPaperWorld.ts`: Laser-cut stacked paper contour terrain (`onBeforeCompile` per-pixel cut-edge & stack-shadow shader), intersecting kirigami cut-paper trees, layered cut-paper cumulus clouds, arched cardstock viaduct, balsa sea-crossing trestle & viewing pier, mountain tunnel, coastal cottages, *Fumikiri* crossing, origami seagulls, coastal lighthouse, and seaside terminal station with *chochin* lanterns.
+  - `journeyMath.ts`: Continuous coastal spline, shared deterministic `computeBoardAnchors`, day-to-night lighting arc, and responsive desktop/portrait camera framing.
+  - `TrainWorld.tsx`: WebGL runtime with Three.js `Raycaster`, 3D-to-screen projected transparent keyboard-accessible hotspots, and font-ready texture redraws.
+- **UI & Unfolding Folio (`src/components/`)**
+  - `SummerTrainPortfolio.tsx`: Minimal cotton-paper corner tags, stitched route progress strip with Seat 4A interior POV toggle, transparent projected interactive hotspots, and full `sr-only` semantic outline.
+  - `ProjectDrawer.tsx`: Unfolding 300gsm archival cotton-paper project folio synced to `/[lang]/p/[id]`.
+- **Bilingual Content (`src/content/`)**: Complete English (`en`) and Bahasa Indonesia (`id`) data covering bio, 4 experience roles, 8 projects, leadership, awards, education, skills, and contact links.
 
-## Overview
-
-A 100% full-viewport, scroll-driven continuous 3D coastal summer train journey built with **Next.js 16**, **React 19**, **Tailwind CSS v4**, and **Three.js**.
-
-- **One unbroken 3D world:** Scroll moves smoothly along a single coastal railway from sunlit cerulean afternoon → golden-hour viaduct → mirror-water sunset sea crossing → dark cedar tunnel → blue-hour hillside village → lantern-lit night terminal station.
-- **Dynamic multi-angle camera:** Sweeping coastal aerials, low cliffside chase, gliding *inside* the warm wooden train carriage looking out the panoramic window, low mirror-water sunset tracking, and an interactive **Inside Carriage / Exterior View** toggle usable at any point on the line.
-- **Performant WebGL core:** Custom GLSL sky dome and shimmering ocean shaders, heavily instanced foliage/poles/houses/clouds (`InstancedMesh`), capped mobile DPR, zero React re-renders per scroll frame, and clean GPU disposal.
-- **Bilingual (EN / ID) & Deep Links:** Statically generated `/[lang]` and `/[lang]/p/[id]` routes with in-place language toggle, slide-over project sheets, CV PDF download, and optional ambient sound.
-
-## Structure
-
-```text
-src/
-├── app/        # Next.js App Router entrypoints, fonts, global styles & 404
-├── content/    # Single bilingual source of truth (profile, journey stops, 8 projects)
-├── scene/      # Three.js 3D spline math, GLSL shaders, train, instanced world & tests
-└── components/ # World-native UI, route rail, icons & slide-over project sheet
-```
-
-## Development
-
+## Commands
 ```bash
-npm install
-npm run dev     # Start local dev server
-npm run test    # Run Vitest unit tests
-npm run lint    # Run ESLint
-npm run build   # Production build
+npm run dev    # local development server
+npm test       # Vitest unit tests
+npm run lint   # ESLint
+npm run build  # production static build
 ```
-
----
-
-[GitHub](https://github.com/enclaireee) · [LinkedIn](https://www.linkedin.com/in/fatihzamzami/) · [Email](mailto:muhfatihzamzami@gmail.com)

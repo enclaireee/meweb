@@ -8,51 +8,51 @@ web
 
 ## Users
 
-Visitors discovering Muhammad Fatih Zamzami's personal portfolio — peers, collaborators, recruiters, and anyone curious about his work — exploring on desktop or mobile in English or Bahasa Indonesia.
+Visitors discovering Muhammad Fatih Zamzami's personal portfolio — peers, creative technologists, collaborators, and recruiters — exploring on desktop or mobile in English or Bahasa Indonesia.
 
 ## Product Purpose
 
-A personal portfolio designed first for genuine creative coolness and memorable exploration: an unbroken, dynamic, scroll-driven 3D Summer Train world that the visitor travels through, while real electrical engineering, full-stack software, ML forecasting, and leadership work lives cleanly and legibly inside the journey.
+A personal portfolio built for genuine creative craft and wonder: a handcrafted, tactile 3D paper-diorama coastal train world (*Tatebanko* / *Lumino City* paper-craft miniature cinema) where **every piece of portfolio content lives diegetically inside the physical world** — zero detached floating cards hovering over a 3D background.
 
 ## Positioning
 
-A continuous, real-time 3D day-to-night coastal train journey where the world itself carries pure atmosphere and cinema (zero engineering visual clichés), contrasting against concrete, high-craft technical work inside the stops and project sheets.
+Unlike conventional 3D portfolios that slap floating glass cards on top of a background canvas, every chapter of Muhammad Fatih Zamzami's story is physically constructed out of archival cotton cardstock, balsa wood, backlit washi paper, and brass pins directly inside the moving coastal train diorama — from monumental cut-paper letters on the coastal bluff to hanging *Nakazuri* placards inside the train carriage, seaside paper folios along the sunset crossing, glowing shoji village boards, a backlit station timetable, and an illuminated night terminal ticket window.
 
 ## Operating Context
 
-Deployed statically on Vercel (`/[lang]` and `/[lang]/p/[id]`), with `/` redirecting by `Accept-Language`. Must run smoothly across laptops and mobile phones with adaptive GPU budgeting and `prefers-reduced-motion` support. No analytics or tracking scripts.
+Deployed statically on Vercel (`/[lang]` and `/[lang]/p/[id]`), with `/` redirecting by `Accept-Language`. Must run smoothly across laptops and mobile phones with adaptive GPU budgeting, `prefers-reduced-motion` support, full keyboard accessibility, and zero analytics/tracking scripts.
 
 ## Capabilities and Constraints
 
 - Stack: Next.js 16 (App Router, React Compiler), React 19, TypeScript 5, Tailwind CSS v4, Three.js (WebGL).
-- Bilingual English (`en`) and Indonesian (`id`) with in-place language switching that updates the URL without losing scroll position.
-- Project deep links (`/[lang]/p/[id]`) open the portfolio directly on the corresponding project sheet at the Sea Crossing stop.
+- Bilingual English (`en`) and Indonesian (`id`) with live in-place switching that updates both URLs and all in-world printed paper textures without losing scroll position.
+- Project deep links (`/[lang]/p/[id]`) open the portfolio directly at the Sea Crossing with the corresponding cotton-paper project folio unfolded.
 - Static CV download (`public/cv.pdf`); no phone number published anywhere.
-- Optional ambient sound toggle (off by default, starts only on explicit user click).
-- Performance discipline: single shared Three.js renderer, instanced foliage/poles/buildings, zero React re-renders per scroll frame, capped device pixel ratio on touch devices, and clean WebGL disposal on unmount.
+- Optional ambient sound toggle (off by default, starts only on explicit user click, switches smoothly between exterior breeze and warm carriage ambience).
+- Zero detached dark-glass UI cards over the world; minimal non-intrusive route thread and quiet top controls only.
 
 ## Brand Commitments
 
-- **World vs. Content separation:** The 3D world must contain zero engineering tropes (no blueprints, circuits, drafting lines, datum markers, or sci-fi HUDs). Engineering lives strictly in the portfolio content.
-- **Dynamic camera experience:** The camera must move cinematically across multiple vantage points — sweeping coastal wide shots, cliffside chase, viaduct overview, gliding *inside* the warm sunlit wooden carriage looking out the window, skimming low over the mirror-like sunset sea crossing, emerging from a tunnel into blue-hour lantern hills, and settling at a quiet night terminal station.
-- **No scroll hijacking:** Native scrolling drives the journey smoothly; visitors can also jump directly to any stop on the route rail without fighting auto-snap.
+- **World vs. Content separation:** Zero engineering visual tropes in the 3D world (no blueprints, circuits, drafting borders, datum lines, or sci-fi HUDs). Engineering lives strictly in the factual portfolio content printed on the world's paper craft.
+- **Diegetic integration:** Every portfolio section is physically mounted in the 3D paper diorama (bluff letters, cliffside timber board, interior carriage *Nakazuri* hanging placards & wall plaque, seaside project folio rack, backlit village shoji boards, station timetable board, illuminated night terminal dispatch window).
+- **Dynamic camera choreography:** Multi-angle scroll-driven cinema — establishing diorama overlook, coastal chase, gliding *inside* the warm wooden-and-paper carriage over the arched viaduct, low mirror-sea sunset tracking, dark tunnel emergence into the glowing paper lantern village, twilight ridge overlook, and resting at the seaside lantern station, plus a free Inside/Outside carriage toggle.
 
 ## Evidence on Hand
 
 - Verified bilingual profile, education, 4 experience roles, 4 leadership roles, 4 awards, skills, and 8 projects in `src/content/`.
 - Static CV PDF at `public/cv.pdf`.
 - CC0 ambient audio loops at `public/audio/outside.mp3` and `public/audio/inside.mp3` (with `public/audio/CREDITS.md`).
-- Known absences (not to be fabricated): project screenshots (`media`) and external live/repo links (`links`) are currently empty on the 8 projects and should remain cleanly omitted until supplied.
+- Known absences (not fabricated): external `links` and `media` on projects are currently empty and omitted cleanly until supplied.
 
 ## Product Principles
 
-1. **One unbroken world:** Every stop belongs to the same continuous coastal railway and single day-to-night light arc.
-2. **Real-time craft over static cutouts:** Geometry, lighting, water, sky, and camera motion are live WebGL rather than heavy pre-baked sprite piles.
-3. **Calm, readable content:** Typography adapts naturally with the time of day so every fact, role, and project sheet remains effortless to read.
-4. **Effortless maintenance:** Adding a project or updating CV copy edits only `src/content/` with zero scene or coordinate hacks.
+1. **Everything belongs to the paper diorama:** One unified tactile craft language — 300gsm textured cotton cardstock, balsa wood, translucent backlit washi paper, folded creases, and soft miniature studio shadows.
+2. **Diegetic over overlay:** Information lives *on* objects in the world, not in floating SaaS cards pasted over the canvas.
+3. **Legibility without compromise:** High-DPI printed textures (`2048px`), camera framing tuned for both desktop and portrait mobile, and native keyboard/screen-reader accessibility.
+4. **Effortless maintenance:** Adding a project or editing text touches only `src/content/`.
 
 ## Accessibility & Inclusion
 
-- Semantic HTML content available to screen readers and reduced-motion visitors alongside the 3D canvas.
-- Full keyboard navigation, visible focus rings, 44px minimum touch targets, and `prefers-reduced-motion` static station framing.
-- WCAG AA contrast (≥ 4.5:1 body, ≥ 3:1 display) across afternoon, golden hour, twilight, and night palettes.
+- Complete semantic HTML landmarks and screen-reader content alongside the interactive 3D world.
+- Exact 3D-projected keyboard-focusable controls (`Tab`, `Enter`, `Escape`) for every interactive in-world object (hanging carriage placards, project folios, station email/copy/CV/links).
+- Minimum 44px touch targets, high ink-on-paper contrast (≥ 7:1 on archival paper surfaces), and `prefers-reduced-motion` support.

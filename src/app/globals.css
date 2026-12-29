@@ -4,25 +4,24 @@
   --font-display: var(--font-display), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-body), "Segoe UI", system-ui, sans-serif;
 
-  /* Summer Train day-to-night palette */
-  --color-sky-deep: #2466a8;
-  --color-sky-mist: #c7e2f4;
-  --color-linen: #faf5eb;
-  --color-cedar: #36251b;
-  --color-sea-ink: #132230;
-  --color-sunset: #ef9153;
-  --color-amber: #f4be66;
-  --color-twilight: #0d1629;
-  --color-ivory: #f8f2e7;
+  /* Handcrafted Paper-Craft Coastal Diorama Palette */
+  --color-cotton: #f7f1e3;
+  --color-washi: #fdf2d8;
+  --color-kraft: #b69570;
+  --color-balsa: #6b472d;
+  --color-celadon: #2c5d48;
+  --color-ink: #162230;
+  --color-vermilion: #c2462b;
+  --color-gold: #b8822a;
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
 html {
-  background-color: #1c5896;
-  color: #132230;
+  background-color: #2b6fa8;
+  color: #162230;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -34,64 +33,47 @@ body {
   overflow-x: clip;
 }
 
-/* Themed browser surfaces */
+/* Themed archival ink selection */
 ::selection {
-  background-color: rgba(244, 190, 102, 0.38);
-  color: #132230;
-}
-
-[data-tone='night'] ::selection,
-[data-tone='dusk'] ::selection {
-  background-color: rgba(244, 190, 102, 0.32);
-  color: #faf5eb;
+  background-color: rgba(194, 70, 43, 0.24);
+  color: #162230;
 }
 
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(13, 22, 41, 0.16);
+  background: rgba(22, 34, 48, 0.14);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(244, 190, 102, 0.5);
+  background: rgba(194, 70, 43, 0.55);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(244, 190, 102, 0.78);
+  background: rgba(194, 70, 43, 0.85);
 }
 
-/* Display typography helpers */
+/* Display editorial typography helper */
 .font-editorial {
   font-family: var(--font-display);
   font-optical-sizing: auto;
   text-wrap: balance;
 }
 
-/* Subtle atmospheric fade transition between stops */
-.stop-panel {
-  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+/* Soft museum tabletop diorama vignette framing the 3D world */
+.paper-vignette {
+  background: radial-gradient(
+    ellipse 85% 82% at 50% 50%,
+    transparent 62%,
+    rgba(20, 26, 36, 0.18) 100%
+  );
 }
 
-/* Gentle scroll indicator float */
-@keyframes gentle-float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(5px);
-  }
-}
-
-.scroll-float {
-  animation: gentle-float 2.6s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stop-panel {
-    transition: opacity 180ms linear;
-  }
-  .scroll-float {
-    animation: none;
-  }
+/* Subtle cotton-paper tactile grain overlay for the unfolding Project Folio */
+.paper-folio {
+  background-image:
+    radial-gradient(rgba(122, 102, 74, 0.055) 1px, transparent 0),
+    radial-gradient(rgba(255, 252, 244, 0.45) 1px, transparent 0);
+  background-size: 14px 14px, 21px 21px;
+  background-position: 0 0, 7px 7px;
 }
