@@ -1,18 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: var(--font-display), "Iowan Old Style", Georgia, serif;
+  --font-display: var(--font-display), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-body), "Segoe UI", system-ui, sans-serif;
 
-  /* Handcrafted Paper-Craft Coastal Diorama Palette */
-  --color-cotton: #f7f1e3;
-  --color-washi: #fdf3dc;
-  --color-kraft: #b69570;
-  --color-balsa: #6b472d;
-  --color-celadon: #2c5d48;
-  --color-ink: #0f1924;
-  --color-vermilion: #b83c22;
-  --color-gold: #a87420;
+  /* Cut-Paper Shadowbox Theater Palette (editorial anti-slop revision) */
+  --color-sky: #78a6bc;
+  --color-sky-light: #9cc0ce;
+  --color-cream: #f4ecdc;
+  --color-cream-cotton: #f3ebd9;
+  --color-cream-bright: #faf4e8;
+  --color-cream-deep: #e6d8be;
+  --color-kraft: #c8ad84;
+  --color-apricot: #e8a764;
+  --color-apricot-gold: #f0b36a;
+  --color-apricot-deep: #c77e3d;
+  --color-ochre: #8c5220;
+  --color-sun: #f3c155;
+  --color-slate-hill: #7996a6;
+  --color-sage: #638b82;
+  --color-forest: #223b3f;
+  --color-forest-deep: #1b3135;
+  --color-dusk: #261c29;
+  --color-dusk-deep: #211824;
+  --color-terracotta: #a7513d;
+  --color-night: #111e2e;
+  --color-night-deep: #0c1724;
+  --color-ink: #12212b;
+  --color-ink-body: #1e3039;
+  --color-ink-muted: #3e5058;
+  --color-ink-light: #f4ecdc;
+  --color-ink-light-muted: #bed0cd;
 }
 
 :root {
@@ -20,13 +38,12 @@
 }
 
 html {
-  background-color: #2b6fa8;
-  color: #0f1924;
+  background-color: #78a6bc;
+  color: #12212b;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  scroll-snap-type: y mandatory;
   scroll-behavior: smooth;
 }
 
@@ -34,6 +51,11 @@ body {
   margin: 0;
   min-height: 100svh;
   overflow-x: clip;
+  background-color: #111e2e;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -42,63 +64,122 @@ body {
   }
 }
 
-/* Themed archival ink selection */
+/* Archival print selection & subtle scrollbar */
 ::selection {
-  background-color: rgba(184, 60, 34, 0.24);
-  color: #0f1924;
+  background-color: rgba(232, 167, 100, 0.38);
+  color: #12212b;
 }
 
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 25, 36, 0.14);
+  background: #17272c;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(184, 60, 34, 0.58);
+  background: #b99f79;
+  border: 2px solid #17272c;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(184, 60, 34, 0.85);
+  background: #e8a764;
 }
 
-/* Display editorial typography helper */
-.font-editorial {
+a,
+button {
+  text-underline-offset: 5px;
+}
+
+:focus-visible {
+  outline: 2px solid #f0b36a;
+  outline-offset: 3px;
+}
+
+/* Editorial typography utilities */
+.font-display {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
   text-wrap: balance;
 }
 
-/* Soft museum tabletop diorama vignette framing the 3D world */
-.paper-vignette {
-  background: radial-gradient(
-    ellipse 86% 84% at 50% 50%,
-    transparent 64%,
-    rgba(18, 24, 34, 0.18) 100%
-  );
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Subtle archival cotton-paper tactile grain for the 3D CSS3D boards and unfolding Project Folio */
-.paper-folio {
-  background-image:
-    radial-gradient(rgba(122, 102, 74, 0.05) 1px, transparent 0),
-    radial-gradient(rgba(255, 252, 244, 0.45) 1px, transparent 0);
-  background-size: 14px 14px, 21px 21px;
-  background-position: 0 0, 7px 7px;
+/* Luminous 300gsm fibrous cotton-paper grain (near-white mean ~246 for clean multiply) */
+.paper-grain {
+  background-image: url('/art/paper-grain.webp');
+  background-size: 256px 256px;
+  background-repeat: repeat;
 }
 
-.paper-board-cotton {
-  background-color: #f8f2e4;
+.paper-sheet-cotton {
+  background-color: #f4ecdc;
   background-image:
-    radial-gradient(circle at 50% 42%, rgba(255, 253, 248, 0.55) 0%, rgba(232, 220, 196, 0.15) 70%, rgba(160, 140, 108, 0.2) 100%),
-    radial-gradient(rgba(122, 102, 74, 0.055) 1px, transparent 0);
-  background-size: 100% 100%, 16px 16px;
+    url('/art/paper-grain.webp'),
+    linear-gradient(180deg, #f7f0e2 0%, #f1e7d3 100%);
+  background-blend-mode: multiply, normal;
+  background-size: 256px 256px, 100% 100%;
 }
 
-.paper-board-washi {
-  background-color: #fdf4df;
+.paper-surface-cream {
+  background-color: #f6efe0;
   background-image:
-    radial-gradient(circle at 50% 45%, rgba(255, 252, 240, 0.72) 0%, rgba(249, 232, 192, 0.22) 66%, rgba(196, 148, 82, 0.22) 100%),
-    radial-gradient(rgba(154, 118, 68, 0.055) 1px, transparent 0);
-  background-size: 100% 100%, 18px 18px;
+    url('/art/paper-grain.webp'),
+    linear-gradient(180deg, #faf4e8 0%, #efe5d1 100%);
+  background-blend-mode: multiply, normal;
+  background-size: 256px 256px, 100% 100%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 248, 0.92),
+    0 12px 22px rgba(10, 20, 26, 0.28),
+    0 2px 4px rgba(10, 20, 26, 0.16);
+}
+
+/* Cut-paper physical plane cast shadows */
+.paper-plane-shadow {
+  filter: drop-shadow(0 -4px 7px rgba(14, 26, 33, 0.22));
+}
+
+.paper-sky-cutout {
+  filter: drop-shadow(0 7px 10px rgba(19, 44, 58, 0.22));
+}
+
+/* Recessed archival matboard shadowbox stage (gallery-scale exhibition frame) */
+.shadowbox-mat {
+  background-color: #f5eedf;
+  background-image:
+    url('/art/paper-grain.webp'),
+    linear-gradient(180deg, #faf4e8 0%, #eee2cb 100%);
+  background-blend-mode: multiply, normal;
+  background-size: 256px 256px, 100% 100%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 254, 250, 0.96),
+    inset 0 -2px 0 rgba(128, 106, 78, 0.24),
+    0 14px 24px rgba(7, 17, 20, 0.36),
+    0 3px 0 rgba(12, 26, 29, 0.32);
+}
+
+.shadowbox-window {
+  position: relative;
+  border: 2px solid #8a7357;
+  background-color: #d6c3a4;
+  box-shadow:
+    inset 0 8px 16px rgba(34, 22, 11, 0.38),
+    inset 0 0 0 4px #e9dcc4,
+    0 1px 0 rgba(255, 252, 244, 0.85);
+}
+
+/* Subtle paper sky cutout ambient float */
+@keyframes slow-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+
+.paper-float-slow {
+  animation: slow-drift 8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-float-slow {
+    animation: none !important;
+  }
 }

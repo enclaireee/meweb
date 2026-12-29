@@ -1,61 +1,41 @@
-import type { AwardEntry, L, RoleEntry, SkillGroup, StopMeta } from './types';
+import type { AwardEntry, ChapterMeta, L, RoleEntry, SkillGroup } from './types';
 
 const l = (en: string, id: string): L => ({ en, id });
 
-export const STOPS: StopMeta[] = [
+export const CHAPTERS: ChapterMeta[] = [
   {
-    id: 'departure',
-    at: 0,
-    time: '14:00',
-    place: l('Departure', 'Berangkat'),
-    section: l('Start', 'Awal'),
-    tone: 'day',
+    id: 'sky',
+    shortLabel: l('Sky', 'Langit'),
+    section: l('Overview', 'Ikhtisar'),
+    tone: 'sky',
   },
   {
-    id: 'coast',
-    at: 1 / 6,
-    time: '15:15',
-    place: l('The Coast', 'Pesisir'),
-    section: l('About', 'Tentang'),
-    tone: 'day',
+    id: 'work',
+    shortLabel: l('Diorama', 'Diorama'),
+    section: l('Selected Work', 'Karya Pilihan'),
+    tone: 'forest',
   },
   {
-    id: 'viaduct',
-    at: 2 / 6,
-    time: '16:30',
-    place: l('The Viaduct', 'Jembatan'),
+    id: 'experience',
+    shortLabel: l('Valley', 'Lembah'),
     section: l('Experience', 'Pengalaman'),
-    tone: 'dusk',
+    tone: 'valley',
   },
   {
-    id: 'sea-crossing',
-    at: 3 / 6,
-    time: '17:45',
-    place: l('Sea Crossing', 'Lintas Laut'),
-    section: l('Projects', 'Proyek'),
-    tone: 'dusk',
-  },
-  {
-    id: 'cedar-town',
-    at: 4 / 6,
-    time: '18:45',
-    place: l('Cedar Town', 'Kota Cemara'),
+    id: 'leadership',
+    shortLabel: l('Terrace', 'Teras'),
     section: l('Leadership & Awards', 'Kepemimpinan & Penghargaan'),
-    tone: 'night',
+    tone: 'dusk',
   },
   {
-    id: 'overlook',
-    at: 5 / 6,
-    time: '19:45',
-    place: l('Twilight Ridge', 'Puncak Senja'),
+    id: 'skills',
+    shortLabel: l('Ridge', 'Punggung'),
     section: l('Skills & Education', 'Keahlian & Pendidikan'),
-    tone: 'night',
+    tone: 'ridge',
   },
   {
-    id: 'terminal',
-    at: 1,
-    time: '21:00',
-    place: l('Terminal Station', 'Stasiun Akhir'),
+    id: 'contact',
+    shortLabel: l('Night', 'Malam'),
     section: l('Contact', 'Kontak'),
     tone: 'night',
   },
@@ -64,12 +44,12 @@ export const STOPS: StopMeta[] = [
 export const journey = {
   hero: {
     subtitle: l(
-      'Electrical Engineering, Universitas Indonesia',
-      'Teknik Elektro, Universitas Indonesia',
+      'Electrical Engineering, Universitas Indonesia — Control Systems, Full-Stack Software & Forecasting',
+      'Teknik Elektro, Universitas Indonesia — Sistem Kendali, Perangkat Lunak Full-Stack & Prakiraan',
     ),
     line: l(
-      'Control systems, industrial automation, full-stack software, and forecasting.',
-      'Sistem kendali, otomasi industri, perangkat lunak full-stack, dan prakiraan.',
+      'Where physical infrastructure meets software: SCADA telemetry, production web platforms, and time-series forecasting.',
+      'Di titik temu infrastruktur fisik dan perangkat lunak: telemetri SCADA, platform web produksi, dan prakiraan deret waktu.',
     ),
   },
   about: {
@@ -277,7 +257,7 @@ export const journey = {
     ] as SkillGroup[],
   },
   contact: {
-    heading: l('End of the Line', 'Akhir Perjalanan'),
+    heading: l('Start a Conversation', 'Mari Berbincang'),
     note: l(
       'Have a project, an engineering challenge, or just want to say hello? Reach out in English or Bahasa Indonesia.',
       'Punya proyek, tantangan rekayasa, atau sekadar menyapa? Hubungi saya dalam bahasa Indonesia atau Inggris.',

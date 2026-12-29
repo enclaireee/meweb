@@ -1,14 +1,13 @@
 export type Lang = 'en' | 'id';
 export type L = Record<Lang, string>;
 
-export type StopId =
-  | 'departure'
-  | 'coast'
-  | 'viaduct'
-  | 'sea-crossing'
-  | 'cedar-town'
-  | 'overlook'
-  | 'terminal';
+export type ChapterId =
+  | 'sky'
+  | 'work'
+  | 'experience'
+  | 'leadership'
+  | 'skills'
+  | 'contact';
 
 export type ProjectGroup = 'web' | 'data' | 'hardware';
 
@@ -48,13 +47,9 @@ export type SkillGroup = {
   items: string | L;
 };
 
-export type StopMeta = {
-  id: StopId;
-  /** Scroll progress center [0..1] where this stop is framed cleanly. */
-  at: number;
-  time: string;
-  place: L;
+export type ChapterMeta = {
+  id: ChapterId;
+  shortLabel: L;
   section: L;
-  /** Light tone of the backdrop at this stop so UI picks matching contrast. */
-  tone: 'day' | 'dusk' | 'night';
+  tone: 'sky' | 'forest' | 'valley' | 'dusk' | 'ridge' | 'night';
 };

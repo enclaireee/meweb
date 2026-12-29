@@ -1,14 +1,15 @@
-import { Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
+import { Bitter, Karla } from 'next/font/google';
 
-export const display = Newsreader({
+export const display = Bitter({
   subsets: ['latin'],
-  axes: ['opsz'],
+  weight: ['500', '600', '700', '800'],
   variable: '--font-display',
   display: 'swap',
 });
 
-export const body = Plus_Jakarta_Sans({
+export const body = Karla({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-body',
   display: 'swap',
 });

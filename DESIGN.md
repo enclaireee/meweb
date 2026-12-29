@@ -1,40 +1,211 @@
-# Design — Paper Coastal Line (Handcrafted 3D Paper Diorama)
+---
+name: Muhammad Fatih Zamzami — Cut-Paper Shadowbox Theater
+description: A pure-2D layered cut-paper editorial portfolio driven by six distinct scroll-triggered physical world mechanics.
+colors:
+  sky: "#78a6bc"
+  sky-mid: "#7eaac0"
+  sky-wash: "#89b3c6"
+  sky-light: "#9cc0ce"
+  cream: "#f4ecdc"
+  cream-cotton: "#f3ebd9"
+  cream-top: "#f7f0e2"
+  cream-low: "#f1e7d3"
+  cream-bright: "#faf4e8"
+  cream-warm: "#efe5d1"
+  cream-mat: "#eee2cb"
+  cream-sheet: "#f6efe0"
+  cream-paper: "#f5eedf"
+  cream-deep: "#e6d8be"
+  cream-luminous: "#fff9ee"
+  cream-ivory: "#fff7e8"
+  cream-soft: "#fff5de"
+  mat-recess: "#d6c3a4"
+  mat-bevel: "#e9dcc4"
+  mat-border: "#8a7357"
+  kraft: "#c8ad84"
+  kraft-thumb: "#b99f79"
+  plinth-border: "#6a5640"
+  dossier-border: "#6a5741"
+  apricot: "#e8a764"
+  apricot-gold: "#f0b36a"
+  apricot-hover: "#fbd093"
+  apricot-valley: "#d6985a"
+  apricot-deep: "#c77e3d"
+  ochre: "#8c5220"
+  ochre-hover: "#784316"
+  ochre-dark: "#66360f"
+  sun: "#f3c155"
+  slate-hill: "#7996a6"
+  sage: "#638b82"
+  forest-dusk: "#2c4a4e"
+  forest-dusk-mid: "#284045"
+  forest: "#223b3f"
+  forest-mid: "#1f363a"
+  forest-deep: "#1b3135"
+  forest-track: "#17272c"
+  forest-folio: "#16272e"
+  dusk: "#261c29"
+  dusk-deep: "#211824"
+  terracotta: "#a7513d"
+  night: "#111e2e"
+  night-deep: "#0c1724"
+  scrim: "#0d1820"
+  ink: "#12212b"
+  ink-sky: "#142530"
+  ink-sub: "#1a2e39"
+  ink-plinth: "#1a2c35"
+  ink-body: "#1e3039"
+  ink-caption: "#1e3440"
+  ink-nav: "#1f333e"
+  ink-hint: "#1f3440"
+  ink-muted-nav: "#233742"
+  ink-folio: "#243742"
+  ink-quote: "#263a45"
+  ink-course: "#293b44"
+  ink-meta: "#2c3f49"
+  ink-bullet: "#2d404a"
+  ink-secondary: "#3d4f58"
+  ink-muted: "#3e5058"
+  ink-tab: "#44565f"
+  ink-period: "#485a63"
+  ink-hint-muted: "#4a5c65"
+  ink-role: "#5a4632"
+  pine-text: "#ebf3f1"
+  pine-body: "#e5eeec"
+  pine-row: "#dce6e4"
+  pine-nav: "#c9d7d5"
+  pine-muted: "#bed0cd"
+  pine-sub: "#b5c9c6"
+  pine-index: "#9eb5b2"
+  dusk-body: "#e2d7d1"
+  dusk-meta: "#d9c4b0"
+  dusk-detail: "#d6c9c2"
+  dusk-now: "#c8dfcf"
+  night-body: "#dce6f0"
+  night-note: "#cad6e2"
+  night-colophon: "#a4b7c9"
+typography:
+  display:
+    fontFamily: "Bitter, Georgia, serif"
+    fontSize: "clamp(2.55rem,6.4vw,5.4rem)"
+    fontWeight: 700
+    lineHeight: 0.95
+    letterSpacing: "-0.03em"
+  contact-display:
+    fontFamily: "Bitter, Georgia, serif"
+    fontSize: "clamp(2.35rem,5.8vw,4.85rem)"
+    fontWeight: 700
+    lineHeight: 0.98
+    letterSpacing: "-0.03em"
+  section-xl:
+    fontFamily: "Bitter, Georgia, serif"
+    fontSize: "clamp(2.25rem,4.6vw,3.85rem)"
+    fontWeight: 700
+    lineHeight: 1.02
+    letterSpacing: "-0.025em"
+  section-lg:
+    fontFamily: "Bitter, Georgia, serif"
+    fontSize: "clamp(2.2rem,4.5vw,3.75rem)"
+    fontWeight: 700
+    lineHeight: 1.02
+    letterSpacing: "-0.025em"
+  section-md:
+    fontFamily: "Bitter, Georgia, serif"
+    fontSize: "clamp(2.25rem,4.4vw,3.6rem)"
+    fontWeight: 700
+    lineHeight: 1.02
+    letterSpacing: "-0.025em"
+  email-display:
+    fontFamily: "Bitter, Georgia, serif"
+    fontSize: "clamp(1.2rem,3vw,2.3rem)"
+    fontWeight: 700
+    lineHeight: 1.25
+  ledger-title:
+    fontFamily: "Bitter, Georgia, serif"
+    fontSize: "1.45rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  body-lg:
+    fontFamily: "Karla, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.75
+  body-base:
+    fontFamily: "Karla, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.75
+  body-mid:
+    fontFamily: "Karla, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "15.5px"
+    fontWeight: 400
+    lineHeight: 1.68
+  body-compact:
+    fontFamily: "Karla, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.6
+  body-sm:
+    fontFamily: "Karla, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "13.5px"
+    fontWeight: 400
+    lineHeight: 1.55
+rounded:
+  none: "0px"
+  pill: "9999px"
+spacing:
+  xs: "6px"
+  sm: "12px"
+  md: "20px"
+  lg: "32px"
+  xl: "56px"
+components:
+  editorial-nav:
+    backgroundColor: "{colors.cream}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    padding: "8px 48px"
+  shadowbox-mat:
+    backgroundColor: "{colors.cream-paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    padding: "14px"
+  cotton-plinth:
+    backgroundColor: "{colors.cream}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    padding: "20px 48px"
+---
 
-## Direction Contract
+# Design System: Cut-Paper Shadowbox Theater (Editorial Edition)
 
-- **THESIS:** A complete 3D handcrafted paper-craft coastal train diorama (*Tatebanko* / *Lumino City* / *Papetura* miniature cinema) where every piece of Muhammad Fatih Zamzami's portfolio is physically printed and mounted inside the 3D world — completely eliminating detached floating cards over a 3D background.
-- **OWN-WORLD:** Tactile 300gsm archival cotton cardstock with real fiber normal/roughness maps, terraced laser-cut contour paper hills with crisp cream paper-core rims and contact shadows, pleated folded-paper ocean waves, layered kirigami botanical trees, backlit translucent washi clouds and lanterns, and a completely rebuilt 1:24 paper-craft & balsa-wood 2-car vintage coastal train. Shifts smoothly from Sunlit Warm Studio Afternoon → Honey-Apricot Golden Hour → Vermilion Sunset → Cobalt Blue-Hour Lantern Village → Warm Amber Night Station.
-- **STORY:** Scrolling guides the camera seamlessly across dynamic angles — establishing bluff monument → cliffside story board → **gliding inside the handcrafted paper-and-balsa train carriage** to read swinging overhead *Nakazuri* experience placards & the window-side wall plaque → swooping low over the pleated sunset paper sea lined with 8 standing project folios → emerging from a paper mountain tunnel into glowing backlit *shoji* village boards for Leadership & Awards → pausing at an illuminated station timetable pavilion for Skills & Education → resting beside the seaside night terminal's illuminated ticket window for Contact.
-- **FIRST VIEWPORT:** Full-bleed sunlit paper diorama with stacked sage-and-cream contour hills, pleated turquoise paper sea, backlit layered cut-paper cumulus clouds, the detailed cream-and-celadon paper train rounding the headland, and monumental physical **cut-paper 3D typography** standing on the bluff (**"MUHAMMAD FATIH ZAMZAMI"**) plus a wooden trackside milepost — zero floating UI boxes.
-- **FORM:** Continuous 3D paper-diorama world (`Experience` mode) combining high-DPI dynamically printed 3D cardstock textures (`CanvasTexture` with fiber bump & lighting), 3D raycast interaction, screen-projected accessible interactive hotspots, and a tactile unfolding cotton-paper project folio sheet.
-- **FINISH:** Benchmarked after every iteration against top Awwwards 3D/craft portfolios (Bruno Simon, Lumino City, Papetura, Aksarakala) and graded against Impeccable's heuristic rubric across desktop (`1280×800`), tablet (`768×1024`), and mobile (`375×812`) in EN and ID until zero AI-slop tells remain and score ≥ 33/36 ("Excellent").
+## Overview
+**Creative North Star: "The Living 2D Cut-Paper Monograph & Shadowbox Theater"**
 
-## Physical Material Palette (Tactile Paper & Craft Stock)
+Muhammad Fatih Zamzami's portfolio pairs museum-grade 2D hand-inked cut-paper horizons with Awwwards-level editorial typography, structural asymmetry, and breathing negative space. Zero cookie-cutter card grids, zero repeated centered ribbon banners, zero pill-chip soup, and zero heavy WebGL/Three.js overhead.
 
-| Material | Color & Surface | Role in World |
-|---|---|---|
-| **Archival Cotton Cardstock** | `#f7f1e3` (`roughness: 0.92`, fiber normal map) | Diegetic story boards, *Nakazuri* placards, project folios, clouds, cut-paper bluff letters |
-| **Warm Kraft & Balsa Wood** | `#b88c5e` / `#5a3d28` (wood grain + bump) | Train floor & window trim, sign frames, trestle pilings, viaduct cornice, station pavilion |
-| **Celadon / Pine Cardstock** | `#2c5d48`, `#5a8653`, `#7ea368`, `#355d47` | Train lower hull, terraced contour hills, layered kirigami trees |
-| **Vermilion Stamp Ink** | `#c4492d` | Train beltline trim, folio category seal, active stop eyelet, railway crossing lamps |
-| **Deep Indigo Printing Ink** | `#182436` | High-contrast printed typography on sunlit cotton paper boards (≥ 10:1 contrast) |
-| **Backlit Washi Paper** | `#fff0cc` → `#ffbe66` (warm emissive transmission) | Village *shoji* boards, station timetable, hanging *chochin* lanterns, carriage dome lamps |
-| **Pleated Paper Sea** | `#2a82a4` → `#d97c4a` → `#132544` | Folded-ridge paper ocean shifting from sunlit teal to sunset gold to lantern-lit indigo |
+Six continuous textured paper worlds flow seamlessly from cerulean daytime sky down through deep pine forest, across a bright 300gsm archival cotton About spread and an unobscured 3-plane panoramic valley, into a deep dusk plum monograph, across a full-bleed warm cotton specimen sheet, and finally onto an open starlit indigo night sky.
 
-## Diegetic Content Map (Zero Floating Cards!)
+## Colors
+Committed matte paper grounds transitioning naturally across the day cycle while keeping WCAG AA/AAA printing-ink contrast (`>= 5.5:1` across all pairings):
+- **Sky Cerulean** (`#78a6bc` → `#9cc0ce`): Chapter 1 Hero Sky & Chapter 3 panoramic valley sky wash, set with crisp `#12212b` slate printing ink.
+- **Deep Pine Paper** (`#223b3f` → `#1b3135`): Chapter 2 Asymmetric Exhibition Ledger ground with warm cream `#f4ecdc` display ink and warm apricot `#f0b36a` active highlights.
+- **Archival Cotton Paper** (`#f4ecdc` / `#f3ebd9`): Full-bleed About editorial spread, docked Experience panorama plinth, Skills & Education specimen sheet, and unfolding Project Dossier sheet.
+- **Dusk Plum Paper** (`#261c29`): Chapter 4 Leadership & Recognition evening monograph crowned by hand-inked terracotta mountains, deep plum pines, and glowing paper lantern beads.
+- **Starlit Night Paper** (`#111e2e` → `#0c1724`): Chapter 6 Contact direct-on-sky close and 404 screen crowned by hand-inked indigo peaks, midnight pines, and a crisp cut-paper ochre crescent moon.
 
-| Stop | Physical 3D Carrier | Interactive Actions |
-|---|---|---|
-| `0 · Departure` | Standing 3D cut-paper bluff letters + trackside wooden milepost sign | Scroll to depart, or click route thread |
-| `1 · The Coast` | Standing timber-framed archival cotton-paper Cliffside Story Board | Scroll & read directly on the sunlit 3D board |
-| `2 · The Viaduct` *(Inside Carriage)* | 4 swinging overhead *Nakazuri* hanging placards + framed wooden Carriage Wall Plaque | Click any hanging placard directly in 3D (or projected button) to switch roles; click project stamp |
-| `3 · Sea Crossing` | 8 standing Seaside Paper-Folio Pavilions along a wooden viewing pier with filter tabs | Click category tabs or any of the 8 3D paper folios to unfold its full archival cotton-paper dossier |
-| `4 · Paper Village` | Two glowing backlit *Shoji* timber boards standing in the blue-hour hillside plaza | Read Leadership (left backlit shoji) & Awards (right backlit shoji); click NEST UI stamp |
-| `5 · Twilight Ridge` | Illuminated wooden-and-paper Japanese Station Timetable Pavilion | Read Education & 4 Skill groups printed as a crisp backlit timetable |
-| `6 · Night Terminal` | Illuminated Seaside Station Ticket Window & *Eki-meihyo* nameplate | Direct interactive Email, Copy, Download CV, GitHub, LinkedIn, and Ride Again buttons built onto the station window |
+### Named Rules
+**The Luminous Grain Rule.** Seamless 256×256 cotton paper fiber (`public/art/paper-grain.webp`) maintains near-white mean luminance (`~246`) and composites with `background-blend-mode: multiply`, giving every surface authentic 300gsm paper tooth without graying out high-contrast cream ink.
+**Zero Boxed-Card Clutter.** Only the recessed shadowbox exhibition matboard (`WorkDioramaStage`) and modal `ProjectDossierSheet` carry physical framing; About, Experience details, Leadership, Awards, Skills, and Contact sit directly on full-bleed textured paper separated by crisp typographic hairlines.
 
 ## Typography
+- **Display (`Bitter`, weights 500–800):** Monumental scale contrast (`clamp(2.55rem, 6.4vw, 5.4rem)` hero display at `-0.03em` tracking and `0.95` line-height) paired with crisp section headings (`clamp(2.2rem, 4.5vw, 3.85rem)`).
+- **Body & UI (`Karla`, weights 400–700):** Spacious reading measure (`60ch` max), `tabular-nums` for indices/dates/counts, `text-wrap: pretty` on paragraphs, and dot-separated inline metadata (`·`) instead of boxed tag chips.
 
-- **Display:** `Newsreader` (variable serif, optical sizing) — both in high-DPI 3D printed canvases and unfolding paper folios.
-- **Body & UI:** `Plus Jakarta Sans` — crisp printed ink readability on paper boards, minimal top controls, and route thread.
-- **Craft rules:** Zero detached floating cards, zero gradient text, zero eyebrow kickers, zero emoji icons, zero dark-glass SaaS modals.
+## Six Distinct Scroll-Driven 2D Dynamics
+1. **Chapter 1 — Sky Curtain Part (`HeroPaperStage`):** 4-plane depth separation and gentle pointer parallax across hand-inked sun/clouds, slate peaks, apricot power pylons + Universitas Indonesia Rektorat dome, and pine proscenium wings.
+2. **Chapter 2 — Asymmetric Exhibition Ledger (`WorkDioramaStage`):** Scroll-staggered hairline project index (`01`–`08`, leading with `NEST UI 2026` and `DemandX`) driving a sticky gallery-scale recessed cut-paper shadowbox stage.
+3. **Chapter 3 — Unobscured Valley Side-Pan (`ExperienceValleyPan`):** Full-bleed cotton About monograph followed by a `300vh` sticky horizontal 3-plane cut-paper valley panorama on `lg+` with open-sky monumental role titles and a low-profile docked archival cotton plinth.
+4. **Chapter 4 — Dusk Lantern Rise (`LeadershipTerrace`):** Hand-inked terracotta & plum lantern horizon rising smoothly into a hairline-ruled evening monograph.
+5. **Chapter 5 — Cotton Specimen Strata (`SkillsRidgeStrata`):** Hand-inked sage-limestone ridge opening onto a full-bleed bright archival cotton specimen sheet whose four discipline rows glide into alignment on scroll.
+6. **Chapter 6 — Night Outpost Settle (`NightOutpostContact`):** Hand-inked ochre crescent moon, bronze paper stars, and indigo mountain horizon opening directly onto a monumental starlit night invitation.

@@ -15,31 +15,36 @@ export const metadata: Metadata = {
 export default function GlobalNotFound() {
   return (
     <html lang="en" className={fontVars}>
-      <body className="min-h-svh bg-gradient-to-b from-[#0a1326] via-[#15294a] to-[#1e3552] text-[#f8f2e7]">
-        <main className="mx-auto flex min-h-svh max-w-xl flex-col justify-center px-6 py-20">
-          <p className="text-sm tabular-nums text-[#f4be66]">404</p>
-          <h1 className="font-editorial mt-3 text-4xl font-medium tracking-tight sm:text-5xl">
+      <body className="min-h-svh bg-[#111e2e] text-[#f4ecdc]">
+        <main className="mx-auto flex min-h-svh max-w-2xl flex-col justify-center px-6 py-16 sm:px-8">
+          <p className="font-display tabular-nums text-5xl font-bold text-[#f0b36a]/75">
+            404
+          </p>
+          <h1 className="font-display mt-3 text-4xl font-bold leading-tight tracking-[-0.025em] text-[#f4ecdc] sm:text-5xl">
             {nf.title.en}
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#e6dfd2]">
+          <p className="mt-4 max-w-[52ch] text-base leading-relaxed text-[#cad6e2]">
             {nf.body.en}
           </p>
-          <p lang="id" className="mt-2 text-sm leading-relaxed text-[#c6cedd]">
+          <p lang="id" className="mt-2 max-w-[52ch] text-sm leading-relaxed text-[#a4b7c9]">
             {nf.title.id}. {nf.body.id}
           </p>
-          <nav aria-label="Return home" className="mt-8 flex flex-wrap gap-3">
+          <nav
+            aria-label="Return home"
+            className="mt-9 flex flex-wrap items-center gap-7 border-t border-[#f4ecdc]/18 pt-6"
+          >
             <Link
               href="/en"
-              className="inline-flex min-h-11 items-center rounded-full bg-[#f8f2e7] px-5 text-sm font-medium text-[#132230] transition-colors hover:bg-[#f4be66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66]"
+              className="inline-flex min-h-11 items-center border-b-2 border-[#f0b36a] pb-0.5 text-sm font-bold text-[#f0b36a] transition-colors hover:text-[#fbd093]"
             >
-              {nf.home.en}
+              {nf.home.en} →
             </Link>
             <Link
               href="/id"
               lang="id"
-              className="inline-flex min-h-11 items-center rounded-full border border-[#f8f2e7]/35 px-5 text-sm font-medium text-[#f8f2e7] transition-colors hover:border-[#f4be66] hover:text-[#f4be66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4be66]"
+              className="inline-flex min-h-11 items-center border-b border-[#f4ecdc]/40 pb-0.5 text-sm font-semibold text-[#f4ecdc] transition-colors hover:border-[#f0b36a] hover:text-[#f0b36a]"
             >
-              {nf.home.id}
+              {nf.home.id} →
             </Link>
           </nav>
         </main>

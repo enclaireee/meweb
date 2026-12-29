@@ -1,0 +1,51 @@
+{
+  "schema": "impeccable-design-sidecar/1",
+  "name": "Muhammad Fatih Zamzami — Cut-Paper Shadowbox Theater (Editorial Edition)",
+  "seed": "seed:49ff15d693ff9cc3",
+  "approvedComp": ".impeccable/mocks/comp-2-colored-theater.jpg",
+  "tokens": {
+    "colors": {
+      "sky": "#78a6bc",
+      "sky-light": "#9cc0ce",
+      "cream": "#f4ecdc",
+      "cream-cotton": "#f3ebd9",
+      "cream-deep": "#e6d8be",
+      "kraft": "#c8ad84",
+      "apricot": "#e8a764",
+      "apricot-gold": "#f0b36a",
+      "ochre": "#8c5220",
+      "sun": "#f3c155",
+      "slate-hill": "#7996a6",
+      "sage": "#638b82",
+      "forest": "#223b3f",
+      "forest-deep": "#1b3135",
+      "dusk": "#261c29",
+      "terracotta": "#a7513d",
+      "night": "#111e2e",
+      "ink": "#12212b",
+      "ink-body": "#1e3039",
+      "ink-muted": "#3e5058",
+      "ink-light": "#f4ecdc"
+    },
+    "typography": {
+      "display": { "fontFamily": "Bitter, Georgia, serif", "fontWeight": 700 },
+      "body": { "fontFamily": "Karla, 'Segoe UI', system-ui, sans-serif", "fontWeight": 400 }
+    }
+  },
+  "extensions": {
+    "breakpoints": { "mobile": 375, "tablet": 768, "laptop": 1280, "desktop": 1440 },
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "reducedMotion": "honored",
+      "chapters": [
+        "sky-multi-plane-curtain-part",
+        "work-asymmetric-exhibition-ledger",
+        "valley-unobscured-horizontal-side-pan",
+        "dusk-lantern-monograph-rise",
+        "cotton-specimen-strata-glide",
+        "night-outpost-direct-settle"
+      ]
+    },
+    "focusRing": "2px solid #f0b36a; outline-offset: 3px"
+  }
+}

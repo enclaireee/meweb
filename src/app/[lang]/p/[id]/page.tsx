@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getProject, projects, type Lang } from '@/content';
-import { SummerTrainPortfolio } from '@/components/SummerTrainPortfolio';
+import { PaperWorldPortfolio } from '@/components/PaperWorldPortfolio';
 
 type Params = Promise<{ lang: string; id: string }>;
 
@@ -23,5 +23,5 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function ProjectPage({ params }: { params: Params }) {
   const { lang, id } = await params;
-  return <SummerTrainPortfolio lang={lang as Lang} initialProjectId={id} />;
+  return <PaperWorldPortfolio lang={lang as Lang} initialProjectId={id} />;
 }
