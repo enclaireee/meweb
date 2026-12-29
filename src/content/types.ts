@@ -1,16 +1,17 @@
 export type Lang = 'en' | 'id';
 export type L = Record<Lang, string>;
-export type BeatSlug =
-  | 'b0-outside'
-  | 'b1-approach'
-  | 'b2-first-fold'
-  | 'b3-scale-flip'
-  | 'b4-inner-sun'
-  | 'b5-understory'
-  | 'b6-lantern-vault'
-  | 'b7-second-fold'
-  | 'b8-seam'
-  | 'b9-window';
+
+export type StopId =
+  | 'departure'
+  | 'coast'
+  | 'viaduct'
+  | 'sea-crossing'
+  | 'cedar-town'
+  | 'overlook'
+  | 'terminal';
+
+export type ProjectGroup = 'web' | 'data' | 'hardware';
+
 export type Project = {
   id: string;
   title: L;
@@ -19,8 +20,41 @@ export type Project = {
   summary: L;
   facts: L[];
   tags: string[];
-  group: 'web' | 'data' | 'hardware';
+  group: ProjectGroup;
   links: { label: L; href: string }[];
   media: { src: string; alt: L }[];
 };
-export type Beat = { line: L; label: L; facts?: L[] };
+
+export type RoleEntry = {
+  period: L;
+  current?: boolean;
+  title: L;
+  org: string | L;
+  badge?: L;
+  summary: L;
+  highlights: L[];
+  tags?: string[];
+  projectId?: string;
+};
+
+export type AwardEntry = {
+  title: L;
+  detail: L;
+  year: string;
+};
+
+export type SkillGroup = {
+  label: L;
+  items: string | L;
+};
+
+export type StopMeta = {
+  id: StopId;
+  /** Scroll progress center [0..1] where this stop is framed cleanly. */
+  at: number;
+  time: string;
+  place: L;
+  section: L;
+  /** Light tone of the backdrop at this stop so UI picks matching contrast. */
+  tone: 'day' | 'dusk' | 'night';
+};

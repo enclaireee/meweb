@@ -1,6 +1,6 @@
-# The Hollow Mountain — Portfolio
+# Summer Train — Portfolio
 
-Personal portfolio of **Muhammad Fatih Zamzami** — electrical engineering undergraduate at Universitas Indonesia working across control systems, industrial automation, and full-stack development.
+Personal portfolio of **Muhammad Fatih Zamzami** — electrical engineering undergraduate at Universitas Indonesia working across control systems, SCADA & industrial automation, full-stack web software, and time-series forecasting.
 
 Live: [meweb-lovat.vercel.app](https://meweb-lovat.vercel.app)
 
@@ -8,38 +8,31 @@ Live: [meweb-lovat.vercel.app](https://meweb-lovat.vercel.app)
 
 ## Overview
 
-Instead of a conventional scrolling resume, the site is structured as a walk through a layered paper mountain — ten technical drawing sheets (`b0`–`b9`) covering background, education, engineering & teaching experience, projects, awards, leadership, and contact.
+A 100% full-viewport, scroll-driven continuous 3D coastal summer train journey built with **Next.js 16**, **React 19**, **Tailwind CSS v4**, and **Three.js**.
 
-- **Zero-React scroll loop** — One fixed full-viewport stage driven by native scroll over a spacer element. A single `requestAnimationFrame` loop reads `scrollY` and writes `transform` / `opacity` directly to DOM nodes; scroll progress is never React state.
-- **Reversible pure timeline** — Keyframes, easing curves, and beat poses are pure functions of local scroll progress `t`, supporting both desktop (`1920×1080`) and portrait (`1080×1920`) compositions.
-- **Bilingual (EN / ID)** — Complete English and Indonesian copy across every scene, title block, and project sheet.
-- **Ambient sound & wayfinding** — Optional ambient audio toggle, section gauge for jumping across beats, and a separate `projects` lane for deep dives.
-- **Tested engine core** — Unit tests covering geometry, timeline evaluation, intro sequence, state store, and layout slots.
+- **One unbroken 3D world:** Scroll moves smoothly along a single coastal railway from sunlit cerulean afternoon → golden-hour viaduct → mirror-water sunset sea crossing → dark cedar tunnel → blue-hour hillside village → lantern-lit night terminal station.
+- **Dynamic multi-angle camera:** Sweeping coastal aerials, low cliffside chase, gliding *inside* the warm wooden train carriage looking out the panoramic window, low mirror-water sunset tracking, and an interactive **Inside Carriage / Exterior View** toggle usable at any point on the line.
+- **Performant WebGL core:** Custom GLSL sky dome and shimmering ocean shaders, heavily instanced foliage/poles/houses/clouds (`InstancedMesh`), capped mobile DPR, zero React re-renders per scroll frame, and clean GPU disposal.
+- **Bilingual (EN / ID) & Deep Links:** Statically generated `/[lang]` and `/[lang]/p/[id]` routes with in-place language toggle, slide-over project sheets, CV PDF download, and optional ambient sound.
 
-## Architecture
+## Structure
 
 ```text
 src/
-├── app/        # Next.js App Router entrypoints
-├── content/    # Bilingual copy, profile, scenes, beats & project entries
-├── engine/     # Fixed-stage rAF renderer, timeline, geometry, store & tests
-└── world/      # Drawing-sheet UI, navigation, gauge, ambient layer & beats
+├── app/        # Next.js App Router entrypoints, fonts, global styles & 404
+├── content/    # Single bilingual source of truth (profile, journey stops, 8 projects)
+├── scene/      # Three.js 3D spline math, GLSL shaders, train, instanced world & tests
+└── components/ # World-native UI, route rail, icons & slide-over project sheet
 ```
-
-## Tech Stack
-
-- **Framework:** Next.js 16 (App Router), React 19, TypeScript
-- **Styling:** Tailwind CSS v4
-- **Testing:** Vitest
 
 ## Development
 
 ```bash
 npm install
-npm run dev      # Start local dev server
-npm run lint     # Run ESLint
-npx vitest run   # Run engine & layout unit tests
-npm run build    # Production build
+npm run dev     # Start local dev server
+npm run test    # Run Vitest unit tests
+npm run lint    # Run ESLint
+npm run build   # Production build
 ```
 
 ---

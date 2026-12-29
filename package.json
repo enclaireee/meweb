@@ -1,32 +1,30 @@
 {
   "name": "meweb",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run"
   },
   "dependencies": {
     "next": "16.3.6",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "three": "^0.174.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "24.13.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.174.0",
     "babel-plugin-react-compiler": "1.0.0",
-    "clipper2-ts": "^2.0.1-18",
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
-    "sharp": "^0.35.4",
-    "simplex-noise": "^4.0.3",
-    "svgpath": "^2.6.0",
     "tailwindcss": "^4",
-    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.0.1"
   }
