@@ -12,12 +12,7 @@ import {
   type Project,
   type ProjectGroup,
 } from '@/content';
-import {
-  TrainWorld,
-  type ActiveHotspotItem,
-  type WorldFrameEvent,
-} from '@/scene/TrainWorld';
-import type { HotspotAction } from '@/scene/paperPrints';
+import { TrainWorld, type WorldFrameEvent } from '@/scene/TrainWorld';
 import { DownloadIcon, SoundIcon, WindowIcon } from './Icons';
 import { ProjectDrawer } from './ProjectDrawer';
 
@@ -44,19 +39,18 @@ export function SummerTrainPortfolio({
   );
   const [soundOn, setSoundOn] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [activeHotspots, setActiveHotspots] = useState<ActiveHotspotItem[]>([]);
-  const [hoveredHotspotId, setHoveredHotspotId] = useState<string | null>(null);
 
   const progressBarRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const hotspotElsRef = useRef<Map<string, HTMLElement>>(new Map());
 
   const jumpToStop = useCallback((idx: number, smooth = true) => {
-    const stop = STOPS[Math.max(0, Math.min(STOPS.length - 1, idx))]!;
+    const clamped = Math.max(0, Math.min(STOPS.length - 1, idx));
     const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const targetY = Math.round(STOPS[clamped]!.at * max);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setForceInside(false);
     window.scrollTo({
-      top: stop.at * max,
+      top: targetY,
       behavior: smooth && !reduced ? 'smooth' : 'instant',
     });
   }, []);
@@ -67,6 +61,31 @@ export function SummerTrainPortfolio({
     const raf = requestAnimationFrame(() => jumpToStop(3, false));
     return () => cancelAnimationFrame(raf);
   }, [initialProjectId, jumpToStop]);
+
+  // Gentle magnetic settle assist: guarantees scrolling always settles dead-center on a stop's text showcase
+  // even when dragging the scrollbar manually or in browsers with loose scroll-snap timing.
+  useEffect(() => {
+    let timer: number | undefined;
+    const onScroll = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const vh = window.innerHeight;
+        if (vh <= 0) return;
+        const max = Math.max(1, document.documentElement.scrollHeight - vh);
+        const t = Math.max(0, Math.min(1, window.scrollY / max));
+        const nearestIdx = Math.round(t * (STOPS.length - 1));
+        const idealY = Math.round(STOPS[nearestIdx]!.at * max);
+        if (Math.abs(window.scrollY - idealY) > 6) {
+          window.scrollTo({ top: idealY, behavior: 'smooth' });
+        }
+      }, 220);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
 
   // Sync browser back/forward navigation with the unfolding project folio
   useEffect(() => {
@@ -103,10 +122,6 @@ export function SummerTrainPortfolio({
     setStopIndex(ev.stopIndex);
     setTone(ev.tone);
     setInCarriage(ev.inCarriage);
-  }, []);
-
-  const handleHotspotsChange = useCallback((items: ActiveHotspotItem[]) => {
-    setActiveHotspots(items);
   }, []);
 
   const toggleLang = () => {
@@ -146,75 +161,30 @@ export function SummerTrainPortfolio({
     );
   }, []);
 
-  const handleHotspotAction = useCallback(
-    (action: HotspotAction) => {
-      switch (action.kind) {
-        case 'jump':
-          setForceInside(false);
-          jumpToStop(action.stopIndex);
-          break;
-        case 'selectRole':
-          setSelectedRoleIdx(action.roleIndex);
-          break;
-        case 'setGroup':
-          setActiveGroup(action.group);
-          break;
-        case 'openProject': {
-          const proj = getProject(action.projectId);
-          if (proj) openProject(proj);
-          break;
-        }
-        case 'copyEmail':
-          copyEmail();
-          break;
-        case 'mailto':
-          window.location.href = `mailto:${action.email}`;
-          break;
-        case 'downloadCv': {
-          const a = document.createElement('a');
-          a.href = action.href;
-          a.download = 'CV_Muhammad_Fatih_Zamzami.pdf';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          break;
-        }
-        case 'external':
-          window.open(action.href, '_blank', 'noopener,noreferrer');
-          break;
-      }
-    },
-    [jumpToStop, openProject, copyEmail],
-  );
-
   const currentStop = STOPS[stopIndex]!;
 
-  // Whisper-quiet tactile cotton paper tags matching the handcrafted paper diorama
+  // Whisper-quiet tactile cotton paper corner tags matching the handcrafted paper diorama
   const tagClass =
     tone === 'day'
-      ? 'bg-[#f7f1e3]/90 text-[#162230] border-[#162230]/18 shadow-[0_3px_10px_rgba(22,34,48,0.12)] hover:bg-[#fcf8ee] hover:border-[#c2462b]/50'
-      : 'bg-[#f7f1e3]/92 text-[#162230] border-[#162230]/20 shadow-[0_4px_14px_rgba(8,14,28,0.34)] hover:bg-[#fffaf0] hover:border-[#c2462b]/60';
-
-  const registerHotspotEl = (id: string) => (el: HTMLElement | null) => {
-    if (el) hotspotElsRef.current.set(id, el);
-    else hotspotElsRef.current.delete(id);
-  };
+      ? 'bg-[#f8f2e4]/92 text-[#0f1924] border-[#0f1924]/20 shadow-[0_3px_12px_rgba(15,25,36,0.14)] hover:bg-[#fffbf2] hover:border-[#b83c22]/60'
+      : 'bg-[#f8f2e4]/94 text-[#0f1924] border-[#0f1924]/22 shadow-[0_4px_16px_rgba(6,12,24,0.38)] hover:bg-[#fffbf2] hover:border-[#b83c22]/65';
 
   return (
     <div data-tone={tone} className="relative min-h-svh">
-      {/* Live full-bleed continuous 3D Paper-Craft Diorama World (ALL portfolio content lives physically inside!) */}
+      {/* Live full-bleed continuous 3D Paper-Craft Diorama World + Retina CSS3D Diegetic Boards */}
       <TrainWorld
         lang={lang}
         selectedRoleIdx={selectedRoleIdx}
         activeGroup={activeGroup}
         copiedEmail={copiedEmail}
         forceInside={forceInside}
-        externalHoveredId={hoveredHotspotId}
+        onJumpStop={jumpToStop}
+        onSelectRole={setSelectedRoleIdx}
+        onSetGroup={setActiveGroup}
+        onOpenProject={openProject}
+        onCopyEmail={copyEmail}
         onStateChange={handleStateChange}
-        onHotspotsChange={handleHotspotsChange}
-        onHotspotAction={handleHotspotAction}
         progressBarRef={progressBarRef}
-        hotspotElsRef={hotspotElsRef}
       />
 
       {/* Subtle studio tabletop vignette framing the paper diorama without blocking clicks */}
@@ -223,112 +193,36 @@ export function SummerTrainPortfolio({
         className="paper-vignette pointer-events-none fixed inset-0 z-[5]"
       />
 
-      {/* Native scroll runway (~760svh) — zero scroll hijacking */}
-      <div aria-hidden="true" className="pointer-events-none relative z-0 h-[760svh]" />
-
-      {/* Transparent 3D-projected interactive hotspots synced pixel-perfectly to the printed ink stamps on the active 3D paper board */}
-      <div
-        id="main-content"
-        aria-label={currentStop.section[lang]}
-        className="pointer-events-none fixed inset-0 z-20"
-      >
-        {activeHotspots.map((item) => {
-          const commonClass =
-            'pointer-events-auto fixed hidden cursor-pointer rounded-md bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b]';
-          const onEnter = () => setHoveredHotspotId(item.id);
-          const onLeave = () =>
-            setHoveredHotspotId((cur) => (cur === item.id ? null : cur));
-
-          if (item.action.kind === 'mailto') {
-            return (
-              <a
-                key={item.id}
-                ref={registerHotspotEl(item.id)}
-                href={`mailto:${item.action.email}`}
-                aria-label={item.label}
-                onPointerEnter={onEnter}
-                onPointerLeave={onLeave}
-                onFocus={onEnter}
-                onBlur={onLeave}
-                className={commonClass}
-              />
-            );
-          }
-          if (item.action.kind === 'downloadCv') {
-            return (
-              <a
-                key={item.id}
-                ref={registerHotspotEl(item.id)}
-                href={item.action.href}
-                download="CV_Muhammad_Fatih_Zamzami.pdf"
-                aria-label={item.label}
-                onPointerEnter={onEnter}
-                onPointerLeave={onLeave}
-                onFocus={onEnter}
-                onBlur={onLeave}
-                className={commonClass}
-              />
-            );
-          }
-          if (item.action.kind === 'external') {
-            return (
-              <a
-                key={item.id}
-                ref={registerHotspotEl(item.id)}
-                href={item.action.href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={item.label}
-                onPointerEnter={onEnter}
-                onPointerLeave={onLeave}
-                onFocus={onEnter}
-                onBlur={onLeave}
-                className={commonClass}
-              />
-            );
-          }
-          return (
-            <button
-              key={item.id}
-              ref={registerHotspotEl(item.id)}
-              type="button"
-              aria-label={item.label}
-              onClick={() => handleHotspotAction(item.action)}
-              onPointerEnter={onEnter}
-              onPointerLeave={onLeave}
-              onFocus={onEnter}
-              onBlur={onLeave}
-              className={commonClass}
-            />
-          );
-        })}
+      {/* Exact 7-chapter native CSS scroll-snap runway (each stop settles dead-center at i/6!) */}
+      <div aria-hidden="true" className="pointer-events-none relative z-0">
+        {STOPS.map((stop) => (
+          <div
+            key={stop.id}
+            data-stop={stop.id}
+            className="h-svh w-full snap-start snap-always"
+          />
+        ))}
       </div>
 
-      {/* Whisper-quiet minimal cotton-paper ticket tags at top corners (zero SaaS navbar!) */}
+      {/* Whisper-quiet minimal cotton-paper ticket tags at top corners */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-4 pt-3.5 sm:px-7 sm:pt-5">
         <a
           href="#main-content"
-          className="sr-only pointer-events-auto rounded-sm bg-[#f7f1e3] px-3 py-2 text-sm font-medium text-[#162230] focus:not-sr-only focus-visible:outline-2 focus-visible:outline-[#c2462b]"
+          className="sr-only pointer-events-auto rounded-sm bg-[#f8f2e4] px-3 py-2 text-sm font-medium text-[#0f1924] focus:not-sr-only focus-visible:outline-2 focus-visible:outline-[#b83c22]"
         >
           {ui.nav.skip[lang]}
         </a>
 
         <button
           type="button"
-          onClick={() => {
-            setForceInside(false);
-            jumpToStop(0);
-          }}
-          className={`pointer-events-auto inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-sm border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b] ${tagClass}`}
+          onClick={() => jumpToStop(0)}
+          className={`pointer-events-auto inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-sm border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b83c22] ${tagClass}`}
         >
-          <span
-            aria-hidden="true"
-            className="size-2 rounded-full bg-[#c2462b]"
-          />
+          <span aria-hidden="true" className="size-2 rounded-full bg-[#b83c22]" />
           <span className="font-editorial text-[0.98rem] font-medium tracking-tight">
             Fatih Zamzami
           </span>
-          <span className="hidden text-xs tabular-nums text-[#5a5347] sm:inline">
+          <span className="hidden text-xs tabular-nums text-[#4a4337] sm:inline">
             {currentStop.time} · {currentStop.place[lang]}
           </span>
         </button>
@@ -339,11 +233,8 @@ export function SummerTrainPortfolio({
         >
           <button
             type="button"
-            onClick={() => {
-              setForceInside(false);
-              jumpToStop(3);
-            }}
-            className={`inline-flex min-h-10 cursor-pointer items-center rounded-sm border px-3.5 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b] sm:text-sm ${tagClass}`}
+            onClick={() => jumpToStop(3)}
+            className={`inline-flex min-h-10 cursor-pointer items-center rounded-sm border px-3.5 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b83c22] sm:text-sm ${tagClass}`}
           >
             {ui.nav.work[lang]}
           </button>
@@ -351,9 +242,9 @@ export function SummerTrainPortfolio({
           <a
             href={profile.contact.cv}
             download="CV_Muhammad_Fatih_Zamzami.pdf"
-            className={`hidden min-h-10 items-center gap-1.5 rounded-sm border px-3.5 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b] sm:inline-flex sm:text-sm ${tagClass}`}
+            className={`hidden min-h-10 items-center gap-1.5 rounded-sm border px-3.5 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b83c22] sm:inline-flex sm:text-sm ${tagClass}`}
           >
-            <DownloadIcon className="size-3.5 text-[#c2462b]" />
+            <DownloadIcon className="size-3.5 text-[#b83c22]" />
             <span>{ui.nav.cv[lang]}</span>
           </a>
 
@@ -361,7 +252,7 @@ export function SummerTrainPortfolio({
             type="button"
             onClick={toggleLang}
             aria-label={ui.nav.language[lang]}
-            className={`inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-sm border px-2.5 text-xs font-semibold tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b] ${tagClass}`}
+            className={`inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-sm border px-2.5 text-xs font-semibold tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b83c22] ${tagClass}`}
           >
             {lang === 'en' ? 'ID' : 'EN'}
           </button>
@@ -372,7 +263,7 @@ export function SummerTrainPortfolio({
             aria-pressed={soundOn}
             aria-label={soundOn ? ui.nav.soundOn[lang] : ui.nav.soundOff[lang]}
             title={soundOn ? ui.nav.soundOn[lang] : ui.nav.soundOff[lang]}
-            className={`inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-sm border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b] ${tagClass}`}
+            className={`inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-sm border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b83c22] ${tagClass}`}
           >
             <SoundIcon on={soundOn} />
           </button>
@@ -387,14 +278,13 @@ export function SummerTrainPortfolio({
           aria-label={ui.nav.routeLabel[lang]}
           className={`pointer-events-auto relative flex flex-1 max-w-xl items-center justify-between rounded-sm border px-3 py-1 sm:px-5 ${tagClass}`}
         >
-          {/* Stitched dashed railway route line */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-1/2 h-[2px] -translate-y-1/2 bg-[#162230]/15"
+            className="pointer-events-none absolute inset-x-6 top-1/2 h-[2px] -translate-y-1/2 bg-[#0f1924]/15"
           >
             <div
               ref={progressBarRef}
-              className="h-full origin-left bg-[#c2462b]"
+              className="h-full origin-left bg-[#b83c22]"
               style={{ transform: 'scaleX(0)' }}
             />
           </div>
@@ -405,20 +295,17 @@ export function SummerTrainPortfolio({
               <button
                 key={s.id}
                 type="button"
-                onClick={() => {
-                  setForceInside(false);
-                  jumpToStop(i);
-                }}
+                onClick={() => jumpToStop(i)}
                 aria-current={active ? 'location' : undefined}
                 aria-label={`${s.place[lang]} — ${s.section[lang]}`}
                 title={`${s.time} · ${s.place[lang]} (${s.section[lang]})`}
-                className="group relative z-10 flex min-h-10 min-w-8 cursor-pointer flex-col items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b]"
+                className="group relative z-10 flex min-h-10 min-w-8 cursor-pointer flex-col items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b83c22]"
               >
                 <span
                   className={`block rounded-full border transition-all duration-200 ${
                     active
-                      ? 'size-3 border-[#f7f1e3] bg-[#c2462b] ring-2 ring-[#c2462b]/35'
-                      : 'size-2 border-[#f7f1e3] bg-[#162230]/55 group-hover:scale-125 group-hover:bg-[#c2462b]'
+                      ? 'size-3 border-[#f8f2e4] bg-[#b83c22] ring-2 ring-[#b83c22]/35'
+                      : 'size-2 border-[#f8f2e4] bg-[#0f1924]/55 group-hover:scale-125 group-hover:bg-[#b83c22]'
                   }`}
                 />
                 <span className="sr-only">{s.section[lang]}</span>
@@ -427,14 +314,13 @@ export function SummerTrainPortfolio({
           })}
         </nav>
 
-        {/* Camera POV toggle: step inside Seat 4A or step out to the diorama anytime */}
         <button
           type="button"
           onClick={() => setForceInside((v) => !v)}
           aria-pressed={forceInside || inCarriage}
-          className={`pointer-events-auto inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-sm border px-3.5 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2462b] sm:text-sm ${
+          className={`pointer-events-auto inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-sm border px-3.5 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b83c22] sm:text-sm ${
             forceInside
-              ? 'border-[#c2462b] bg-[#c2462b] text-[#faf5eb] shadow-md'
+              ? 'border-[#b83c22] bg-[#b83c22] text-[#faf5eb] shadow-md'
               : tagClass
           }`}
         >
@@ -457,68 +343,15 @@ export function SummerTrainPortfolio({
 
       {/* Full semantic HTML portfolio outline for screen readers & search crawlers */}
       <div className="sr-only">
-        <h1>{profile.name}</h1>
+        <h2>{profile.name}</h2>
         <p>{journey.hero.subtitle[lang]}</p>
         <p>{journey.hero.line[lang]}</p>
-        <section>
-          <h2>{journey.about.heading[lang]}</h2>
-          {journey.about.paragraphs.map((p, i) => (
-            <p key={i}>{p[lang]}</p>
-          ))}
-        </section>
-        <section>
-          <h2>{journey.experience.heading[lang]}</h2>
-          {journey.experience.roles.map((r, i) => (
-            <article key={i}>
-              <h3>{r.title[lang]}</h3>
-              <p>
-                {typeof r.org === 'string' ? r.org : r.org[lang]} — {r.period[lang]}
-              </p>
-              <p>{r.summary[lang]}</p>
-            </article>
-          ))}
-        </section>
-        <section>
-          <h2>{journey.projectsSection.heading[lang]}</h2>
-          {projects.map((p) => (
-            <article key={p.id}>
-              <h3>{p.title[lang]}</h3>
-              <p>{p.summary[lang]}</p>
-            </article>
-          ))}
-        </section>
-        <section>
-          <h2>{journey.leadership.heading[lang]}</h2>
-          {journey.leadership.roles.map((r, i) => (
-            <p key={i}>
-              {r.title[lang]} — {typeof r.org === 'string' ? r.org : r.org[lang]} ({r.period[lang]}):{' '}
-              {r.summary[lang]}
-            </p>
-          ))}
-          {journey.leadership.awards.map((a, i) => (
-            <p key={i}>
-              {a.title[lang]} ({a.year}): {a.detail[lang]}
-            </p>
-          ))}
-        </section>
-        <section>
-          <h2>{journey.skillsAndEducation.heading[lang]}</h2>
-          <p>
-            {journey.skillsAndEducation.education.degree[lang]} —{' '}
-            {journey.skillsAndEducation.education.school} (
-            {journey.skillsAndEducation.education.period[lang]})
-          </p>
-          {journey.skillsAndEducation.groups.map((g, i) => (
-            <p key={i}>
-              {g.label[lang]}: {typeof g.items === 'string' ? g.items : g.items[lang]}
-            </p>
-          ))}
-        </section>
-        <section>
-          <h2>{journey.contact.heading[lang]}</h2>
-          <p>{journey.contact.note[lang]}</p>
-          <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
-        </section>
+        {projects.map((p) => (
+          <article key={p.id}>
+            <h3>{p.title[lang]}</h3>
+            <p>{p.summary[lang]}</p>
+          </article>
+        ))}
       </div>
     </div>
   );

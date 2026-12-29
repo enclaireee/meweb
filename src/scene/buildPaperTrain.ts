@@ -6,6 +6,7 @@ export type PaperTrainRig = {
   leadCar: THREE.Group;
   rearCar: THREE.Group;
   straps: THREE.Group[];
+  ceilingFans: THREE.Group[];
   nakazuriPivots: THREE.Group[];
   nakazuriMeshes: THREE.Mesh[];
   carriagePlaqueMesh: THREE.Mesh;
@@ -155,6 +156,7 @@ export function buildPaperTrain(tex: PaperTextures, prints: DiegeticPrints): Pap
   axleGeo.rotateZ(Math.PI / 2);
 
   const straps: THREE.Group[] = [];
+  const ceilingFans: THREE.Group[] = [];
   const nakazuriPivots: THREE.Group[] = [];
   const nakazuriMeshes: THREE.Mesh[] = [];
 
@@ -165,19 +167,28 @@ export function buildPaperTrain(tex: PaperTextures, prints: DiegeticPrints): Pap
     chassis.receiveShadow = true;
     parent.add(chassis);
 
-    // Underside cardboard equipment housings
+    // Underside cardboard equipment housings & compressed air cylinders
     const underBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.32, 2.2), kraftUnder);
     underBox.position.set(0, FLOOR_Y - 0.34, -0.8);
-    parent.add(underBox);
+    const airTank = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.8, 12), kraftUnder);
+    airTank.rotation.x = Math.PI / 2;
+    airTank.position.set(0.55, FLOOR_Y - 0.34, 1.4);
+    parent.add(underBox, airTank);
 
     for (const bz of [-4.0, 4.0]) {
       const bogie = new THREE.Group();
       bogie.position.set(0, 0, bz);
       for (const side of [-1, 1]) {
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 2.3), kraftUnder);
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 2.35), kraftUnder);
         frame.position.set(side * 1.0, 0.46, 0);
-        const trim = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 2.15), brassMat);
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.055, 2.2), brassMat);
         trim.position.set(side * 1.0, 0.46, 0);
+        // Twin miniature brass coil springs on bogie side-frame
+        for (const spz of [-0.22, 0.22]) {
+          const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.24, 10), brassMat);
+          coil.position.set(side * 1.02, 0.48, spz);
+          bogie.add(coil);
+        }
         bogie.add(frame, trim);
       }
       for (const wz of [-0.78, 0.78]) {
@@ -202,68 +213,102 @@ export function buildPaperTrain(tex: PaperTextures, prints: DiegeticPrints): Pap
     const group = new THREE.Group();
     group.position.set(0, 0, z);
 
-    // Multi-layered paper cardstock front fascia with cream cut-edge trim
+    // Multi-layered paper cardstock front fascia with embossed relief plate
     const lowEnd = new THREE.Mesh(new THREE.BoxGeometry(CAR_W - 0.16, WALL_BOT_H + 0.04, 0.18), celadonCard);
     lowEnd.position.set(0, FLOOR_Y + WALL_BOT_H / 2, 0);
     lowEnd.castShadow = true;
-    const insetPlate = new THREE.Mesh(new THREE.BoxGeometry(CAR_W - 0.52, WALL_BOT_H - 0.22, 0.22), celadonCard);
-    insetPlate.position.set(0, FLOOR_Y + WALL_BOT_H / 2 - 0.04, zSign * 0.01);
-    group.add(lowEnd, insetPlate);
+    const insetPlate = new THREE.Mesh(new THREE.BoxGeometry(CAR_W - 0.56, WALL_BOT_H - 0.24, 0.22), celadonCard);
+    insetPlate.position.set(0, FLOOR_Y + WALL_BOT_H / 2 - 0.04, zSign * 0.015);
+    // Fine gold pinstripe fillet along the embossed panel
+    const brassFillet = new THREE.Mesh(new THREE.BoxGeometry(CAR_W - 0.36, 0.032, 0.23), brassMat);
+    brassFillet.position.set(0, FLOOR_Y + 0.12, zSign * 0.01);
+    group.add(lowEnd, insetPlate, brassFillet);
 
     // Cream paper-edge vertical corner trim columns
     for (const sx of [-1, 1]) {
-      const colLow = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, WALL_BOT_H + 0.04, 12), celadonCard);
+      const colLow = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, WALL_BOT_H + 0.04, 14), celadonCard);
       colLow.position.set(sx * (CAR_W / 2 - 0.14), FLOOR_Y + WALL_BOT_H / 2, 0);
-      const colUp = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, WIN_H + 0.32, 12), creamCard);
+      const colUp = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, WIN_H + 0.32, 14), creamCard);
       colUp.position.set(sx * (CAR_W / 2 - 0.14), FLOOR_Y + WALL_BOT_H + (WIN_H + 0.32) / 2, 0);
       group.add(colLow, colUp);
     }
 
-    const belt = new THREE.Mesh(new THREE.BoxGeometry(CAR_W + 0.04, 0.11, 0.22), vermilionCard);
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(CAR_W + 0.06, 0.12, 0.23), vermilionCard);
     belt.position.set(0, FLOOR_Y + WALL_BOT_H - 0.08, 0);
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(CAR_W - 0.16, 0.34, 0.2), creamCard);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(CAR_W - 0.14, 0.36, 0.21), creamCard);
     brow.position.set(0, ROOF_Y + 0.1, 0);
-    const centerPillar = new THREE.Mesh(new THREE.BoxGeometry(0.24, WIN_H + 0.06, 0.2), creamCard);
+    const centerPillar = new THREE.Mesh(new THREE.BoxGeometry(0.22, WIN_H + 0.06, 0.2), creamCard);
     centerPillar.position.set(0, FLOOR_Y + WALL_BOT_H + WIN_H / 2, 0);
     group.add(belt, brow, centerPillar);
 
-    // Recessed walnut window frames on end windshields
+    // Recessed walnut & brass windshield moldings + miniature angled wiper blades
     for (const px of [-0.68, 0.68]) {
       const cy = FLOOR_Y + WALL_BOT_H + WIN_H / 2;
-      const wW = 0.96;
-      const wH = WIN_H - 0.14;
-      const tb = new THREE.Mesh(new THREE.BoxGeometry(wW, 0.06, 0.12), walnutTrimMat);
+      const wW = 0.98;
+      const wH = WIN_H - 0.12;
+      const tb = new THREE.Mesh(new THREE.BoxGeometry(wW, 0.065, 0.13), walnutTrimMat);
       tb.position.set(px, cy + wH / 2, zSign * 0.04);
-      const bb = new THREE.Mesh(new THREE.BoxGeometry(wW, 0.06, 0.12), walnutTrimMat);
+      const bb = new THREE.Mesh(new THREE.BoxGeometry(wW, 0.065, 0.13), walnutTrimMat);
       bb.position.set(px, cy - wH / 2, zSign * 0.04);
-      group.add(tb, bb);
+      const lb = new THREE.Mesh(new THREE.BoxGeometry(0.055, wH, 0.13), walnutTrimMat);
+      lb.position.set(px - wW / 2, cy, zSign * 0.04);
+      const rb = lb.clone();
+      rb.position.x = px + wW / 2;
+      group.add(tb, bb, lb, rb);
+
+      if (isFrontFace) {
+        const wiper = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.56, 0.024), kraftUnder);
+        wiper.position.set(px + 0.1, cy - 0.26, zSign * 0.11);
+        wiper.rotation.z = 0.42;
+        group.add(wiper);
+      }
     }
 
     if (isFrontFace) {
-      const skirt = new THREE.Mesh(new THREE.BoxGeometry(CAR_W - 0.24, 0.3, 0.24), kraftUnder);
-      skirt.position.set(0, FLOOR_Y - 0.22, zSign * 0.06);
-      const coupler = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.48), brassMat);
-      coupler.position.set(0, FLOOR_Y - 0.18, zSign * 0.3);
-      group.add(skirt, coupler);
+      // Fluted cardstock lower skirt + brass coupler bar + vertical brass boarding grab handles
+      const skirt = new THREE.Mesh(new THREE.BoxGeometry(CAR_W - 0.22, 0.34, 0.24), kraftUnder);
+      skirt.position.set(0, FLOOR_Y - 0.24, zSign * 0.07);
+      const cowcatcher = new THREE.Mesh(new THREE.BoxGeometry(CAR_W - 0.48, 0.12, 0.34), brassMat);
+      cowcatcher.position.set(0, FLOOR_Y - 0.34, zSign * 0.14);
+      const coupler = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.52), brassMat);
+      coupler.position.set(0, FLOOR_Y - 0.18, zSign * 0.32);
+      group.add(skirt, cowcatcher, coupler);
 
-      // Handcrafted brass round headlamp housing + warm washi lens
-      const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.38, 16), brassMat);
+      for (const hx of [-1.22, 1.22]) {
+        const grab = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.72, 8), brassMat);
+        grab.position.set(hx, FLOOR_Y + 0.48, zSign * 0.14);
+        group.add(grab);
+      }
+
+      // Warm backlit destination headsign bezel on the front brow
+      const signBezel = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.2, 0.12), walnutTrimMat);
+      signBezel.position.set(0, ROOF_Y + 0.1, zSign * 0.11);
+      const signGlow = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.12, 0.13), lampWashiMat);
+      signGlow.position.set(0, ROOF_Y + 0.1, zSign * 0.12);
+      group.add(signBezel, signGlow);
+
+      // Handcrafted vintage brass round headlamp housing + warm washi lens + visor hood
+      const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.42, 18), brassMat);
       housing.rotation.x = Math.PI / 2;
-      housing.position.set(0, ROOF_Y + 0.26, zSign * 0.1);
-      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.19, 16), lampWashiMat);
-      lens.position.set(0, ROOF_Y + 0.26, zSign * 0.3);
+      housing.position.set(0, ROOF_Y + 0.32, zSign * 0.12);
+      const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.16, 16, 1, true, -Math.PI * 0.42, Math.PI * 0.84), brassMat);
+      visor.rotation.x = Math.PI / 2;
+      visor.position.set(0, ROOF_Y + 0.34, zSign * 0.3);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.195, 16), lampWashiMat);
+      lens.position.set(0, ROOF_Y + 0.32, zSign * 0.34);
       if (zSign < 0) lens.rotation.y = Math.PI;
-      group.add(housing, lens);
+      group.add(housing, visor, lens);
 
-      for (const lx of [-0.96, 0.96]) {
-        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.12, 14), brassMat);
+      // Vintage front brass marker lanterns
+      for (const lx of [-0.94, 0.94]) {
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.135, 0.14, 14), brassMat);
         ring.rotation.x = Math.PI / 2;
-        ring.position.set(lx, FLOOR_Y + 0.34, zSign * 0.09);
+        ring.position.set(lx, FLOOR_Y + 0.36, zSign * 0.1);
         const dot = new THREE.Mesh(
-          new THREE.CircleGeometry(0.085, 14),
+          new THREE.CircleGeometry(0.09, 14),
           zSign > 0 ? lampWashiMat : tailGlowMat,
         );
-        dot.position.set(lx, FLOOR_Y + 0.34, zSign * 0.155);
+        dot.position.set(lx, FLOOR_Y + 0.36, zSign * 0.175);
         if (zSign < 0) dot.rotation.y = Math.PI;
         group.add(ring, dot);
       }
@@ -530,10 +575,81 @@ export function buildPaperTrain(tex: PaperTextures, prints: DiegeticPrints): Pap
       crane.add(body, wingL, wingR);
       car.add(crane);
 
-      // Fine etched brass-wire diamond pantograph on roof
+      // ---- FANCY INTERIOR DETAILS: Spinning Brass Ceiling Fans, Pleated Curtains, Luggage Rack & Sunbeams ----
+      // 1) Twin vintage brass ceiling fans spinning gently overhead
+      for (const fz of [-0.55, 2.35]) {
+        const fan = new THREE.Group();
+        fan.position.set(0, ROOF_Y + 0.06, fz);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.08, 12), brassMat);
+        fan.add(hub);
+        for (let b = 0; b < 4; b++) {
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.015, 0.09), walnutTrimMat);
+          blade.position.set(Math.cos((b * Math.PI) / 2) * 0.25, -0.02, Math.sin((b * Math.PI) / 2) * 0.25);
+          blade.rotation.y = -(b * Math.PI) / 2;
+          blade.rotation.x = 0.18;
+          fan.add(blade);
+        }
+        car.add(fan);
+        ceilingFans.push(fan);
+      }
+
+      // 2) Delicate pleated cream linen window valance curtains tucked cleanly at the seaward pillar edges
+      const curtainMat = new THREE.MeshStandardMaterial({
+        color: 0xf7efe0,
+        map: tex.paperAlbedo,
+        roughness: 0.92,
+      });
+      for (const pz of [-1.72, 0.12, 1.98, 3.55]) {
+        const drape = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.72, 0.16), curtainMat);
+        drape.position.set(-(CAR_W / 2 - 0.16), ROOF_Y - 0.38, pz);
+        car.add(drape);
+      }
+
+      // 3) Overhead brass luggage rack on seaward wall holding a miniature belted kraft suitcase
+      const rackBar = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 3.6, 8), brassMat);
+      rackBar.rotation.x = Math.PI / 2;
+      rackBar.position.set(-(CAR_W / 2 - 0.36), ROOF_Y - 0.06, 1.4);
+      car.add(rackBar);
+      for (const rz of [-0.2, 1.4, 3.0]) {
+        const brk = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, 0.04), brassMat);
+        brk.position.set(-(CAR_W / 2 - 0.24), ROOF_Y - 0.06, rz);
+        car.add(brk);
+      }
+      const suitcase = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.56), new THREE.MeshStandardMaterial({ color: 0x9b6b42, map: tex.paperAlbedo, roughness: 0.88 }));
+      suitcase.position.set(-(CAR_W / 2 - 0.26), ROOF_Y + 0.05, 1.65);
+      const strap1 = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.19, 0.04), walnutTrimMat);
+      strap1.position.set(-(CAR_W / 2 - 0.26), ROOF_Y + 0.05, 1.48);
+      const strap2 = strap1.clone();
+      strap2.position.z = 1.82;
+      car.add(suitcase, strap1, strap2);
+
+      // 4) Soft golden-hour diagonal sunlight shafts slanting across the balsa floorboards!
+      const sunShaftMat = new THREE.MeshBasicMaterial({
+        color: 0xffe4a8,
+        transparent: true,
+        opacity: 0.065,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+      });
+      for (const sz of [-0.8, 0.9]) {
+        const shaft = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.4), sunShaftMat);
+        shaft.position.set(-0.35, FLOOR_Y + 0.85, sz);
+        shaft.rotation.set(0.15, Math.PI / 2, 0.58);
+        car.add(shaft);
+      }
+
+      // Fine etched brass-wire diamond pantograph on roof with ceramic insulators
       const panto = new THREE.Group();
       panto.position.set(0, ROOF_Y + 0.58, -3.6);
       panto.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.07, 1.2), kraftUnder));
+      for (const ix of [-0.46, 0.46]) {
+        for (const iz of [-0.46, 0.46]) {
+          const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.14, 10), creamCard);
+          ins.position.set(ix, -0.06, iz);
+          panto.add(ins);
+        }
+      }
       for (const sx of [-0.42, 0.42]) {
         const l1 = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.9, 8), brassMat);
         l1.position.set(sx, 0.34, -0.22);
@@ -574,7 +690,7 @@ export function buildPaperTrain(tex: PaperTextures, prints: DiegeticPrints): Pap
   });
   const glowSprite = new THREE.Sprite(glowSpriteMat);
   glowSprite.scale.set(2.1, 2.1, 1);
-  glowSprite.position.set(0, ROOF_Y + 0.26, CAR_LEN / 2 + 0.32);
+  glowSprite.position.set(0, ROOF_Y + 0.32, CAR_LEN / 2 + 0.36);
   leadCar.add(glowSprite);
 
   const beamMat = new THREE.MeshBasicMaterial({
@@ -603,7 +719,7 @@ export function buildPaperTrain(tex: PaperTextures, prints: DiegeticPrints): Pap
     interiorLight.intensity = 0.85 + glow * 2.2;
     beamMat.opacity = Math.min(0.042, glow * 0.02);
     glowSpriteMat.opacity = Math.min(0.62, glow * 0.32);
-    lampWashiMat.emissiveIntensity = 0.38 + glow * 1.25;
+    lampWashiMat.emissiveIntensity = 0.42 + glow * 1.25;
     washiWindowMat.emissiveIntensity = 0.12 + glow * 1.2;
     washiWindowMat.opacity = 0.26 + Math.min(0.54, glow * 0.25);
   }
@@ -612,6 +728,7 @@ export function buildPaperTrain(tex: PaperTextures, prints: DiegeticPrints): Pap
     leadCar,
     rearCar,
     straps,
+    ceilingFans,
     nakazuriPivots,
     nakazuriMeshes,
     carriagePlaqueMesh,

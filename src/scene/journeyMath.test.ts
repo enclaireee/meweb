@@ -78,10 +78,10 @@ describe('Paper Coastal Line journey math & diegetic board geometry', () => {
     // Portrait exterior departure board zooms wider FOV so board stays legible
     sampleCameraRig(0, pos, fwd, right, up, anchors, 0, 0, 375 / 812, 0, pose);
     expect(pose.interiorBlend).toBe(0);
-    expect(pose.fov).toBeCloseTo(48, 1);
+    expect(pose.fov).toBeCloseTo(47, 1);
 
-    // Inside Lead Car at Viaduct stop
-    sampleCameraRig(0.34, pos, fwd, right, up, anchors, 0, 0, 16 / 10, 0, pose);
+    // Inside Lead Car at Viaduct stop (exact 2/6 snap stop)
+    sampleCameraRig(2 / 6, pos, fwd, right, up, anchors, 0, 0, 16 / 10, 0, pose);
     expect(pose.interiorBlend).toBeGreaterThan(0.9);
     expect(pose.fov).toBeGreaterThanOrEqual(55);
 

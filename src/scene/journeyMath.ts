@@ -59,35 +59,35 @@ export function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 /**
- * Continuous ~610-unit coastal paper-diorama railway spline:
- *  0.00-0.23: Elevated stacked-paper coastal headland overlooking pleated turquoise sea
- *  0.23-0.41: High arched cardstock viaduct over a sunlit contour valley
- *  0.41-0.59: Low balsa-wood Sea Crossing skimming over mirror sunset paper waves
- *  0.59-0.64: Stepped paper-mountain tunnel
- *  0.64-0.88: Blue-hour backlit washi Paper Lantern Village & Twilight Ridge
- *  0.88-1.00: Seaside Paper Terminal Station with glowing accordion lanterns
+ * Continuous ~620-unit coastal paper-diorama railway spline aligned cleanly with exact i/6 stops:
+ *  u 0.00-0.23 (Stops 0 & 1): Elevated coastal sakura headland overlooking pleated turquoise sea
+ *  u 0.23-0.39 (Stop 2, u=0.34): High arched cardstock viaduct over golden valley (Inside Carriage)
+ *  u 0.40-0.54 (Stop 3, u=0.49): Low balsa Sea Crossing over mirror vermilion sunset waves
+ *  u 0.55-0.60 (Mid 3->4): Layered paper-mountain tunnel
+ *  u 0.61-0.84 (Stops 4 & 5, u=0.635 & 0.783): Blue-hour Paper Lantern Village & Twilight Ridge
+ *  u 0.85-1.00 (Stop 6, u=0.93): Starry Seaside Terminal Station with glowing chochin lanterns
  */
 export function buildTrackPoints(): THREE.Vector3[] {
   return [
     new THREE.Vector3(-42, 9.2, 18),
-    new THREE.Vector3(-26, 8.8, -16),
-    new THREE.Vector3(-14, 8.2, -52),
-    new THREE.Vector3(-16, 7.8, -88),
-    new THREE.Vector3(-28, 10.6, -124), // Viaduct approach
-    new THREE.Vector3(-18, 12.2, -160), // Viaduct apex (Inside Carriage)
-    new THREE.Vector3(6, 10.0, -194),   // Descending toward sea
-    new THREE.Vector3(24, 3.2, -228),
-    new THREE.Vector3(34, 0.72, -264),  // Sea Crossing entry
-    new THREE.Vector3(30, 0.70, -304),  // Sea Crossing gallery pier
-    new THREE.Vector3(18, 0.76, -342),  // Sea Crossing exit
-    new THREE.Vector3(2, 3.4, -376),    // Paper Tunnel entry
-    new THREE.Vector3(-12, 4.0, -408),  // Paper Tunnel exit
-    new THREE.Vector3(-24, 5.5, -442),  // Paper Lantern Village plaza
-    new THREE.Vector3(-16, 8.6, -478),  // Rising to Twilight Ridge
-    new THREE.Vector3(4, 9.6, -514),    // Twilight Timetable Overlook
-    new THREE.Vector3(16, 7.2, -548),   // Terminal approach
-    new THREE.Vector3(18, 6.0, -582),   // Seaside Terminal Station
-    new THREE.Vector3(18, 6.0, -610),   // Buffer stop
+    new THREE.Vector3(-26, 8.8, -16),   // Stop 0 Departure Bluff (u ~ 0.045)
+    new THREE.Vector3(-12, 8.2, -52),
+    new THREE.Vector3(-10, 7.6, -88),   // Stop 1 The Coast (u ~ 0.19)
+    new THREE.Vector3(-24, 10.6, -124), // Viaduct approach
+    new THREE.Vector3(-16, 12.2, -160), // Stop 2 Viaduct apex / Inside Carriage (u ~ 0.34)
+    new THREE.Vector3(10, 8.8, -196),   // Descending toward sea
+    new THREE.Vector3(30, 1.4, -234),   // Sea Crossing entry
+    new THREE.Vector3(34, 0.72, -272),  // Stop 3 Sea Crossing Gallery (u ~ 0.49)
+    new THREE.Vector3(24, 0.78, -310),  // Sea Crossing exit
+    new THREE.Vector3(6, 3.2, -346),    // Paper Tunnel entry (u ~ 0.56)
+    new THREE.Vector3(-10, 4.2, -380),  // Paper Tunnel exit (u ~ 0.60)
+    new THREE.Vector3(-22, 5.4, -414),  // Stop 4 Paper Lantern Village (u ~ 0.635)
+    new THREE.Vector3(-20, 7.2, -450),  // Village upper lane
+    new THREE.Vector3(-4, 9.2, -486),   // Stop 5 Twilight Ridge Overlook (u ~ 0.783)
+    new THREE.Vector3(10, 8.4, -522),   // Descending to coast
+    new THREE.Vector3(18, 6.4, -558),   // Terminal approach
+    new THREE.Vector3(18, 6.0, -592),   // Stop 6 Seaside Terminal Station (u ~ 0.93)
+    new THREE.Vector3(18, 6.0, -622),   // Buffer stop
   ];
 }
 
@@ -127,28 +127,28 @@ type BoardPlacementSpec = {
   lateral: number;
   /** Vertical center above track rail height. */
   elevY: number;
-  /** Yaw turn (radians) toward camera on the seaward side. */
+  /** Yaw turn (radians) toward oncoming coastal camera so vista opens gracefully on screen-left. */
   yawBias: number;
 };
 
 const EXTERIOR_BOARD_SPECS: BoardPlacementSpec[] = [
-  // Stop 0: Departure Bluff Archival Monument (stands grounded on sunlit coastal headland ahead of train)
-  { stopId: 'departure', stopIndex: 0, t: 0.0, width: 5.9, height: 3.55, alongTrack: 9.0, lateral: -4.5, elevY: 2.95, yawBias: 0.34 },
-  // Stop 1: Cliffside About Story Board (grounded along the coastal bend)
-  { stopId: 'coast', stopIndex: 1, t: 0.16, width: 5.3, height: 4.1, alongTrack: 8.8, lateral: -4.5, elevY: 2.95, yawBias: 0.32 },
-  // Stop 3: Sea Crossing Selected Work Pier Gallery (on a balsa viewing pier alongside the sunset trestle)
-  { stopId: 'sea-crossing', stopIndex: 3, t: 0.53, width: 6.1, height: 4.55, alongTrack: 9.2, lateral: -5.0, elevY: 2.9, yawBias: 0.32 },
-  // Stop 4: Paper Lantern Village Backlit Shoji Board (Leadership & Awards)
-  { stopId: 'cedar-town', stopIndex: 4, t: 0.71, width: 5.9, height: 4.18, alongTrack: 9.0, lateral: -4.8, elevY: 2.95, yawBias: 0.32 },
-  // Stop 5: Twilight Ridge Station Timetable Pavilion (Skills & Education)
-  { stopId: 'overlook', stopIndex: 5, t: 0.86, width: 5.6, height: 4.1, alongTrack: 8.8, lateral: -4.7, elevY: 2.95, yawBias: 0.32 },
-  // Stop 6: Night Terminal Station Illuminated Dispatch Window (Contact)
-  { stopId: 'terminal', stopIndex: 6, t: 1.0, width: 5.6, height: 3.92, alongTrack: 8.8, lateral: -4.7, elevY: 2.95, yawBias: 0.34 },
+  // Stop 0: Departure Bluff Archival Monument
+  { stopId: 'departure', stopIndex: 0, t: STOPS[0]!.at, width: 5.8, height: 3.65, alongTrack: 9.2, lateral: -4.4, elevY: 2.9, yawBias: 0.44 },
+  // Stop 1: Cliffside About Story Board
+  { stopId: 'coast', stopIndex: 1, t: STOPS[1]!.at, width: 5.4, height: 4.15, alongTrack: 9.0, lateral: -4.4, elevY: 2.95, yawBias: 0.42 },
+  // Stop 3: Sea Crossing Selected Work Pier Gallery
+  { stopId: 'sea-crossing', stopIndex: 3, t: STOPS[3]!.at, width: 6.1, height: 4.55, alongTrack: 9.4, lateral: -4.9, elevY: 2.9, yawBias: 0.40 },
+  // Stop 4: Paper Lantern Village Backlit Shoji Board
+  { stopId: 'cedar-town', stopIndex: 4, t: STOPS[4]!.at, width: 6.0, height: 4.3, alongTrack: 9.2, lateral: -4.7, elevY: 2.95, yawBias: 0.42 },
+  // Stop 5: Twilight Ridge Station Timetable Pavilion
+  { stopId: 'overlook', stopIndex: 5, t: STOPS[5]!.at, width: 5.7, height: 4.2, alongTrack: 9.0, lateral: -4.6, elevY: 2.95, yawBias: 0.42 },
+  // Stop 6: Night Terminal Station Illuminated Dispatch Window
+  { stopId: 'terminal', stopIndex: 6, t: STOPS[6]!.at, width: 5.7, height: 4.05, alongTrack: 9.0, lateral: -4.7, elevY: 2.95, yawBias: 0.44 },
 ];
 
 /**
  * Computes exact deterministic world-space anchors for every standing exterior paper board
- * so both `buildPaperWorld` and `sampleCameraRig` share one exact geometric truth.
+ * so WebGL frames, Retina CSS3D planes, and the camera rig share one exact geometric truth.
  */
 export function computeBoardAnchors(curve: THREE.CatmullRomCurve3): Map<StopId, BoardAnchor> {
   const up = new THREE.Vector3(0, 1, 0);
@@ -168,7 +168,7 @@ export function computeBoardAnchors(curve: THREE.CatmullRomCurve3): Map<StopId, 
       .addScaledVector(trackRight, spec.lateral);
     center.y = p.y + spec.elevY;
 
-    // Face outward toward the seaward oncoming camera (+trackRight rotated slightly forward toward +tan)
+    // Face outward toward the seaward oncoming camera (+trackRight rotated gracefully toward +tan)
     const normal = trackRight
       .clone()
       .applyAxisAngle(up, spec.yawBias)
@@ -220,39 +220,39 @@ const ATMO_KEYS: AtmoKeyframe[] = [
   // 0.00: Sunlit Archival Paper Afternoon (Departure & Coast)
   {
     t: 0.0,
-    skyTop: 0x2b6fa8,
-    skyMid: 0x7ab4db,
-    skyHorizon: 0xf4eddc,
-    fogColor: 0xece5d4,
-    fogDensity: 0.0024,
+    skyTop: 0x2668a4,
+    skyMid: 0x76b4dc,
+    skyHorizon: 0xf7efe0,
+    fogColor: 0xeee7d8,
+    fogDensity: 0.0021,
     sunDir: [0.62, 0.56, -0.55],
     sunColor: 0xfff5dc,
-    sunIntensity: 2.35,
+    sunIntensity: 2.4,
     ambientColor: 0xb7d4ec,
-    ambientIntensity: 0.78,
-    hemiSky: 0x9fd0f2,
+    ambientIntensity: 0.8,
+    hemiSky: 0xa2d4f4,
     hemiGround: 0x677c58,
-    waterDeep: 0x20688c,
-    waterShallow: 0x4ca6b3,
+    waterDeep: 0x1c668c,
+    waterShallow: 0x49aab8,
     waterSpec: 0xfff4d4,
-    cloudLight: 0xfcf8ee,
+    cloudLight: 0xfdf9f0,
     cloudShadow: 0x9eb8d2,
     starOpacity: 0,
     lampIntensity: 0.0,
   },
-  // 0.28: Honey-Warm Golden Afternoon (Inside Carriage over Arched Paper Viaduct)
+  // 0.30: Honey-Warm Golden Afternoon (Inside Carriage over Arched Paper Viaduct)
   {
-    t: 0.30,
+    t: 0.32,
     skyTop: 0x356299,
     skyMid: 0x8eaac4,
-    skyHorizon: 0xf7dec0,
+    skyHorizon: 0xf8dec0,
     fogColor: 0xf0d7b8,
-    fogDensity: 0.0026,
+    fogDensity: 0.0024,
     sunDir: [0.76, 0.34, -0.55],
     sunColor: 0xffd79e,
-    sunIntensity: 2.4,
+    sunIntensity: 2.42,
     ambientColor: 0xd9c2a8,
-    ambientIntensity: 0.72,
+    ambientIntensity: 0.74,
     hemiSky: 0xd6d3e0,
     hemiGround: 0x6b6748,
     waterDeep: 0x235b82,
@@ -263,42 +263,42 @@ const ATMO_KEYS: AtmoKeyframe[] = [
     starOpacity: 0,
     lampIntensity: 0.25,
   },
-  // 0.52: Vermilion & Apricot Sunset (Paper Sea Crossing)
+  // 0.50: Vermilion & Apricot Sunset (Paper Sea Crossing)
   {
-    t: 0.52,
-    skyTop: 0x2e4072,
-    skyMid: 0xc26e68,
-    skyHorizon: 0xf7ae6b,
+    t: 0.50,
+    skyTop: 0x2c3c72,
+    skyMid: 0xc66b64,
+    skyHorizon: 0xf9b06b,
     fogColor: 0xeba16e,
-    fogDensity: 0.003,
+    fogDensity: 0.0027,
     sunDir: [0.85, 0.16, -0.5],
     sunColor: 0xffab62,
-    sunIntensity: 2.25,
+    sunIntensity: 2.3,
     ambientColor: 0xc48a78,
-    ambientIntensity: 0.68,
+    ambientIntensity: 0.7,
     hemiSky: 0xf5a978,
     hemiGround: 0x46343e,
     waterDeep: 0x313e66,
-    waterShallow: 0xc4725a,
+    waterShallow: 0xc8725a,
     waterSpec: 0xffcb78,
-    cloudLight: 0xffd59c,
+    cloudLight: 0xffd8a2,
     cloudShadow: 0x695070,
-    starOpacity: 0.1,
-    lampIntensity: 0.9,
+    starOpacity: 0.12,
+    lampIntensity: 1.0,
   },
-  // 0.72: Cobalt Blue Hour (Backlit Paper Lantern Village)
+  // 0.67: Cobalt Blue Hour (Backlit Paper Lantern Village)
   {
-    t: 0.72,
+    t: 0.67,
     skyTop: 0x0e1b3b,
-    skyMid: 0x243e70,
-    skyHorizon: 0x6e597a,
-    fogColor: 0x243559,
-    fogDensity: 0.0035,
+    skyMid: 0x223b6e,
+    skyHorizon: 0x685478,
+    fogColor: 0x203256,
+    fogDensity: 0.0031,
     sunDir: [0.82, 0.06, -0.56],
     sunColor: 0x8ea9dc,
-    sunIntensity: 0.92,
+    sunIntensity: 0.95,
     ambientColor: 0x465e8c,
-    ambientIntensity: 0.62,
+    ambientIntensity: 0.65,
     hemiSky: 0x4b689c,
     hemiGround: 0x1d2638,
     waterDeep: 0x102040,
@@ -306,8 +306,8 @@ const ATMO_KEYS: AtmoKeyframe[] = [
     waterSpec: 0xf0b878,
     cloudLight: 0x637398,
     cloudShadow: 0x212c47,
-    starOpacity: 0.68,
-    lampIntensity: 1.75,
+    starOpacity: 0.72,
+    lampIntensity: 1.85,
   },
   // 1.00: Warm Starry Indigo Night (Seaside Paper Terminal)
   {
@@ -316,12 +316,12 @@ const ATMO_KEYS: AtmoKeyframe[] = [
     skyMid: 0x14264a,
     skyHorizon: 0x284066,
     fogColor: 0x162642,
-    fogDensity: 0.0036,
+    fogDensity: 0.0032,
     sunDir: [0.46, 0.48, -0.74],
     sunColor: 0xaac4eb,
-    sunIntensity: 0.85,
+    sunIntensity: 0.9,
     ambientColor: 0x364d75,
-    ambientIntensity: 0.58,
+    ambientIntensity: 0.62,
     hemiSky: 0x35507d,
     hemiGround: 0x141c2c,
     waterDeep: 0x0a162e,
@@ -330,7 +330,7 @@ const ATMO_KEYS: AtmoKeyframe[] = [
     cloudLight: 0x36496b,
     cloudShadow: 0x141f38,
     starOpacity: 1.0,
-    lampIntensity: 2.3,
+    lampIntensity: 2.35,
   },
 ];
 
@@ -351,12 +351,12 @@ export function createAtmosphereState(): AtmosphereState {
     skyMid: new THREE.Color(),
     skyHorizon: new THREE.Color(),
     fogColor: new THREE.Color(),
-    fogDensity: 0.0024,
+    fogDensity: 0.0021,
     sunDir: new THREE.Vector3(0.62, 0.56, -0.55),
     sunColor: new THREE.Color(),
-    sunIntensity: 2.3,
+    sunIntensity: 2.35,
     ambientColor: new THREE.Color(),
-    ambientIntensity: 0.78,
+    ambientIntensity: 0.8,
     hemiSky: new THREE.Color(),
     hemiGround: new THREE.Color(),
     waterDeep: new THREE.Color(),
@@ -401,7 +401,7 @@ export function sampleAtmosphere(t: number, out: AtmosphereState): AtmosphereSta
   lerpHex(a.cloudShadow, b.cloudShadow, k, out.cloudShadow);
   out.starOpacity = a.starOpacity + (b.starOpacity - a.starOpacity) * k;
   out.lampIntensity = a.lampIntensity + (b.lampIntensity - a.lampIntensity) * k;
-  out.tone = ct < 0.28 ? 'day' : ct < 0.62 ? 'dusk' : 'night';
+  out.tone = ct < 0.28 ? 'day' : ct < 0.58 ? 'dusk' : 'night';
   return out;
 }
 
@@ -414,7 +414,10 @@ export function createCameraPose(): CameraPose {
   };
 }
 
-/** Compute exact stop camera pose framing BOTH a standing exterior board AND the nearby paper train. */
+/**
+ * Computes exact stop camera pose framing BOTH a sweeping miniature diorama vista (left ~48%)
+ * AND the grounded wooden signboard with razor-sharp Retina CSS3D text (right ~48%).
+ */
 function exteriorBoardCamera(
   anchor: BoardAnchor,
   aspect: number,
@@ -422,36 +425,36 @@ function exteriorBoardCamera(
   outLook: THREE.Vector3,
 ): number {
   const portrait = aspect < 0.92;
-  const fov = portrait ? 48 : 42;
+  const fov = portrait ? 47 : 42;
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(fov * 0.5));
 
   if (portrait) {
-    // Portrait phone: board centered cleanly (~90% width) with unobstructed sightline & sky above
-    const dWidth = (anchor.width * 1.12) / (2 * tanHalf * Math.max(0.38, aspect));
-    const dHeight = (anchor.height * 1.55) / (2 * tanHalf);
+    // Portrait phone / narrow tablet: board fills ~92% width dead-center with sky, landmarks & track above/below
+    const dWidth = (anchor.width * 1.1) / (2 * tanHalf * Math.max(0.38, aspect));
+    const dHeight = (anchor.height * 1.48) / (2 * tanHalf);
     const d = Math.max(dWidth, dHeight);
     outPos
       .copy(anchor.center)
       .addScaledVector(anchor.normal, d)
-      .addScaledVector(anchor.up, anchor.height * 0.12);
+      .addScaledVector(anchor.up, anchor.height * 0.1);
     outLook
       .copy(anchor.center)
-      .addScaledVector(anchor.up, anchor.height * 0.14);
+      .addScaledVector(anchor.up, anchor.height * 0.1);
   } else {
-    // Desktop / tablet landscape: oncoming 2-car paper train & coastline on left ~46%, crisp standing board on right ~52%
+    // Desktop landscape: sweeping 3/4 miniature train & landmark diorama on left, crisp standing board on right with clean right margin
     const dHeight = (anchor.height * 1.44) / (2 * tanHalf);
-    const dWidth = (anchor.width * 1.94) / (2 * tanHalf * Math.max(1.0, aspect));
+    const dWidth = (anchor.width * 2.04) / (2 * tanHalf * Math.max(1.0, aspect));
     const d = Math.max(dHeight, dWidth);
-    const shiftLeft = anchor.width * 0.44;
+    const shiftLeft = anchor.width * 0.40;
     outPos
       .copy(anchor.center)
       .addScaledVector(anchor.normal, d)
       .addScaledVector(anchor.right, -shiftLeft)
-      .addScaledVector(anchor.up, 0.38);
+      .addScaledVector(anchor.up, 0.56);
     outLook
       .copy(anchor.center)
-      .addScaledVector(anchor.right, -shiftLeft * 0.92)
-      .addScaledVector(anchor.up, -0.06);
+      .addScaledVector(anchor.right, -shiftLeft * 0.94)
+      .addScaledVector(anchor.up, -0.02);
   }
   return fov;
 }
@@ -474,20 +477,37 @@ type RigWaypoint = {
 };
 
 const WAYPOINTS: RigWaypoint[] = [
-  { t: 0.0, kind: 'board', stopId: 'departure' },
-  { t: 0.08, kind: 'chase', pos: [14.5, 4.6, 10.5], look: [-2.0, 1.8, -2.5], fov: 44 },
-  { t: 0.16, kind: 'board', stopId: 'coast' },
-  { t: 0.25, kind: 'chase', pos: [6.8, 2.5, 2.2], look: [0.0, 1.8, 3.5], fov: 48 },
-  { t: 0.34, kind: 'interior' }, // Inside Lead Car reading hanging Nakazuri + Carriage Wall Plaque!
-  { t: 0.43, kind: 'chase', pos: [11.5, 3.0, 7.5], look: [-1.2, 1.5, -1.5], fov: 45 },
-  { t: 0.53, kind: 'board', stopId: 'sea-crossing' },
-  { t: 0.62, kind: 'chase', pos: [2.2, 3.6, -9.8], look: [0.0, 1.8, 12.0], fov: 50 }, // Through Paper Tunnel!
-  { t: 0.71, kind: 'board', stopId: 'cedar-town' },
-  { t: 0.79, kind: 'chase', pos: [13.0, 5.2, 7.5], look: [-2.2, 2.2, -2.0], fov: 45 },
-  { t: 0.86, kind: 'board', stopId: 'overlook' },
-  { t: 0.93, kind: 'chase', pos: [12.0, 3.8, 9.0], look: [-1.5, 1.9, -1.5], fov: 44 },
-  { t: 1.0, kind: 'board', stopId: 'terminal' },
+  { t: 0 / 6, kind: 'board', stopId: 'departure' },
+  { t: 0.5 / 6, kind: 'chase', pos: [15.0, 5.0, 11.0], look: [-2.0, 2.0, -2.5], fov: 44 },
+  { t: 1 / 6, kind: 'board', stopId: 'coast' },
+  { t: 1.5 / 6, kind: 'chase', pos: [7.2, 2.6, 2.4], look: [0.0, 1.8, 3.5], fov: 48 },
+  { t: 2 / 6, kind: 'interior' }, // Inside Lead Car reading hanging Nakazuri + Carriage Wall Plaque!
+  { t: 2.5 / 6, kind: 'chase', pos: [12.5, 3.2, 8.0], look: [-1.2, 1.5, -1.5], fov: 45 },
+  { t: 3 / 6, kind: 'board', stopId: 'sea-crossing' },
+  { t: 3.5 / 6, kind: 'chase', pos: [2.2, 3.5, -9.8], look: [0.0, 1.8, 12.0], fov: 50 }, // Through Paper Tunnel!
+  { t: 4 / 6, kind: 'board', stopId: 'cedar-town' },
+  { t: 4.5 / 6, kind: 'chase', pos: [13.5, 5.4, 8.0], look: [-2.2, 2.2, -2.0], fov: 45 },
+  { t: 5 / 6, kind: 'board', stopId: 'overlook' },
+  { t: 5.5 / 6, kind: 'chase', pos: [12.5, 4.0, 9.2], look: [-1.5, 1.9, -1.5], fov: 44 },
+  { t: 6 / 6, kind: 'board', stopId: 'terminal' },
 ];
+
+/**
+ * Adds a gentle dwell plateau (±0.014) around each exact i/6 stop so tiny scroll nudges keep
+ * the showcase framing locked dead-center on the text & diorama.
+ */
+function applyStopDwell(t: number): number {
+  const ct = clamp01(t);
+  const seg = ct * 6;
+  const idx = Math.min(5, Math.floor(seg));
+  const local = seg - idx;
+  const dwell = 0.08;
+  let remapped: number;
+  if (local <= dwell) remapped = 0;
+  else if (local >= 1 - dwell) remapped = 1;
+  else remapped = (local - dwell) / (1 - 2 * dwell);
+  return (idx + remapped) / 6;
+}
 
 /**
  * Evaluates exact world-space camera position, lookAt, FOV, and interiorBlend
@@ -506,17 +526,15 @@ export function sampleCameraRig(
   forceInterior: number,
   out: CameraPose,
 ): CameraPose {
-  const ct = clamp01(t);
+  const ct = applyStopDwell(t);
   const portrait = aspect < 0.92;
 
   const evalInterior = (pOut: THREE.Vector3, lOut: THREE.Vector3): number => {
-    // Seat 4A interior view: framed Carriage Plaque cleanly on screen-left (inland wall),
-    // swaying overhead Nakazuri placards above, and open golden-hour viaduct window on screen-right!
-    const px = portrait ? 0.12 : 0.48;
-    const py = portrait ? 1.82 : 1.84;
-    const pz = portrait ? -2.25 : -1.95;
+    const px = portrait ? 0.08 : 0.48;
+    const py = portrait ? 1.80 : 1.84;
+    const pz = portrait ? -2.28 : -1.95;
     const lx = portrait ? -0.18 : 0.16;
-    const ly = portrait ? 1.88 : 1.88;
+    const ly = portrait ? 1.85 : 1.88;
     const lz = portrait ? 1.6 : 1.75;
 
     pOut
@@ -588,11 +606,11 @@ export function sampleCameraRig(
     interior = Math.max(interior, fi);
   }
 
-  // Subtle interactive diorama parallax (gentle enough that clickable 3D board stamps stay steady!)
-  const swayScale = interior > 0.5 ? 0.22 : 0.45;
+  // Subtle interactive diorama parallax (gentle enough that Retina CSS3D text stays rock steady!)
+  const swayScale = interior > 0.5 ? 0.16 : 0.34;
   out.position
     .addScaledVector(trainRight, pointerX * swayScale)
-    .addScaledVector(trainUp, -pointerY * swayScale * 0.55);
+    .addScaledVector(trainUp, -pointerY * swayScale * 0.5);
 
   out.fov = fov;
   out.interiorBlend = interior;

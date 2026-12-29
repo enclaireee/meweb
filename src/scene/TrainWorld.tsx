@@ -1,8 +1,16 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import * as THREE from 'three';
+import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
 import { STOPS, type Lang, type ProjectGroup, type StopId } from '../content';
+import {
+  BOARD_CSS_DIMS,
+  renderDiegeticBoard,
+  type BoardDomKey,
+  type DiegeticBoardsProps,
+} from '../components/DiegeticBoards';
 import {
   computeBoardAnchors,
   createAtmosphereState,
@@ -16,23 +24,9 @@ import {
 } from './journeyMath';
 import { createPaperTextures } from './paperTextures';
 import { createPaperOceanMaterial, createPaperSkyMaterial } from './paperShaders';
-import {
-  createDiegeticPrints,
-  type HotspotAction,
-  type PlateKey,
-} from './paperPrints';
+import { createDiegeticPrints, type PlateKey } from './paperPrints';
 import { buildPaperTrain } from './buildPaperTrain';
 import { buildPaperWorld } from './buildPaperWorld';
-
-function plateForHotspotId(id: string | null): PlateKey | null {
-  if (!id) return null;
-  if (id.startsWith('dep-')) return 'departureSign';
-  if (id.startsWith('role-')) return 'carriagePlaque';
-  if (id.startsWith('proj-')) return 'projectsBoard';
-  if (id.startsWith('lead-')) return 'villageBoard';
-  if (id.startsWith('term-')) return 'terminalBoard';
-  return null;
-}
 
 export type WorldFrameEvent = {
   stopIndex: number;
@@ -41,43 +35,36 @@ export type WorldFrameEvent = {
   progress: number;
 };
 
-export type ActiveHotspotItem = {
-  id: string;
-  label: string;
-  action: HotspotAction;
-  /** Either a board plateKey or 'nakazuri' for hanging carriage placards. */
-  sourceKey: PlateKey | 'nakazuri';
-  nakazuriIdx?: number;
-  u0: number;
-  v0: number;
-  u1: number;
-  v1: number;
-};
-
-type TrainWorldProps = {
-  lang: Lang;
-  selectedRoleIdx: number;
-  activeGroup: 'all' | ProjectGroup;
-  copiedEmail: boolean;
+type TrainWorldProps = DiegeticBoardsProps & {
   forceInside: boolean;
-  /** Externally hovered/focused hotspot ID (from keyboard focus or projected overlay). */
-  externalHoveredId: string | null;
   onStateChange: (ev: WorldFrameEvent) => void;
-  onHotspotsChange: (items: ActiveHotspotItem[]) => void;
-  onHotspotAction: (action: HotspotAction) => void;
   progressBarRef: React.RefObject<HTMLDivElement | null>;
-  hotspotElsRef: React.RefObject<Map<string, HTMLElement>>;
 };
 
-const STOP_TO_PLATE: Record<StopId, PlateKey | null> = {
-  departure: 'departureSign',
-  coast: 'aboutBoard',
-  viaduct: 'carriagePlaque',
-  'sea-crossing': 'projectsBoard',
-  'cedar-town': 'villageBoard',
-  overlook: 'timetableBoard',
-  terminal: 'terminalBoard',
-};
+const CSS_SCALE = 150;
+
+const ALL_BOARD_KEYS: BoardDomKey[] = [
+  'departureSign',
+  'aboutBoard',
+  'carriagePlaque',
+  'projectsBoard',
+  'villageBoard',
+  'timetableBoard',
+  'terminalBoard',
+  'nakazuri-0',
+  'nakazuri-1',
+  'nakazuri-2',
+  'nakazuri-3',
+];
+
+const EXTERIOR_STOP_MAP: { key: PlateKey; stopId: StopId; stopIndex: number }[] = [
+  { key: 'departureSign', stopId: 'departure', stopIndex: 0 },
+  { key: 'aboutBoard', stopId: 'coast', stopIndex: 1 },
+  { key: 'projectsBoard', stopId: 'sea-crossing', stopIndex: 3 },
+  { key: 'villageBoard', stopId: 'cedar-town', stopIndex: 4 },
+  { key: 'timetableBoard', stopId: 'overlook', stopIndex: 5 },
+  { key: 'terminalBoard', stopId: 'terminal', stopIndex: 6 },
+];
 
 /**
  * Generates a warm soft-box diorama studio PMREM environment so matte 300gsm paper,
@@ -129,23 +116,32 @@ export function TrainWorld({
   activeGroup,
   copiedEmail,
   forceInside,
-  externalHoveredId,
+  onJumpStop,
+  onSelectRole,
+  onSetGroup,
+  onOpenProject,
+  onCopyEmail,
   onStateChange,
-  onHotspotsChange,
-  onHotspotAction,
   progressBarRef,
-  hotspotElsRef,
 }: TrainWorldProps) {
-  const hostRef = useRef<HTMLDivElement>(null);
+  const webglHostRef = useRef<HTMLDivElement>(null);
+  const cssHostRef = useRef<HTMLDivElement>(null);
+  const [portalNodes, setPortalNodes] = useState<Record<BoardDomKey, HTMLDivElement> | null>(null);
 
-  const stateRef = useRef({
+  const stateRef = useRef<{
+    lang: Lang;
+    selectedRoleIdx: number;
+    activeGroup: 'all' | ProjectGroup;
+    copiedEmail: boolean;
+    forceInside: boolean;
+  }>({
     lang,
     selectedRoleIdx,
     activeGroup,
     copiedEmail,
     forceInside,
-    externalHoveredId,
   });
+
   const dirtyRef = useRef<{ all: boolean; plates: Set<PlateKey | 'nakazuri'> }>({
     all: false,
     plates: new Set(),
@@ -166,34 +162,25 @@ export function TrainWorld({
       if (prev.copiedEmail !== copiedEmail) {
         dirtyRef.current.plates.add('terminalBoard');
       }
-      if (prev.externalHoveredId !== externalHoveredId) {
-        const p1 = plateForHotspotId(prev.externalHoveredId);
-        const p2 = plateForHotspotId(externalHoveredId);
-        if (p1) dirtyRef.current.plates.add(p1);
-        if (p2) dirtyRef.current.plates.add(p2);
-      }
     }
-    stateRef.current = {
-      lang,
-      selectedRoleIdx,
-      activeGroup,
-      copiedEmail,
-      forceInside,
-      externalHoveredId,
-    };
-  }, [lang, selectedRoleIdx, activeGroup, copiedEmail, forceInside, externalHoveredId]);
+    stateRef.current = { lang, selectedRoleIdx, activeGroup, copiedEmail, forceInside };
+  }, [lang, selectedRoleIdx, activeGroup, copiedEmail, forceInside]);
 
-  const callbacksRef = useRef({ onStateChange, onHotspotsChange, onHotspotAction });
+  const onStateChangeRef = useRef(onStateChange);
   useEffect(() => {
-    callbacksRef.current = { onStateChange, onHotspotsChange, onHotspotAction };
-  }, [onStateChange, onHotspotsChange, onHotspotAction]);
+    onStateChangeRef.current = onStateChange;
+  }, [onStateChange]);
 
   useEffect(() => {
-    const container = hostRef.current;
-    if (!container) return;
+    const container = webglHostRef.current;
+    const cssContainer = cssHostRef.current;
+    if (!container || !cssContainer) return;
 
     let renderer: THREE.WebGLRenderer;
     const isTouch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const initW = container.clientWidth || window.innerWidth;
+    const initH = Math.max(1, container.clientHeight || window.innerHeight);
+
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isTouch,
@@ -201,10 +188,7 @@ export function TrainWorld({
         alpha: false,
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2));
-      renderer.setSize(
-        container.clientWidth || window.innerWidth,
-        container.clientHeight || window.innerHeight,
-      );
+      renderer.setSize(initW, initH);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.04;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -215,49 +199,51 @@ export function TrainWorld({
       return;
     }
 
+    // ---- Synchronized Retina CSS3DRenderer for 100% vector-sharp diegetic typography inside 3D wooden frames ----
+    const cssRenderer = new CSS3DRenderer();
+    cssRenderer.setSize(initW, initH);
+    cssRenderer.domElement.style.position = 'absolute';
+    cssRenderer.domElement.style.inset = '0';
+    cssRenderer.domElement.style.pointerEvents = 'none';
+    cssContainer.appendChild(cssRenderer.domElement);
+
     const scene = new THREE.Scene();
+    const cssScene = new THREE.Scene();
     const envTex = createDioramaStudioEnv(renderer);
     scene.environment = envTex;
-    scene.environmentIntensity = 0.58;
+    scene.environmentIntensity = 0.6;
 
-    const fog = new THREE.FogExp2(0xece5d4, 0.0022);
+    const fog = new THREE.FogExp2(0xeee7d8, 0.0021);
     scene.fog = fog;
 
-    const camera = new THREE.PerspectiveCamera(
+    const camera = new THREE.PerspectiveCamera(42, initW / initH, 0.12, 1150);
+    const cssCamera = new THREE.PerspectiveCamera(
       42,
-      (container.clientWidth || window.innerWidth) /
-        Math.max(1, container.clientHeight || window.innerHeight),
-      0.12,
-      1150,
+      initW / initH,
+      0.12 * CSS_SCALE,
+      1150 * CSS_SCALE,
     );
 
-    // ---- Paper-Craft Textures & High-DPI Archival Printed Boards ----
+    // ---- Paper-Craft Textures & WebGL Transit Backing Prints ----
     const textures = createPaperTextures();
     const prints = createDiegeticPrints(renderer.capabilities.getMaxAnisotropy());
-    const initialDrawOpts = () => ({
+    const drawOpts = () => ({
       lang: stateRef.current.lang,
       selectedRoleIdx: stateRef.current.selectedRoleIdx,
       activeGroup: stateRef.current.activeGroup,
       copiedEmail: stateRef.current.copiedEmail,
-      hoveredId: rayHoveredId ?? stateRef.current.externalHoveredId,
+      hoveredId: null,
     });
+    prints.redrawAll(drawOpts());
 
-    let rayHoveredId: string | null = null;
-    let rayHoveredPlate: PlateKey | null = null;
-
-    prints.redrawAll(initialDrawOpts());
-
-    // Redraw all 3D printed paper boards once Google Fonts (Newsreader + Plus Jakarta Sans) finish loading!
     let disposed = false;
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        if (!disposed) {
-          dirtyRef.current.all = true;
-        }
+        if (!disposed) dirtyRef.current.all = true;
       });
     }
 
-    // ---- Watercolor-on-Cotton Sky Dome & Pleated Paper Ocean ----
+    // ---- Sky Dome & Pleated Paper Ocean ----
     const skyMat = createPaperSkyMaterial();
     const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(680, 28, 20), skyMat);
     scene.add(skyMesh);
@@ -269,7 +255,7 @@ export function TrainWorld({
     scene.add(waterMesh);
 
     // ---- Warm Tabletop Diorama Directional Sun + Soft Hemisphere Fill ----
-    const sunLight = new THREE.DirectionalLight(0xfff5dc, 2.35);
+    const sunLight = new THREE.DirectionalLight(0xfff5dc, 2.4);
     sunLight.castShadow = true;
     const shadowSize = isTouch ? 1024 : 2048;
     sunLight.shadow.mapSize.set(shadowSize, shadowSize);
@@ -285,10 +271,10 @@ export function TrainWorld({
     scene.add(sunLight);
     scene.add(sunLight.target);
 
-    const hemiLight = new THREE.HemisphereLight(0x9fd0f2, 0x677c58, 0.78);
+    const hemiLight = new THREE.HemisphereLight(0xa2d4f4, 0x677c58, 0.8);
     scene.add(hemiLight);
 
-    // ---- Shared Spline, Board Anchors, Paper World & 2-Car Paper Train ----
+    // ---- Shared Spline, Board Anchors, Fancy Paper World & Detailed 2-Car Paper Train ----
     const curve = createTrackCurve();
     const anchors = computeBoardAnchors(curve);
     const world = buildPaperWorld(curve, anchors, textures, prints);
@@ -297,68 +283,45 @@ export function TrainWorld({
     const train = buildPaperTrain(textures, prints);
     scene.add(train.leadCar, train.rearCar);
 
-    // Lookup map for all 3D interactive meshes + plane dimensions for screen projection
-    const plateMeshMap = new Map<PlateKey, { mesh: THREE.Mesh; w: number; h: number }>();
-    for (const [key, mesh] of world.boardMeshes.entries()) {
-      const geo = mesh.geometry as THREE.PlaneGeometry;
-      const params = geo.parameters;
-      plateMeshMap.set(key as PlateKey, { mesh, w: params.width, h: params.height });
-    }
-    const plaqueParams = (train.carriagePlaqueMesh.geometry as THREE.PlaneGeometry).parameters;
-    plateMeshMap.set('carriagePlaque', {
-      mesh: train.carriagePlaqueMesh,
-      w: plaqueParams.width,
-      h: plaqueParams.height,
-    });
+    // ---- Allocate 11 CSS3DObject Retina Board Mounts locked to their 3D WebGL board face meshes ----
+    const mounts = {} as Record<BoardDomKey, HTMLDivElement>;
+    const cssObjects = new Map<BoardDomKey, { obj: CSS3DObject; el: HTMLDivElement; worldW: number; worldH: number }>();
 
-    const interactiveMeshes: THREE.Object3D[] = [
-      ...world.boardMeshes.values(),
-      train.carriagePlaqueMesh,
-      ...train.nakazuriMeshes,
-    ];
+    for (const key of ALL_BOARD_KEYS) {
+      const dims = BOARD_CSS_DIMS[key];
+      const el = document.createElement('div');
+      el.style.width = `${dims.w}px`;
+      el.style.height = `${dims.h}px`;
+      el.style.visibility = 'hidden';
+      el.style.opacity = '0';
+      el.style.pointerEvents = 'none';
+      el.style.backfaceVisibility = 'hidden';
 
-    // ---- 3D Raycaster for direct hover & click on physical paper boards & hanging Nakazuri ----
-    const raycaster = new THREE.Raycaster();
-    const ndc = new THREE.Vector2();
-    let pointerDownPos = { x: 0, y: 0 };
+      const obj = new CSS3DObject(el);
+      cssScene.add(obj);
 
-    const hitTest = (
-      clientX: number,
-      clientY: number,
-    ): { id: string; plate: PlateKey | null; action: HotspotAction } | null => {
-      const rect = renderer.domElement.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return null;
-      ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-      ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(ndc, camera);
-      const hits = raycaster.intersectObjects(interactiveMeshes, false);
-      if (hits.length === 0) return null;
-
-      const hit = hits[0]!;
-      const ud = hit.object.userData as
-        | { diegeticType: 'nakazuri'; roleIndex: number }
-        | { diegeticType: 'board'; boardKey: PlateKey };
-
-      if (ud.diegeticType === 'nakazuri') {
-        return {
-          id: `nakazuri-${ud.roleIndex}`,
-          plate: null,
-          action: { kind: 'selectRole', roleIndex: ud.roleIndex },
-        };
-      }
-
-      if (ud.diegeticType === 'board' && hit.uv) {
-        const plate = prints.getPlate(ud.boardKey);
-        const u = hit.uv.x;
-        const v = 1 - hit.uv.y;
-        for (const hs of plate.hotspots) {
-          if (u >= hs.u0 && u <= hs.u1 && v >= hs.v0 && v <= hs.v1) {
-            return { id: hs.id, plate: ud.boardKey, action: hs.action };
-          }
+      let worldW = dims.w / CSS_SCALE;
+      let worldH = dims.h / CSS_SCALE;
+      if (key === 'carriagePlaque') {
+        const p = (train.carriagePlaqueMesh.geometry as THREE.PlaneGeometry).parameters;
+        worldW = p.width;
+        worldH = p.height;
+      } else if (key.startsWith('nakazuri-')) {
+        worldW = 0.4;
+        worldH = 0.54;
+      } else {
+        const mesh = world.boardMeshes.get(key);
+        if (mesh) {
+          const p = (mesh.geometry as THREE.PlaneGeometry).parameters;
+          worldW = p.width;
+          worldH = p.height;
         }
       }
-      return null;
-    };
+
+      obj.scale.set((worldW * CSS_SCALE) / dims.w, (worldH * CSS_SCALE) / dims.h, 1);
+      mounts[key] = el;
+      cssObjects.set(key, { obj, el, worldW, worldH });
+    }
 
     // ---- Runtime loop state ----
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -373,7 +336,9 @@ export function TrainWorld({
     const rearPos = new THREE.Vector3();
     const rearTan = new THREE.Vector3();
     const lookTarget = new THREE.Vector3();
-    const projCorner = new THREE.Vector3();
+    const tmpPos = new THREE.Vector3();
+    const tmpQuat = new THREE.Quaternion();
+    const tmpScale = new THREE.Vector3();
 
     const readScrollT = () => {
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -391,39 +356,12 @@ export function TrainWorld({
     let lastStop = -1;
     let lastTone: 'day' | 'dusk' | 'night' | '' = '';
     let lastInCarriage: boolean | null = null;
-    let lastHotspotSig = '';
-    let activeHotspots: ActiveHotspotItem[] = [];
+    let portalsPublished = false;
 
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       targetPx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
       targetPy = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-
-      const hit = hitTest(e.clientX, e.clientY);
-      const nextId = hit ? hit.id : null;
-      const nextPlate = hit ? hit.plate : null;
-
-      renderer.domElement.style.cursor = nextId ? 'pointer' : 'default';
-
-      if (nextId !== rayHoveredId) {
-        if (rayHoveredPlate) dirtyRef.current.plates.add(rayHoveredPlate);
-        if (nextPlate) dirtyRef.current.plates.add(nextPlate);
-        rayHoveredId = nextId;
-        rayHoveredPlate = nextPlate;
-      }
-    };
-
-    const onPointerDown = (e: PointerEvent) => {
-      pointerDownPos = { x: e.clientX, y: e.clientY };
-    };
-
-    const onCanvasClick = (e: MouseEvent) => {
-      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist > 10) return;
-      const hit = hitTest(e.clientX, e.clientY);
-      if (hit) {
-        callbacksRef.current.onHotspotAction(hit.action);
-      }
     };
 
     const onResize = () => {
@@ -431,7 +369,10 @@ export function TrainWorld({
       const h = Math.max(1, container.clientHeight || window.innerHeight);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      cssCamera.aspect = w / h;
+      cssCamera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      cssRenderer.setSize(w, h);
     };
 
     const onVisibility = () => {
@@ -439,145 +380,40 @@ export function TrainWorld({
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
-    renderer.domElement.addEventListener('pointerdown', onPointerDown, { passive: true });
-    renderer.domElement.addEventListener('click', onCanvasClick);
     window.addEventListener('resize', onResize);
     document.addEventListener('visibilitychange', onVisibility);
-
-    /** Syncs active stop's interactive hotspot metadata into the transparent accessible DOM layer. */
-    const computeActiveHotspots = (stopIdx: number, inCarriage: boolean): ActiveHotspotItem[] => {
-      const stop = STOPS[stopIdx];
-      if (!stop) return [];
-      const items: ActiveHotspotItem[] = [];
-
-      if (inCarriage) {
-        // 4 overhead clickable Nakazuri hanging placards
-        const names = [
-          'PGAS · SCADA & Automation',
-          'FTUI · Engineering Mathematics 2 TA',
-          'FTUI · Computational Thinking TA',
-          'EXERCISE FTUI · Software Engineer',
-        ];
-        names.forEach((label, i) => {
-          items.push({
-            id: `nakazuri-${i}`,
-            label,
-            action: { kind: 'selectRole', roleIndex: i },
-            sourceKey: 'nakazuri',
-            nakazuriIdx: i,
-            u0: 0,
-            v0: 0,
-            u1: 1,
-            v1: 1,
-          });
-        });
-        const plaque = prints.getPlate('carriagePlaque');
-        for (const hs of plaque.hotspots) {
-          items.push({ ...hs, sourceKey: 'carriagePlaque' });
-        }
-        return items;
-      }
-
-      const key = STOP_TO_PLATE[stop.id];
-      if (!key) return [];
-      const plate = prints.getPlate(key);
-      for (const hs of plate.hotspots) {
-        items.push({ ...hs, sourceKey: key });
-      }
-      return items;
-    };
-
-    /** Projects every active 3D hotspot rect onto viewport CSS coordinates directly on DOM elements. */
-    const projectHotspotsToDOM = (vw: number, vh: number) => {
-      const map = hotspotElsRef.current;
-      if (!map || activeHotspots.length === 0) return;
-
-      for (const item of activeHotspots) {
-        const el = map.get(item.id);
-        if (!el) continue;
-
-        let mesh: THREE.Mesh | undefined;
-        let pw = 1;
-        let ph = 1;
-
-        if (item.sourceKey === 'nakazuri' && item.nakazuriIdx !== undefined) {
-          mesh = train.nakazuriMeshes[item.nakazuriIdx];
-          pw = 0.4;
-          ph = 0.54;
-        } else if (item.sourceKey !== 'nakazuri') {
-          const entry = plateMeshMap.get(item.sourceKey);
-          if (entry) {
-            mesh = entry.mesh;
-            pw = entry.w;
-            ph = entry.h;
-          }
-        }
-
-        if (!mesh) {
-          el.style.display = 'none';
-          continue;
-        }
-
-        const lx0 = (item.u0 - 0.5) * pw;
-        const lx1 = (item.u1 - 0.5) * pw;
-        const ly0 = (0.5 - item.v0) * ph;
-        const ly1 = (0.5 - item.v1) * ph;
-
-        let minX = Infinity;
-        let maxX = -Infinity;
-        let minY = Infinity;
-        let maxY = -Infinity;
-        let visible = true;
-
-        const corners: [number, number][] = [
-          [lx0, ly0],
-          [lx1, ly0],
-          [lx0, ly1],
-          [lx1, ly1],
-        ];
-        for (const [cx, cy] of corners) {
-          projCorner.set(cx, cy, 0.015).applyMatrix4(mesh.matrixWorld).project(camera);
-          if (projCorner.z >= 1 || projCorner.z <= -1) {
-            visible = false;
-            break;
-          }
-          const sx = (projCorner.x * 0.5 + 0.5) * vw;
-          const sy = (-projCorner.y * 0.5 + 0.5) * vh;
-          if (sx < minX) minX = sx;
-          if (sx > maxX) maxX = sx;
-          if (sy < minY) minY = sy;
-          if (sy > maxY) maxY = sy;
-        }
-
-        const bw = maxX - minX;
-        const bh = maxY - minY;
-        if (
-          !visible ||
-          bw < 14 ||
-          bh < 14 ||
-          maxX < 0 ||
-          minX > vw ||
-          maxY < 0 ||
-          minY > vh
-        ) {
-          el.style.display = 'none';
-          continue;
-        }
-
-        el.style.display = 'block';
-        el.style.left = `${minX.toFixed(1)}px`;
-        el.style.top = `${minY.toFixed(1)}px`;
-        el.style.width = `${bw.toFixed(1)}px`;
-        el.style.height = `${bh.toFixed(1)}px`;
-      }
-    };
 
     let rafId = 0;
     let lastTime = performance.now();
     let elapsed = 0;
 
+    const syncCssBoardToMesh = (key: BoardDomKey, mesh: THREE.Mesh, focus: number) => {
+      const entry = cssObjects.get(key);
+      if (!entry) return;
+      if (focus < 0.02) {
+        if (entry.el.style.visibility !== 'hidden') {
+          entry.el.style.visibility = 'hidden';
+          entry.el.style.opacity = '0';
+          entry.el.style.pointerEvents = 'none';
+        }
+        return;
+      }
+      mesh.matrixWorld.decompose(tmpPos, tmpQuat, tmpScale);
+      entry.obj.position.copy(tmpPos).multiplyScalar(CSS_SCALE);
+      entry.obj.quaternion.copy(tmpQuat);
+      entry.el.style.visibility = 'visible';
+      entry.el.style.opacity = focus > 0.99 ? '1' : focus.toFixed(3);
+      entry.el.style.pointerEvents = focus > 0.65 ? 'auto' : 'none';
+    };
+
     const tick = (now: number) => {
       rafId = requestAnimationFrame(tick);
+
+      if (!portalsPublished) {
+        portalsPublished = true;
+        setPortalNodes(mounts);
+      }
+
       if (hidden) {
         lastTime = now;
         return;
@@ -588,23 +424,21 @@ export function TrainWorld({
       const rm = reducedMotion.matches;
       elapsed += rm ? 0 : dt;
 
-      // Flush any pending 3D paper texture redraws cleanly before rendering
+      // Flush any WebGL transit backing redraws cleanly
       if (dirtyRef.current.all) {
         dirtyRef.current.all = false;
         dirtyRef.current.plates.clear();
-        prints.redrawAll(initialDrawOpts());
-        lastHotspotSig = ''; // Force hotspot sync after redraw
+        prints.redrawAll(drawOpts());
       } else if (dirtyRef.current.plates.size > 0) {
-        const opts = initialDrawOpts();
+        const opts = drawOpts();
         for (const key of dirtyRef.current.plates) {
           prints.redrawPlate(key, opts);
         }
         dirtyRef.current.plates.clear();
-        lastHotspotSig = '';
       }
 
       const rawT = readScrollT();
-      const damp = rm ? 1 : 1 - Math.exp(-dt * 12.0);
+      const damp = rm ? 1 : 1 - Math.exp(-dt * 12.5);
       smoothT += (rawT - smoothT) * damp;
       if (Math.abs(rawT - smoothT) < 0.00015) smoothT = rawT;
 
@@ -613,13 +447,13 @@ export function TrainWorld({
       }
 
       const goalInterior = stateRef.current.forceInside ? 1 : 0;
-      interiorLerp += (goalInterior - interiorLerp) * (rm ? 1 : 1 - Math.exp(-dt * 5.2));
+      interiorLerp += (goalInterior - interiorLerp) * (rm ? 1 : 1 - Math.exp(-dt * 5.6));
 
       const pDamp = rm ? 1 : 1 - Math.exp(-dt * 4.5);
       pointerX += ((rm ? 0 : targetPx) - pointerX) * pDamp;
       pointerY += ((rm ? 0 : targetPy) - pointerY) * pDamp;
 
-      // 1. Position Articulated 2-Car Paper Train along spline
+      // 1. Position Articulated 2-Car Handcrafted Paper Train along spline
       const uLead = scrollToSplineU(smoothT);
       const uRear = Math.max(0.005, uLead - 0.0232);
 
@@ -630,7 +464,7 @@ export function TrainWorld({
 
       const movingFactor = 1 - smoothstep(0.95, 1.0, smoothT);
       const swayRoll = rm ? 0 : Math.sin(elapsed * 2.5) * 0.01 * movingFactor;
-      const bobY = rm ? 0 : Math.sin(elapsed * 5.0) * 0.016 * movingFactor;
+      const bobY = rm ? 0 : Math.sin(elapsed * 5.0) * 0.015 * movingFactor;
 
       train.leadCar.position.set(leadPos.x, leadPos.y + bobY, leadPos.z);
       lookTarget.copy(leadPos).add(leadTan);
@@ -644,17 +478,20 @@ export function TrainWorld({
       train.rearCar.lookAt(lookTarget);
       train.rearCar.rotateZ(-swayRoll * 0.7);
 
-      // Gentle sway on hanging commuter rings & overhead Nakazuri cardstock placards
+      // Swaying hand straps, Nakazuri posters & gently spinning brass ceiling fans
       for (let i = 0; i < train.straps.length; i++) {
         train.straps[i]!.rotation.z = rm ? 0 : Math.sin(elapsed * 2.3 + i * 0.65) * 0.075 * movingFactor;
         train.straps[i]!.rotation.x = rm ? 0 : Math.cos(elapsed * 1.7 + i * 0.5) * 0.04 * movingFactor;
       }
       for (let i = 0; i < train.nakazuriPivots.length; i++) {
-        train.nakazuriPivots[i]!.rotation.x = rm ? 0 : Math.sin(elapsed * 1.55 + i * 0.9) * 0.055 * movingFactor;
-        train.nakazuriPivots[i]!.rotation.z = rm ? 0 : Math.cos(elapsed * 1.15 + i * 0.7) * 0.028 * movingFactor;
+        train.nakazuriPivots[i]!.rotation.x = rm ? 0 : Math.sin(elapsed * 1.55 + i * 0.9) * 0.04 * movingFactor;
+        train.nakazuriPivots[i]!.rotation.z = rm ? 0 : Math.cos(elapsed * 1.15 + i * 0.7) * 0.02 * movingFactor;
+      }
+      for (let i = 0; i < train.ceilingFans.length; i++) {
+        train.ceilingFans[i]!.rotation.y = rm ? 0 : elapsed * (2.2 + i * 0.35);
       }
 
-      // 2. Atmosphere, Studio Fill & Moving Directional Paper Shadows
+      // 2. Atmosphere, Studio Fill & Moving Directional Shadows
       sampleAtmosphere(smoothT, atmo);
       fog.color.copy(atmo.fogColor);
       fog.density = atmo.fogDensity * 0.82;
@@ -674,10 +511,9 @@ export function TrainWorld({
       hemiLight.intensity = atmo.ambientIntensity;
 
       const tunnelFactor =
-        smoothstep(0.595, 0.612, uLead) * (1 - smoothstep(0.645, 0.662, uLead));
+        smoothstep(0.555, 0.57, uLead) * (1 - smoothstep(0.59, 0.605, uLead));
       train.updateLights(atmo.lampIntensity, tunnelFactor);
 
-      // Watercolor sky dome & pleated paper ocean uniforms
       skyMesh.position.copy(camera.position);
       skyMat.uniforms.uSkyTop!.value.copy(atmo.skyTop);
       skyMat.uniforms.uSkyMid!.value.copy(atmo.skyMid);
@@ -699,7 +535,7 @@ export function TrainWorld({
 
       world.updateWorld(elapsed, atmo.cloudLight, atmo.lampIntensity);
 
-      // 3. Responsive Multi-Angle Camera Framing Around Physical 3D Boards & Carriage Interior
+      // 3. Responsive Multi-Angle Camera Framing
       const vw = container.clientWidth || window.innerWidth;
       const vh = Math.max(1, container.clientHeight || window.innerHeight);
       sampleCameraRig(
@@ -720,37 +556,55 @@ export function TrainWorld({
       if (Math.abs(camera.fov - camPose.fov) > 0.05) {
         camera.fov = camPose.fov;
         camera.updateProjectionMatrix();
+        cssCamera.fov = camPose.fov;
+        cssCamera.updateProjectionMatrix();
       }
 
-      // Ensure matrices are fresh before rendering and projecting hotspots
+      // Sync CSS3D camera at 150x world scale so Retina HTML boards render at native 1:1 sharpness!
+      cssCamera.position.copy(camera.position).multiplyScalar(CSS_SCALE);
+      cssCamera.quaternion.copy(camera.quaternion);
+      cssCamera.updateMatrixWorld();
+
       scene.updateMatrixWorld();
       camera.updateMatrixWorld();
-      renderer.render(scene, camera);
 
-      // 4. Discrete React notification & 3D-to-screen accessible hotspot projection
+      // 4. Sync Occlusion-Safe Retina CSS3D Boards right onto their 3D WebGL wooden frames
+      const exteriorVisibility = 1 - smoothstep(0.15, 0.55, camPose.interiorBlend);
+      for (const item of EXTERIOR_STOP_MAP) {
+        const mesh = world.boardMeshes.get(item.key);
+        if (!mesh) continue;
+        const stopAt = STOPS[item.stopIndex]!.at;
+        const stopFocus = 1 - smoothstep(0.025, 0.068, Math.abs(smoothT - stopAt));
+        syncCssBoardToMesh(item.key, mesh, stopFocus * exteriorVisibility);
+      }
+
+      const interiorFocus = smoothstep(0.62, 0.92, camPose.interiorBlend);
+      syncCssBoardToMesh('carriagePlaque', train.carriagePlaqueMesh, interiorFocus);
+      for (let i = 0; i < train.nakazuriMeshes.length; i++) {
+        syncCssBoardToMesh(
+          `nakazuri-${i}` as BoardDomKey,
+          train.nakazuriMeshes[i]!,
+          interiorFocus,
+        );
+      }
+
+      renderer.render(scene, camera);
+      cssRenderer.render(cssScene, cssCamera);
+
+      // 5. Discrete React notification
       const stopIndex = getActiveStopIndex(smoothT);
       const inCarriage = camPose.interiorBlend > 0.55;
       if (stopIndex !== lastStop || atmo.tone !== lastTone || inCarriage !== lastInCarriage) {
         lastStop = stopIndex;
         lastTone = atmo.tone;
         lastInCarriage = inCarriage;
-        callbacksRef.current.onStateChange({
+        onStateChangeRef.current({
           stopIndex,
           tone: atmo.tone,
           inCarriage,
           progress: smoothT,
         });
       }
-
-      const nextList = computeActiveHotspots(stopIndex, inCarriage);
-      const sig = `${stopIndex}|${inCarriage}|${stateRef.current.lang}|${stateRef.current.activeGroup}|${stateRef.current.selectedRoleIdx}|${stateRef.current.copiedEmail}|${nextList.map((i) => i.id).join(',')}`;
-      if (sig !== lastHotspotSig) {
-        lastHotspotSig = sig;
-        activeHotspots = nextList;
-        callbacksRef.current.onHotspotsChange(nextList);
-      }
-
-      projectHotspotsToDOM(vw, vh);
     };
 
     rafId = requestAnimationFrame(tick);
@@ -759,10 +613,9 @@ export function TrainWorld({
       disposed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', onPointerMove);
-      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
-      renderer.domElement.removeEventListener('click', onCanvasClick);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
+      setPortalNodes(null);
       envTex.dispose();
       textures.dispose();
       prints.dispose();
@@ -776,14 +629,40 @@ export function TrainWorld({
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
+      if (cssRenderer.domElement.parentNode === cssContainer) {
+        cssContainer.removeChild(cssRenderer.domElement);
+      }
     };
-  }, [progressBarRef, hotspotElsRef]);
+  }, [progressBarRef]);
+
+  const boardProps: DiegeticBoardsProps = {
+    lang,
+    selectedRoleIdx,
+    activeGroup,
+    copiedEmail,
+    onJumpStop,
+    onSelectRole,
+    onSetGroup,
+    onOpenProject,
+    onCopyEmail,
+  };
 
   return (
-    <div
-      ref={hostRef}
-      aria-hidden="true"
-      className="fixed inset-0 z-0 overflow-hidden bg-gradient-to-b from-[#2b6fa8] via-[#7ab4db] to-[#f4eddc]"
-    />
+    <>
+      <div
+        ref={webglHostRef}
+        aria-hidden="true"
+        className="fixed inset-0 z-0 overflow-hidden bg-gradient-to-b from-[#2668a4] via-[#76b4dc] to-[#f7efe0]"
+      />
+      <div
+        ref={cssHostRef}
+        id="main-content"
+        className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
+      />
+      {portalNodes &&
+        ALL_BOARD_KEYS.map((key) =>
+          createPortal(renderDiegeticBoard(key, boardProps), portalNodes[key], key),
+        )}
+    </>
   );
 }

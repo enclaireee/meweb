@@ -13,7 +13,7 @@ export const STOPS: StopMeta[] = [
   },
   {
     id: 'coast',
-    at: 0.16,
+    at: 1 / 6,
     time: '15:15',
     place: l('The Coast', 'Pesisir'),
     section: l('About', 'Tentang'),
@@ -21,7 +21,7 @@ export const STOPS: StopMeta[] = [
   },
   {
     id: 'viaduct',
-    at: 0.34,
+    at: 2 / 6,
     time: '16:30',
     place: l('The Viaduct', 'Jembatan'),
     section: l('Experience', 'Pengalaman'),
@@ -29,7 +29,7 @@ export const STOPS: StopMeta[] = [
   },
   {
     id: 'sea-crossing',
-    at: 0.53,
+    at: 3 / 6,
     time: '17:45',
     place: l('Sea Crossing', 'Lintas Laut'),
     section: l('Projects', 'Proyek'),
@@ -37,7 +37,7 @@ export const STOPS: StopMeta[] = [
   },
   {
     id: 'cedar-town',
-    at: 0.71,
+    at: 4 / 6,
     time: '18:45',
     place: l('Cedar Town', 'Kota Cemara'),
     section: l('Leadership & Awards', 'Kepemimpinan & Penghargaan'),
@@ -45,7 +45,7 @@ export const STOPS: StopMeta[] = [
   },
   {
     id: 'overlook',
-    at: 0.86,
+    at: 5 / 6,
     time: '19:45',
     place: l('Twilight Ridge', 'Puncak Senja'),
     section: l('Skills & Education', 'Keahlian & Pendidikan'),

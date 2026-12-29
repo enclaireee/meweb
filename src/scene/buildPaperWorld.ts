@@ -123,10 +123,10 @@ function buildPaperContourTerrain(
     const nMed = fbm2(wx * 0.028 - 5.4, wz * 0.028 + 4.1);
     const hills = nLarge * 24 + nMed * 5.2 - 4.0;
 
-    const valleyDip = smoothstep(0.21, 0.27, u) * (1 - smoothstep(0.37, 0.43, u));
-    const seaCrossing = smoothstep(0.39, 0.435, u) * (1 - smoothstep(0.565, 0.598, u));
-    const tunnelMound = smoothstep(0.585, 0.605, u) * (1 - smoothstep(0.635, 0.655, u));
-    const terminalFlat = smoothstep(0.89, 0.935, u);
+    const valleyDip = smoothstep(0.21, 0.26, u) * (1 - smoothstep(0.36, 0.41, u));
+    const seaCrossing = smoothstep(0.39, 0.425, u) * (1 - smoothstep(0.53, 0.555, u));
+    const tunnelMound = smoothstep(0.545, 0.562, u) * (1 - smoothstep(0.592, 0.612, u));
+    const terminalFlat = smoothstep(0.885, 0.93, u);
 
     let h: number;
     if (side < 0) {
@@ -328,6 +328,61 @@ function makeKirigamiCrownGeometry(): THREE.ExtrudeGeometry {
   return geo;
 }
 
+/** Delicate wide blossoming Kirigami Sakura cherry-tree canopy cutout. */
+function makeSakuraCrownGeometry(): THREE.ExtrudeGeometry {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0.15);
+  s.quadraticCurveTo(-1.75, 0.18, -1.95, 1.05);
+  s.quadraticCurveTo(-2.1, 1.85, -1.2, 2.15);
+  s.quadraticCurveTo(-1.35, 2.95, -0.45, 3.05);
+  s.quadraticCurveTo(0.05, 3.45, 0.55, 3.02);
+  s.quadraticCurveTo(1.42, 2.92, 1.25, 2.12);
+  s.quadraticCurveTo(2.12, 1.8, 1.92, 1.0);
+  s.quadraticCurveTo(1.72, 0.16, 0, 0.15);
+  s.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: 0.1,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    bevelSize: 0.025,
+    bevelThickness: 0.025,
+    curveSegments: 10,
+  });
+  geo.translate(0, 0, -0.05);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Sculpted 3-tier Japanese alpine pine / cedar Kirigami cutout silhouette. */
+function makeCypressGeometry(): THREE.ExtrudeGeometry {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.lineTo(-1.35, 0.15);
+  s.lineTo(-0.55, 1.35);
+  s.lineTo(-1.08, 1.42);
+  s.lineTo(-0.42, 2.62);
+  s.lineTo(-0.78, 2.68);
+  s.lineTo(0, 4.15);
+  s.lineTo(0.78, 2.68);
+  s.lineTo(0.42, 2.62);
+  s.lineTo(1.08, 1.42);
+  s.lineTo(0.55, 1.35);
+  s.lineTo(1.35, 0.15);
+  s.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: 0.1,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    bevelSize: 0.02,
+    bevelThickness: 0.02,
+  });
+  geo.translate(0, 0, -0.05);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 /** Layered museum cut-paper cumulus cloud silhouette (extruded cotton cardstock). */
 function makePaperCloudGeometry(): THREE.ExtrudeGeometry {
   const s = new THREE.Shape();
@@ -472,8 +527,8 @@ export function buildPaperWorld(
     [2.4, -0.58],
   ];
   for (const [u0, u1] of [
-    [0.0, 0.225],
-    [0.59, 0.99],
+    [0.0, 0.22],
+    [0.55, 0.99],
   ] as [number, number][]) {
     const steps = 64;
     const verts: number[] = [];
@@ -529,11 +584,11 @@ export function buildPaperWorld(
   const boardCentersAll = [...anchors.values()].map((a) => a.center);
   const poleUs: number[] = [];
   for (let u = 0.02; u <= 0.945; u += 0.038) {
-    if (u > 0.58 && u < 0.652) continue;
+    if (u > 0.54 && u < 0.61) continue;
     const pCheck = curve.getPointAt(u);
     let blocksBoard = false;
     for (const bc of boardCentersAll) {
-      if (Math.hypot(pCheck.x - bc.x, pCheck.z - bc.z) < 20) {
+      if (Math.hypot(pCheck.x - bc.x, pCheck.z - bc.z) < 22) {
         blocksBoard = true;
         break;
       }
@@ -580,7 +635,7 @@ export function buildPaperWorld(
   for (let i = 0; i < wireAnchors.length - 1; i++) {
     const a = wireAnchors[i]!;
     const b = wireAnchors[i + 1]!;
-    if (a.distanceTo(b) > 42) continue;
+    if (a.distanceTo(b) > 45) continue;
     for (let s = 0; s < 6; s++) {
       const k0 = s / 6;
       const k1 = (s + 1) / 6;
@@ -601,13 +656,13 @@ export function buildPaperWorld(
   root.add(
     new THREE.LineSegments(
       wireGeo,
-      new THREE.LineBasicMaterial({ color: 0x3b3530, transparent: true, opacity: 0.45 }),
+      new THREE.LineBasicMaterial({ color: 0x3b3530, transparent: true, opacity: 0.42 }),
     ),
   );
 
-  // ---- 4. Layered Arched Cardstock Viaduct (u 0.23..0.405) ----
+  // ---- 4. Layered Arched Cardstock Viaduct (u 0.22..0.385) ----
   const archGeo = makePaperArchGeometry(11.8, 5.2, 3.6);
-  for (let u = 0.23; u <= 0.405; u += 0.024) {
+  for (let u = 0.22; u <= 0.385; u += 0.024) {
     const p = curve.getPointAt(u);
     curve.getTangentAt(u, tan).normalize();
     const span = new THREE.Group();
@@ -645,9 +700,9 @@ export function buildPaperWorld(
     root.add(span);
   }
 
-  // ---- 5. Balsa-Wood Sea Crossing Trestle + Seaside Pier (u 0.42..0.59) ----
+  // ---- 5. Balsa-Wood Sea Crossing Trestle + Seaside Pier (u 0.405..0.545) ----
   const pilingUs: number[] = [];
-  for (let u = 0.42; u <= 0.59; u += 0.013) pilingUs.push(u);
+  for (let u = 0.405; u <= 0.545; u += 0.012) pilingUs.push(u);
   const pilingInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.21, 3.2, 8), darkTimberMat, pilingUs.length * 2);
   const capInst = new THREE.InstancedMesh(new THREE.BoxGeometry(3.0, 0.22, 0.34), balsaMat, pilingUs.length);
   pilingUs.forEach((u, idx) => {
@@ -682,29 +737,33 @@ export function buildPaperWorld(
       0.48,
       seaAnchor.center.z + seaAnchor.normal.z,
     );
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(seaAnchor.width + 2.6, 0.32, 4.2), balsaMat);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(seaAnchor.width + 2.8, 0.32, 4.4), balsaMat);
     deck.receiveShadow = true;
     pier.add(deck);
-    for (const px of [-3.6, -1.2, 1.2, 3.6]) {
-      for (const pz of [-1.7, 1.7]) {
+    for (const px of [-3.8, -1.3, 1.3, 3.8]) {
+      for (const pz of [-1.8, 1.8]) {
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 3.0, 8), darkTimberMat);
         leg.position.set(px, -1.5, pz);
         pier.add(leg);
       }
+      // Wooden harbor mooring bollards along pier edge
+      const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.55, 8), darkTimberMat);
+      bollard.position.set(px, 0.35, 1.85);
+      pier.add(bollard);
     }
     root.add(pier);
   }
 
-  // ---- 6. Layered Paper-Strata Mountain Tunnel (u 0.592..0.642) ----
+  // ---- 6. Layered Paper-Strata Mountain Tunnel (u 0.552..0.598) ----
   const tunnelInnerMat = new THREE.MeshStandardMaterial({
     color: 0x1a1e26,
     roughness: 0.96,
     side: THREE.DoubleSide,
   });
-  for (let u = 0.592; u <= 0.642; u += 0.0072) {
+  for (let u = 0.552; u <= 0.598; u += 0.0068) {
     const p = curve.getPointAt(u);
     curve.getTangentAt(u, tan).normalize();
-    const isPortal = u < 0.598 || u > 0.636;
+    const isPortal = u < 0.558 || u > 0.592;
     const arch = new THREE.Mesh(
       new THREE.CylinderGeometry(4.3, 4.7, 5.4, 16, 1, true, -Math.PI * 0.52, Math.PI * 1.04),
       isPortal ? creamStoneCard : tunnelInnerMat,
@@ -722,22 +781,35 @@ export function buildPaperWorld(
     root.add(wrap);
   }
 
-  // ---- 7. Multi-Plane Kirigami Cut-Paper Trees (NO SPHERES, NO CONES!) ----
-  const treeSpots: { x: number; y: number; z: number; s: number; rot: number }[] = [];
+  // ---- 7. Three Distinct Kirigami Botanical Tree Species (Coastal Oak, Sakura Blossom & Alpine Cypress!) ----
+  const oakSpots: { x: number; y: number; z: number; s: number; rot: number }[] = [];
+  const sakuraSpots: { x: number; y: number; z: number; s: number; rot: number }[] = [];
+  const cypressSpots: { x: number; y: number; z: number; s: number; rot: number }[] = [];
   const boardCenters = [...anchors.values()].map((a) => a.center);
-  for (let u = 0.01; u <= 0.94; u += 0.009) {
-    if (u > 0.39 && u < 0.59) continue;
+  const sampleTrackSpot = (u: number, along: number, lateral: number) => {
+    const p = curve.getPointAt(u);
+    curve.getTangentAt(u, tan).normalize();
+    right.crossVectors(tan, up).normalize();
+    return { x: p.x + tan.x * along + right.x * lateral, z: p.z + tan.z * along + right.z * lateral };
+  };
+  const landmarkClearZones = [
+    { ...sampleTrackSpot(0.045, 2.6, -11.8), r: 8.5 },   // Stop 0 Stationmaster Cottage
+    { ...sampleTrackSpot(0.1925, 0.8, -11.5), r: 10.8 }, // Stop 1 Hero Coastal Lighthouse vista
+    { ...sampleTrackSpot(0.7825, 2.8, -12.5), r: 8.8 },  // Stop 5 Mountain Clocktower
+  ];
+
+  for (let u = 0.01; u <= 0.95; u += 0.0082) {
+    if (u > 0.39 && u < 0.55) continue;
     const p = curve.getPointAt(u);
     curve.getTangentAt(u, tan).normalize();
     right.crossVectors(tan, up).normalize();
     for (let k = 0; k < 2; k++) {
-      const dist = 8.2 + rng() * 34;
-      const side = u > 0.66 && u < 0.87 && rng() > 0.8 ? 1 : -1;
+      const dist = 8.4 + rng() * 34;
+      const side = u > 0.62 && u < 0.87 && rng() > 0.82 ? 1 : -1;
       const tx = p.x + right.x * side * dist + (rng() - 0.5) * 8;
       const tz = p.z + right.z * side * dist + (rng() - 0.5) * 8;
       const ty = terrain.sampleHeight(tx, tz);
       if (ty < 1.2) continue;
-      // Never plant a tree directly obstructing any physical 3D diegetic portfolio board!
       let tooCloseToBoard = false;
       for (const bc of boardCenters) {
         if (Math.hypot(tx - bc.x, tz - bc.z) < 9.5) {
@@ -745,12 +817,29 @@ export function buildPaperWorld(
           break;
         }
       }
+      if (!tooCloseToBoard) {
+        for (const lz of landmarkClearZones) {
+          if (Math.hypot(tx - lz.x, tz - lz.z) < lz.r) {
+            tooCloseToBoard = true;
+            break;
+          }
+        }
+      }
       if (tooCloseToBoard) continue;
-      treeSpots.push({ x: tx, y: ty, z: tz, s: 0.9 + rng() * 0.95, rot: rng() * Math.PI * 2 });
+      const spot = { x: tx, y: ty, z: tz, s: 0.92 + rng() * 0.92, rot: rng() * Math.PI * 2 };
+      const rSpecies = rng();
+      if ((u < 0.24 || (u > 0.61 && u < 0.72)) && rSpecies < 0.34) {
+        sakuraSpots.push(spot);
+      } else if (u > 0.62 && rSpecies < 0.68) {
+        cypressSpots.push(spot);
+      } else if (rSpecies < 0.28) {
+        cypressSpots.push(spot);
+      } else {
+        oakSpots.push(spot);
+      }
     }
   }
 
-  const crownGeo = makeKirigamiCrownGeometry();
   const crownMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: tex.paperAlbedo,
@@ -759,117 +848,160 @@ export function buildPaperWorld(
     roughness: 0.92,
     metalness: 0.0,
   });
-  const trunkInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.2, 2.2, 6), darkTimberMat, treeSpots.length);
-  // Two intersecting laser-cut cardstock tree silhouettes per tree (+90 deg cross plane = lush from every camera angle!)
-  const crownInst = new THREE.InstancedMesh(crownGeo, crownMat, treeSpots.length * 2);
-  trunkInst.castShadow = true;
-  crownInst.castShadow = true;
-  crownInst.receiveShadow = true;
 
-  const treePalette = [
-    new THREE.Color(0x4a7852),
-    new THREE.Color(0x648f5c),
-    new THREE.Color(0x376049),
-    new THREE.Color(0x7c9f68),
-  ];
-  treeSpots.forEach((tr, idx) => {
-    dummy.position.set(tr.x, tr.y + 0.9 * tr.s, tr.z);
-    dummy.rotation.set(0, tr.rot, 0);
-    dummy.scale.setScalar(tr.s);
-    dummy.updateMatrix();
-    trunkInst.setMatrixAt(idx, dummy.matrix);
-
-    const col = treePalette[idx % treePalette.length]!;
-    for (let pIdx = 0; pIdx < 2; pIdx++) {
-      dummy.position.set(tr.x, tr.y + 1.45 * tr.s, tr.z);
-      dummy.rotation.set(0, tr.rot + pIdx * (Math.PI / 2), 0);
+  function addKirigamiSpecies(
+    spots: { x: number; y: number; z: number; s: number; rot: number }[],
+    geo: THREE.BufferGeometry,
+    palette: THREE.Color[],
+    crownOffsetY: number,
+  ) {
+    if (spots.length === 0) return;
+    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.2, 2.2, 6), darkTimberMat, spots.length);
+    const crowns = new THREE.InstancedMesh(geo, crownMat, spots.length * 2);
+    trunks.castShadow = true;
+    crowns.castShadow = true;
+    crowns.receiveShadow = true;
+    spots.forEach((tr, idx) => {
+      dummy.position.set(tr.x, tr.y + 0.9 * tr.s, tr.z);
+      dummy.rotation.set(0, tr.rot, 0);
       dummy.scale.setScalar(tr.s);
       dummy.updateMatrix();
-      const ci = idx * 2 + pIdx;
-      crownInst.setMatrixAt(ci, dummy.matrix);
-      crownInst.setColorAt(ci, col);
-    }
-  });
-  trunkInst.instanceMatrix.needsUpdate = true;
-  crownInst.instanceMatrix.needsUpdate = true;
-  if (crownInst.instanceColor) crownInst.instanceColor.needsUpdate = true;
-  root.add(trunkInst, crownInst);
+      trunks.setMatrixAt(idx, dummy.matrix);
 
-  // ---- 8. Folded-Paper Coastal Village Cottages + Fumikiri Crossing Gate ----
+      const col = palette[idx % palette.length]!;
+      for (let pIdx = 0; pIdx < 2; pIdx++) {
+        dummy.position.set(tr.x, tr.y + crownOffsetY * tr.s, tr.z);
+        dummy.rotation.set(0, tr.rot + pIdx * (Math.PI / 2), 0);
+        dummy.scale.setScalar(tr.s);
+        dummy.updateMatrix();
+        const ci = idx * 2 + pIdx;
+        crowns.setMatrixAt(ci, dummy.matrix);
+        crowns.setColorAt(ci, col);
+      }
+    });
+    trunks.instanceMatrix.needsUpdate = true;
+    crowns.instanceMatrix.needsUpdate = true;
+    if (crowns.instanceColor) crowns.instanceColor.needsUpdate = true;
+    root.add(trunks, crowns);
+  }
+
+  addKirigamiSpecies(
+    oakSpots,
+    makeKirigamiCrownGeometry(),
+    [new THREE.Color(0x4a7852), new THREE.Color(0x648f5c), new THREE.Color(0x3a634b), new THREE.Color(0x7c9f68)],
+    1.45,
+  );
+  addKirigamiSpecies(
+    sakuraSpots,
+    makeSakuraCrownGeometry(),
+    [new THREE.Color(0xf4c4ca), new THREE.Color(0xf9d8de), new THREE.Color(0xebb0ba), new THREE.Color(0xfbeee9)],
+    1.5,
+  );
+  addKirigamiSpecies(
+    cypressSpots,
+    makeCypressGeometry(),
+    [new THREE.Color(0x2e5844), new THREE.Color(0x3c694e), new THREE.Color(0x264b3b), new THREE.Color(0x4d7958)],
+    1.25,
+  );
+
+  // ---- 8. Intricate Japanese Paper-Craft Village Townhouses + Fumikiri Crossing Gate ----
   const cottageWallMat = new THREE.MeshStandardMaterial({
-    color: 0xf2ead9,
+    color: 0xf4ecdc,
     map: tex.paperAlbedo,
     bumpMap: tex.paperBump,
     bumpScale: 0.015,
     roughness: 0.92,
   });
+  const terracottaCard = new THREE.MeshStandardMaterial({
+    color: 0xb94c34,
+    map: tex.paperAlbedo,
+    bumpMap: tex.paperBump,
+    bumpScale: 0.018,
+    roughness: 0.88,
+  });
+  const whiteTimberMat = new THREE.MeshStandardMaterial({
+    color: 0xf7f2e6,
+    map: tex.paperAlbedo,
+    roughness: 0.88,
+  });
   const houseWindowMat = new THREE.MeshBasicMaterial({ color: 0xffd284 });
 
+  // Gracefully curved Japanese paper townhouse gable roof
   const gableShape = new THREE.Shape();
-  gableShape.moveTo(-2.35, 0);
-  gableShape.lineTo(0, 1.6);
-  gableShape.lineTo(2.35, 0);
-  gableShape.lineTo(1.92, -0.2);
-  gableShape.lineTo(0, 1.18);
-  gableShape.lineTo(-1.92, -0.2);
+  gableShape.moveTo(-2.55, 0.05);
+  gableShape.quadraticCurveTo(-1.1, 0.45, 0, 1.72);
+  gableShape.quadraticCurveTo(1.1, 0.45, 2.55, 0.05);
+  gableShape.lineTo(2.1, -0.18);
+  gableShape.quadraticCurveTo(0.95, 0.28, 0, 1.24);
+  gableShape.quadraticCurveTo(-0.95, 0.28, -2.1, -0.18);
   gableShape.closePath();
   const gableGeo = new THREE.ExtrudeGeometry(gableShape, {
-    depth: 4.1,
+    depth: 4.3,
     bevelEnabled: true,
     bevelSegments: 2,
     bevelSize: 0.04,
     bevelThickness: 0.04,
   });
-  gableGeo.translate(0, 0, -2.05);
+  gableGeo.translate(0, 0, -2.15);
   gableGeo.computeVertexNormals();
 
   const houseSpecs: { x: number; y: number; z: number; rot: number; s: number }[] = [];
-  for (let i = 0; i < 24; i++) {
-    const u = 0.655 + (i / 24) * 0.2;
+  for (let i = 0; i < 28; i++) {
+    const u = 0.612 + (i / 28) * 0.22;
     const p = curve.getPointAt(u);
     curve.getTangentAt(u, tan).normalize();
     right.crossVectors(tan, up).normalize();
-    const dist = 11.5 + rng() * 20;
-    const x = p.x - right.x * dist + (rng() - 0.5) * 6;
-    const z = p.z - right.z * dist + (rng() - 0.5) * 6;
-    // Keep clear of standing village & timetable boards
+    const dist = 10.2 + rng() * 19;
+    const x = p.x - right.x * dist + (rng() - 0.5) * 5;
+    const z = p.z - right.z * dist + (rng() - 0.5) * 5;
     let nearBoard = false;
     for (const bc of boardCenters) {
-      if (Math.hypot(x - bc.x, z - bc.z) < 8.5) {
+      if (Math.hypot(x - bc.x, z - bc.z) < 8.8) {
         nearBoard = true;
         break;
       }
     }
     if (nearBoard) continue;
     const y = Math.max(p.y - 0.2, terrain.sampleHeight(x, z));
-    houseSpecs.push({ x, y, z, rot: Math.atan2(right.x, right.z) + (rng() - 0.5) * 0.45, s: 0.88 + rng() * 0.42 });
+    houseSpecs.push({ x, y, z, rot: Math.atan2(right.x, right.z) + (rng() - 0.5) * 0.4, s: 0.88 + rng() * 0.44 });
   }
 
-  const houseWallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(3.6, 2.7, 3.3), cottageWallMat, houseSpecs.length);
+  const houseBaseInst = new THREE.InstancedMesh(new THREE.BoxGeometry(3.82, 3.6, 3.62), creamStoneCard, houseSpecs.length);
+  const houseWallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(3.6, 2.9, 3.4), cottageWallMat, houseSpecs.length);
   const houseRoofInst = new THREE.InstancedMesh(gableGeo, slateCard, houseSpecs.length);
-  const houseWinInst = new THREE.InstancedMesh(new THREE.BoxGeometry(3.68, 0.9, 1.48), houseWindowMat, houseSpecs.length);
+  const houseWinInst = new THREE.InstancedMesh(new THREE.BoxGeometry(3.68, 1.05, 1.65), houseWindowMat, houseSpecs.length);
+  const houseTrimInst = new THREE.InstancedMesh(new THREE.BoxGeometry(3.72, 0.16, 3.52), darkTimberMat, houseSpecs.length);
+  houseBaseInst.receiveShadow = true;
   houseWallInst.castShadow = true;
   houseWallInst.receiveShadow = true;
   houseRoofInst.castShadow = true;
   houseSpecs.forEach((h, idx) => {
-    dummy.position.set(h.x, h.y + 1.3 * h.s, h.z);
     dummy.rotation.set(0, h.rot, 0);
     dummy.scale.setScalar(h.s);
+    dummy.position.set(h.x, h.y - 1.65 * h.s, h.z);
+    dummy.updateMatrix();
+    houseBaseInst.setMatrixAt(idx, dummy.matrix);
+    dummy.position.set(h.x, h.y + 1.4 * h.s, h.z);
     dummy.updateMatrix();
     houseWallInst.setMatrixAt(idx, dummy.matrix);
     houseWinInst.setMatrixAt(idx, dummy.matrix);
-    dummy.position.set(h.x, h.y + 2.65 * h.s, h.z);
+    dummy.position.set(h.x, h.y + 1.45 * h.s, h.z);
+    dummy.updateMatrix();
+    houseTrimInst.setMatrixAt(idx, dummy.matrix);
+    dummy.position.set(h.x, h.y + 2.82 * h.s, h.z);
     dummy.updateMatrix();
     houseRoofInst.setMatrixAt(idx, dummy.matrix);
   });
+  houseBaseInst.instanceMatrix.needsUpdate = true;
   houseWallInst.instanceMatrix.needsUpdate = true;
   houseRoofInst.instanceMatrix.needsUpdate = true;
   houseWinInst.instanceMatrix.needsUpdate = true;
-  root.add(houseWallInst, houseRoofInst, houseWinInst);
+  houseTrimInst.instanceMatrix.needsUpdate = true;
+  root.add(houseBaseInst, houseWallInst, houseRoofInst, houseWinInst, houseTrimInst);
 
   // Iconic Paper Fumikiri Railway Crossing Gate at village entry
-  const crossPos = curve.getPointAt(0.665);
-  const crossTan = curve.getTangentAt(0.665).normalize();
+  const crossPos = curve.getPointAt(0.618);
+  const crossTan = curve.getTangentAt(0.618).normalize();
   const crossing = new THREE.Group();
   crossing.position.copy(crossPos);
   crossing.lookAt(crossPos.x + crossTan.x, crossPos.y, crossPos.z + crossTan.z);
@@ -1107,27 +1239,376 @@ export function buildPaperWorld(
     root.add(grp);
   }
 
-  // ---- 10b. Handcrafted Paper-Craft Coastal Props: Lighthouse, Cut-Paper Wildflowers & Origami Seagulls ----
-  // 1) Coastal Paper Lighthouse standing on the offshore rocky headland
-  const lhPos = new THREE.Vector3(106, terrain.sampleHeight(106, -96), -96);
-  const lighthouse = new THREE.Group();
-  lighthouse.position.set(lhPos.x, Math.max(4.5, lhPos.y), lhPos.z);
-  const lhBase = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3.1, 14, 8), creamStoneCard);
-  lhBase.position.y = 7;
-  lhBase.castShadow = true;
-  const lhStripe = new THREE.Mesh(new THREE.CylinderGeometry(2.48, 2.75, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0xc2462b, roughness: 0.88 }));
-  lhStripe.position.y = 9.2;
-  const lhLantern = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 2.2, 8), lanternGlowMat);
-  lhLantern.position.y = 15.1;
-  const lhCap = new THREE.Mesh(new THREE.ConeGeometry(2.2, 2.6, 8), new THREE.MeshStandardMaterial({ color: 0xc2462b, roughness: 0.85 }));
-  lhCap.position.y = 17.5;
-  lighthouse.add(lhBase, lhStripe, lhLantern, lhCap);
-  root.add(lighthouse);
+  // ---- 10b. Bespoke Per-Stop Handcrafted Paper-Craft Diorama Landmarks! ----
+  const vermilionWoodMat = new THREE.MeshStandardMaterial({
+    color: 0xb83c22,
+    map: tex.paperAlbedo,
+    bumpMap: tex.paperBump,
+    bumpScale: 0.015,
+    roughness: 0.84,
+  });
+  const coralLanternMat = new THREE.MeshBasicMaterial({ color: 0xffa676 });
+  const warmDayWinMat = new THREE.MeshBasicMaterial({ color: 0xffe6a6 });
+  const sakuraPetalMat = new THREE.PointsMaterial({
+    map: tex.softGlow,
+    color: 0xffcad4,
+    size: 0.42,
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false,
+  });
 
-  // 2) Cut-paper meadow wildflowers & grass tufts along coastal terraces
+  // Helper: place any handcrafted landmark relative to spline u, alongTrack, lateral (-inland / +seaward)
+  function placeAlongTrack(
+    obj: THREE.Object3D,
+    u: number,
+    along: number,
+    lateral: number,
+    yOffset = 0,
+    snapToTerrain = true,
+  ) {
+    const p = curve.getPointAt(u);
+    curve.getTangentAt(u, tan).normalize();
+    right.crossVectors(tan, up).normalize();
+    const wx = p.x + tan.x * along + right.x * lateral;
+    const wz = p.z + tan.z * along + right.z * lateral;
+    const wy = snapToTerrain ? terrain.sampleHeight(wx, wz) + yOffset : p.y + yOffset;
+    obj.position.set(wx, wy, wz);
+    obj.lookAt(wx + right.x, wy, wz + right.z);
+    root.add(obj);
+  }
+
+  // (A) STOP 0 (Departure Bluff): Terracotta-Roofed Paper Stationmaster Cottage, White Fence & Railway Semaphore!
+  {
+    const u0 = 0.045;
+    const cottage = new THREE.Group();
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(4.7, 3.2, 3.9), creamStoneCard);
+    plinth.position.y = -1.5;
+    const walls = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.0, 3.6), cottageWallMat);
+    walls.position.y = 1.5;
+    walls.castShadow = true;
+    walls.receiveShadow = true;
+    const roof = new THREE.Mesh(gableGeo, terracottaCard);
+    roof.scale.set(1.12, 1.05, 1.08);
+    roof.position.y = 3.05;
+    roof.castShadow = true;
+    const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.8, 0.62), creamStoneCard);
+    chimney.position.set(-1.1, 4.1, -0.7);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.75, 0.12), darkTimberMat);
+    door.position.set(0, 0.88, 1.82);
+    for (const wx of [-1.25, 1.25]) {
+      const wFrame = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.0, 0.12), darkTimberMat);
+      wFrame.position.set(wx, 1.65, 1.82);
+      const wPane = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.82, 0.14), warmDayWinMat);
+      wPane.position.set(wx, 1.65, 1.83);
+      cottage.add(wFrame, wPane);
+    }
+    const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 1.2), terracottaCard);
+    porchRoof.position.set(0, 2.2, 2.2);
+    porchRoof.rotation.x = 0.25;
+    cottage.add(plinth, walls, roof, chimney, door, porchRoof);
+    placeAlongTrack(cottage, u0, 2.6, -11.8, -0.1, true);
+
+    // Vintage Railway Semaphore Signal standing beside tracks (between train & Departure Board!)
+    const sem = new THREE.Group();
+    const sPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 5.4, 8), whiteTimberMat);
+    sPost.position.y = 2.7;
+    sPost.castShadow = true;
+    const sBlade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 1.55), vermilionWoodMat);
+    sBlade.position.set(0.06, 4.65, 0.65);
+    sBlade.rotation.x = -0.35;
+    const sStripe = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.35, 0.22), whiteTimberMat);
+    sStripe.position.set(0.06, 4.82, 1.05);
+    sStripe.rotation.x = -0.35;
+    const sLamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), lanternGlowMat);
+    sLamp.position.set(0.14, 4.5, 0);
+    sem.add(sPost, sBlade, sStripe, sLamp);
+    placeAlongTrack(sem, u0, 2.8, -3.4, -0.3, false);
+
+    // White wooden coastal station fence flanking the bluff behind the train
+    const fence = new THREE.Group();
+    for (let i = 0; i < 10; i++) {
+      const fPost = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), whiteTimberMat);
+      fPost.position.set(0, 0.55, (i - 4.5) * 1.45);
+      fence.add(fPost);
+    }
+    const fRail1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 13.5), whiteTimberMat);
+    fRail1.position.set(0, 0.85, 0);
+    const fRail2 = fRail1.clone();
+    fRail2.position.y = 0.42;
+    fence.add(fRail1, fRail2);
+    placeAlongTrack(fence, u0, 0.8, -6.6, -0.25, true);
+
+    // Hero Blossoming Sakura tree framing the stationmaster cottage on screen-left
+    const heroSakura = new THREE.Group();
+    const sTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.3, 2.8, 8), darkTimberMat);
+    sTrunk.position.y = 1.4;
+    const sCrownMat = new THREE.MeshStandardMaterial({ color: 0xf6c6ce, map: tex.paperAlbedo, roughness: 0.9 });
+    const sGeo = makeSakuraCrownGeometry();
+    const sC1 = new THREE.Mesh(sGeo, sCrownMat);
+    sC1.position.y = 2.0;
+    sC1.scale.setScalar(1.45);
+    sC1.castShadow = true;
+    const sC2 = sC1.clone();
+    sC2.rotation.y = Math.PI / 2;
+    heroSakura.add(sTrunk, sC1, sC2);
+    placeAlongTrack(heroSakura, u0, -3.2, -9.5, -0.25, true);
+  }
+
+  // (B) STOP 1 (The Coast): Scenic Red-and-White Octagonal Paper Lighthouse + Origami Sailboats!
+  const sailboats: { group: THREE.Group; base: THREE.Vector3; phase: number }[] = [];
+  {
+    const u1 = 0.1925;
+    // Closer heroic coastal lighthouse standing clear of trees in the sunlit Stop 1 gap!
+    const lh = new THREE.Group();
+    const lhPlinth = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 3.2, 8), creamStoneCard);
+    lhPlinth.position.y = -1.4;
+    const lhBase = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.72, 8.6, 8), creamStoneCard);
+    lhBase.position.y = 4.3;
+    lhBase.castShadow = true;
+    const lhStripe1 = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.48, 1.85, 8), vermilionWoodMat);
+    lhStripe1.position.y = 5.4;
+    const lhStripe2 = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.65, 1.25, 8), vermilionWoodMat);
+    lhStripe2.position.y = 2.3;
+    const lhGallery = new THREE.Mesh(new THREE.CylinderGeometry(1.58, 1.48, 0.32, 8), darkTimberMat);
+    lhGallery.position.y = 8.65;
+    const lhLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 1.45, 8), warmDayWinMat);
+    lhLantern.position.y = 9.5;
+    const lhCap = new THREE.Mesh(new THREE.ConeGeometry(1.34, 1.78, 8), vermilionWoodMat);
+    lhCap.position.y = 11.0;
+    const lhFinial = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.9, 8), brassMat);
+    lhFinial.position.y = 12.1;
+    lh.add(lhPlinth, lhBase, lhStripe1, lhStripe2, lhGallery, lhLantern, lhCap, lhFinial);
+    placeAlongTrack(lh, u1, 0.8, -11.5, -0.25, true);
+
+    // Distant second offshore headland lighthouse
+    const lhFar = lh.clone();
+    lhFar.scale.setScalar(1.45);
+    lhFar.position.set(106, Math.max(4.5, terrain.sampleHeight(106, -96)), -96);
+    root.add(lhFar);
+
+    // 5 White Folded-Paper Origami Sailboats bobbing across the coastal sea & Stop 3 sunset crossing!
+    const boatHullGeo = new THREE.ConeGeometry(0.85, 2.2, 4);
+    boatHullGeo.rotateX(Math.PI / 2);
+    boatHullGeo.scale(0.65, 0.42, 1);
+    const sailShape = new THREE.Shape();
+    sailShape.moveTo(0, 0);
+    sailShape.lineTo(0, 2.2);
+    sailShape.lineTo(1.25, 0.25);
+    sailShape.closePath();
+    const sailGeo = new THREE.ExtrudeGeometry(sailShape, { depth: 0.05, bevelEnabled: false });
+    const s3BoatSpot = sampleTrackSpot(0.4875, -1.6, -15.5);
+    const boatSpecs: [number, number, number][] = [
+      [26, -78, 1.15],
+      [42, -118, 1.35],
+      [64, -182, 1.4],
+      [10, -288, 1.2],
+      [s3BoatSpot.x, s3BoatSpot.z, 1.35],
+    ];
+    boatSpecs.forEach(([bx, bz, bs], i) => {
+      const boat = new THREE.Group();
+      const hull = new THREE.Mesh(boatHullGeo, vermilionWoodMat);
+      hull.position.y = 0.25;
+      const sail = new THREE.Mesh(sailGeo, whiteTimberMat);
+      sail.position.set(0, 0.42, -0.2);
+      sail.rotation.y = Math.PI / 2;
+      const sail2 = new THREE.Mesh(sailGeo, creamStoneCard);
+      sail2.scale.set(0.68, 0.72, 1);
+      sail2.position.set(0, 0.42, 0.15);
+      sail2.rotation.y = -Math.PI / 2;
+      boat.add(hull, sail, sail2);
+      boat.scale.setScalar(bs);
+      boat.position.set(bx, 0.02, bz);
+      boat.rotation.y = 0.4 + i * 0.9;
+      root.add(boat);
+      sailboats.push({ group: boat, base: new THREE.Vector3(bx, 0.02, bz), phase: i * 1.6 });
+    });
+  }
+
+  // (C) STOP 3 (Sea Crossing Sunset): Floating Vermilion Sea Torii Archway + 18 Glowing Toro Water Lanterns!
+  const waterLanterns: { group: THREE.Group; base: THREE.Vector3; phase: number }[] = [];
+  {
+    // Floating Miyajima-style Vermilion Sea Torii standing right in the sunset ocean between train & board!
+    const torii = new THREE.Group();
+    for (const sx of [-2.65, 2.65]) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 7.6, 10), vermilionWoodMat);
+      col.position.set(sx, 3.6, 0);
+      col.castShadow = true;
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.42, 1.0, 10), slateCard);
+      foot.position.set(sx, 0.25, 0);
+      torii.add(col, foot);
+    }
+    const kasagi = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.4, 0.56), vermilionWoodMat);
+    kasagi.position.set(0, 7.25, 0);
+    const kasagiCap = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.22, 0.72), slateCard);
+    kasagiCap.position.set(0, 7.52, 0);
+    const nuki = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.28, 0.34), vermilionWoodMat);
+    nuki.position.set(0, 6.18, 0);
+    const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.96, 0.24), darkTimberMat);
+    tablet.position.set(0, 6.72, 0);
+    torii.add(kasagi, kasagiCap, nuki, tablet);
+
+    for (const lx of [-2.65, 2.65]) {
+      const lan = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), coralLanternMat);
+      lan.scale.set(0.92, 1.2, 0.92);
+      lan.position.set(lx, 5.35, 0.42);
+      const halo = new THREE.Sprite(lanternSpriteMat);
+      halo.scale.set(2.4, 2.4, 1);
+      halo.position.set(lx, 5.35, 0.42);
+      torii.add(lan, halo);
+    }
+    placeAlongTrack(torii, 0.4875, 2.6, -13.2, -0.92, false);
+
+    // 18 Glowing Floating Paper Toro Water Lanterns drifting right across the visible sunset mirror sea!
+    for (let i = 0; i < 18; i++) {
+      const lu = 0.476 + (i / 18) * 0.036;
+      const lp = curve.getPointAt(lu);
+      curve.getTangentAt(lu, tan).normalize();
+      right.crossVectors(tan, up).normalize();
+      const lat = i < 14 ? -(5.4 + (i % 5) * 3.4) : 5.6 + (i % 3) * 3.8;
+      const wx = lp.x + right.x * lat + (rng() - 0.5) * 4.2;
+      const wz = lp.z + right.z * lat + (rng() - 0.5) * 4.2;
+      const toro = new THREE.Group();
+      const raft = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.12, 0.76), darkTimberMat);
+      const shade = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.62, 0.5), lanternGlowMat);
+      shade.position.y = 0.36;
+      const tHalo = new THREE.Sprite(lanternSpriteMat);
+      tHalo.scale.set(2.3, 2.3, 1);
+      tHalo.position.y = 0.42;
+      toro.add(raft, shade, tHalo);
+      toro.position.set(wx, 0.06, wz);
+      root.add(toro);
+      waterLanterns.push({ group: toro, base: new THREE.Vector3(wx, 0.06, wz), phase: i * 1.1 });
+    }
+  }
+
+  // (D) STOP 4 (Paper Lantern Village — Blue Hour): Festive Overhead Catenary Lantern Arches + Stone Lanterns!
+  {
+    for (const lu of [0.638, 0.646]) {
+      const lp = curve.getPointAt(lu);
+      const lt = curve.getTangentAt(lu).normalize();
+      const arch = new THREE.Group();
+      arch.position.set(lp.x, lp.y, lp.z);
+      arch.lookAt(lp.x + lt.x, lp.y, lp.z + lt.z);
+      for (const sx of [-4.2, 4.2]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 6.4, 8), darkTimberMat);
+        post.position.set(sx, 3.0, 0);
+        arch.add(post);
+      }
+      // 7 glowing warm coral & amber paper festival lanterns arching cleanly overhead across the tracks
+      for (let k = 0; k < 7; k++) {
+        const frac = k / 6;
+        const lx = THREE.MathUtils.lerp(-3.8, 3.8, frac);
+        const sag = Math.sin(frac * Math.PI) * 0.78;
+        const ly = 5.8 - sag;
+        const lan = new THREE.Mesh(
+          new THREE.SphereGeometry(0.25, 10, 8),
+          k % 2 === 0 ? coralLanternMat : lanternGlowMat,
+        );
+        lan.scale.set(0.95, 1.2, 0.95);
+        lan.position.set(lx, ly, 0);
+        const h = new THREE.Sprite(lanternSpriteMat);
+        h.scale.set(2.1, 2.1, 1);
+        h.position.set(lx, ly, 0);
+        arch.add(lan, h);
+      }
+      root.add(arch);
+    }
+
+    // Carved miniature Japanese stone garden lanterns (Ishidoro) flanking the village lane clear of the board
+    for (const [along, lat] of [
+      [3.4, -5.8],
+      [-2.4, -5.6],
+      [14.2, -5.4],
+    ] as [number, number][]) {
+      const ishi = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 1.2, 6), creamStoneCard);
+      base.position.y = 0.6;
+      const fireBox = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.44, 0.44), lanternGlowMat);
+      fireBox.position.y = 1.4;
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.4, 6), slateCard);
+      cap.position.y = 1.82;
+      const iHalo = new THREE.Sprite(lanternSpriteMat);
+      iHalo.scale.set(1.9, 1.9, 1);
+      iHalo.position.y = 1.4;
+      ishi.add(base, fireBox, cap, iHalo);
+      placeAlongTrack(ishi, 0.635, along, lat, -0.15, true);
+    }
+  }
+
+  // (E) STOP 5 (Twilight Ridge Overlook): Handcrafted Paper Mountain Clocktower / Belvedere!
+  {
+    const u5 = 0.7825;
+    const tower = new THREE.Group();
+    const tPlinth = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.6, 3.2), creamStoneCard);
+    tPlinth.position.y = -1.6;
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(2.8, 7.2, 2.8), cottageWallMat);
+    shaft.position.y = 3.6;
+    shaft.castShadow = true;
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.25, 3.15), darkTimberMat);
+    trim.position.y = 4.6;
+    const belfry = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.8, 2.4), darkTimberMat);
+    belfry.position.y = 8.0;
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(2.4, 3.8, 4), slateCard);
+    spire.rotation.y = Math.PI / 4;
+    spire.position.y = 10.6;
+    const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.2, 8), brassMat);
+    finial.position.y = 12.9;
+    // Glowing golden circular clock dial facing seaward toward the Stop 5 camera!
+    const clockRim = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.14, 18), brassMat);
+    clockRim.rotation.x = Math.PI / 2;
+    clockRim.position.set(0, 6.0, 1.44);
+    const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.77, 18), lanternGlowMat);
+    clockFace.position.set(0, 6.0, 1.52);
+    const cHalo = new THREE.Sprite(lanternSpriteMat);
+    cHalo.scale.set(3.2, 3.2, 1);
+    cHalo.position.set(0, 6.0, 1.65);
+    const handH = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.42, 0.04), darkTimberMat);
+    handH.position.set(0.12, 6.12, 1.56);
+    handH.rotation.z = -0.65;
+    const handM = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, 0.04), darkTimberMat);
+    handM.position.set(-0.14, 6.18, 1.56);
+    handM.rotation.z = 0.5;
+    tower.add(tPlinth, shaft, trim, belfry, spire, finial, clockRim, clockFace, cHalo, handH, handM);
+    placeAlongTrack(tower, u5, 2.8, -12.5, -0.2, true);
+  }
+
+  // (F) STOP 6 (Seaside Night Terminal): Illuminated Vintage Station Clock & Festive Chochin Lantern String!
+  {
+    const u6 = 0.93;
+    const clkPost = new THREE.Group();
+    const cShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 4.4, 8), darkTimberMat);
+    cShaft.position.y = 2.2;
+    const cRing = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.22, 18), brassMat);
+    cRing.rotation.x = Math.PI / 2;
+    cRing.position.set(0, 4.4, 0);
+    const cDial = new THREE.Mesh(new THREE.CircleGeometry(0.54, 18), lanternGlowMat);
+    cDial.position.set(0, 4.4, 0.12);
+    const cH = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.03), darkTimberMat);
+    cH.position.set(-0.12, 4.4, 0.15);
+    cH.rotation.z = Math.PI / 2; // 21:00!
+    const cM = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.4, 0.03), darkTimberMat);
+    cM.position.set(0, 4.58, 0.15);
+    // Warm coral & amber festival chochin lanterns hanging off twin wooden brackets
+    for (const sx of [-1.05, 1.05]) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.08), darkTimberMat);
+      arm.position.set(sx * 0.5, 3.65, 0);
+      const lan = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), sx < 0 ? coralLanternMat : lanternGlowMat);
+      lan.scale.set(0.92, 1.18, 0.92);
+      lan.position.set(sx, 3.3, 0);
+      const lh = new THREE.Sprite(lanternSpriteMat);
+      lh.scale.set(2.2, 2.2, 1);
+      lh.position.set(sx, 3.3, 0);
+      clkPost.add(arm, lan, lh);
+    }
+    clkPost.add(cShaft, cRing, cDial, cH, cM);
+    placeAlongTrack(clkPost, u6, 1.6, -5.2, 0.25, false);
+  }
+
+  // (G) Cut-paper meadow wildflowers & grass tufts along coastal terraces (kept clear of wooden board fronts)
   const flowerSpots: { x: number; y: number; z: number; rot: number; s: number; colIdx: number }[] = [];
-  for (let u = 0.02; u <= 0.88; u += 0.012) {
-    if (u > 0.39 && u < 0.64) continue;
+  for (let u = 0.02; u <= 0.88; u += 0.011) {
+    if (u > 0.39 && u < 0.61) continue;
     const p = curve.getPointAt(u);
     curve.getTangentAt(u, tan).normalize();
     right.crossVectors(tan, up).normalize();
@@ -1138,7 +1619,15 @@ export function buildPaperWorld(
       const fz = p.z + right.z * side * dist + (rng() - 0.5) * 5;
       const fy = terrain.sampleHeight(fx, fz);
       if (fy < 0.8) continue;
-      flowerSpots.push({ x: fx, y: fy, z: fz, rot: rng() * Math.PI, s: 0.55 + rng() * 0.55, colIdx: Math.floor(rng() * 3) });
+      let nearBoard = false;
+      for (const bc of boardCenters) {
+        if (Math.hypot(fx - bc.x, fz - bc.z) < 7.2) {
+          nearBoard = true;
+          break;
+        }
+      }
+      if (nearBoard) continue;
+      flowerSpots.push({ x: fx, y: fy, z: fz, rot: rng() * Math.PI, s: 0.55 + rng() * 0.55, colIdx: Math.floor(rng() * 4) });
     }
   }
   const tuftShape = new THREE.Shape();
@@ -1158,6 +1647,7 @@ export function buildPaperWorld(
     new THREE.Color(0x88aa68),
     new THREE.Color(0xe6be58),
     new THREE.Color(0xd25c3c),
+    new THREE.Color(0xf4b8c4),
   ];
   flowerSpots.forEach((fl, idx) => {
     dummy.position.set(fl.x, fl.y - 0.05, fl.z);
@@ -1171,7 +1661,19 @@ export function buildPaperWorld(
   if (tuftInst.instanceColor) tuftInst.instanceColor.needsUpdate = true;
   root.add(tuftInst);
 
-  // 3) Origami Folded-Paper Seagulls wheeling gently over the coastal headland & sunset sea!
+  // (H) Drifting Sunlit Cherry-Blossom Paper Petals around Stops 0 & 1!
+  const petalPts: number[] = [];
+  for (let i = 0; i < 90; i++) {
+    const u = 0.01 + rng() * 0.22;
+    const p = curve.getPointAt(u);
+    petalPts.push(p.x + (rng() - 0.5) * 34, p.y + 1.5 + rng() * 9, p.z + (rng() - 0.5) * 28);
+  }
+  const petalGeo = new THREE.BufferGeometry();
+  petalGeo.setAttribute('position', new THREE.Float32BufferAttribute(petalPts, 3));
+  const blossoms = new THREE.Points(petalGeo, sakuraPetalMat);
+  root.add(blossoms);
+
+  // (I) Origami Folded-Paper Seagulls wheeling gently over the coastal headland & sunset sea!
   const birdMat = new THREE.MeshStandardMaterial({ color: 0xfbf7ee, roughness: 0.88, side: THREE.DoubleSide });
   const birdWingGeo = new THREE.BufferGeometry();
   birdWingGeo.setAttribute(
@@ -1189,9 +1691,9 @@ export function buildPaperWorld(
   const birdAnchors: [number, number, number, number][] = [
     [-12, 19, -30, 14],
     [-4, 21, -78, 16],
-    [14, 15, -275, 18],
-    [22, 13, -312, 15],
-    [8, 16, -340, 17],
+    [14, 15, -265, 18],
+    [22, 13, -295, 15],
+    [8, 16, -320, 17],
   ];
   birdAnchors.forEach(([bx, by, bz, r], i) => {
     const bm = new THREE.Mesh(birdWingGeo, birdMat);
@@ -1223,13 +1725,12 @@ export function buildPaperWorld(
   const heroClouds: [number, number, number, number][] = [
     [-82, 29, -45, 5.2],
     [-78, 33, -95, 4.6],
-    [-92, 28, -265, 5.4],
-    [-86, 32, -320, 4.8],
+    [-92, 28, -255, 5.4],
+    [-86, 32, -310, 4.8],
     [68, 28, -140, 5.0],
     [85, 25, -230, 5.2],
   ];
   for (const [cx, cy, cz, cs] of heroClouds) {
-    // Broad sculpted cumulus paper face angled toward +X (the coastal camera side — never edge-on!)
     cloudSpecs.push({ base: new THREE.Vector3(cx, cy, cz), rotY: Math.PI * 0.5 + 0.18, scale: cs, speed: 0.22 });
   }
   for (let i = 0; i < 18; i++) {
@@ -1261,7 +1762,7 @@ export function buildPaperWorld(
   // ---- 12. Warm Golden Paper-Lantern Fireflies (kept 12+ units clear of all boards!) ----
   const flyPts: number[] = [];
   for (let i = 0; i < 120 && flyPts.length < 72 * 3; i++) {
-    const u = 0.64 + rng() * 0.31;
+    const u = 0.61 + rng() * 0.34;
     const p = curve.getPointAt(u);
     const fx = p.x + (rng() - 0.5) * 36;
     const fy = p.y + 1.0 + rng() * 6.5;
@@ -1292,6 +1793,8 @@ export function buildPaperWorld(
 
   const _winDay = new THREE.Color(0x526273);
   const _winWarm = new THREE.Color(0xffd284);
+  const _coralDay = new THREE.Color(0xc96248);
+  const _coralWarm = new THREE.Color(0xff9c6b);
 
   function updateWorld(time: number, cloudLight: THREE.Color, lampIntensity: number) {
     cloudMat.color.copy(cloudLight);
@@ -1299,16 +1802,33 @@ export function buildPaperWorld(
     cloudMat.emissiveIntensity = THREE.MathUtils.lerp(0.16, 0.04, duskGlow);
 
     houseWindowMat.color.copy(_winDay).lerp(_winWarm, duskGlow);
-    lanternGlowMat.color.copy(_winDay).lerp(_winWarm, Math.min(1, duskGlow * 1.3));
-    lanternSpriteMat.opacity = duskGlow * 0.48;
-    for (const pt of stationLights) pt.intensity = duskGlow * 6.0;
+    lanternGlowMat.color.copy(_winDay).lerp(_winWarm, Math.min(1, duskGlow * 1.35));
+    coralLanternMat.color.copy(_coralDay).lerp(_coralWarm, Math.min(1, duskGlow * 1.3));
+    lanternSpriteMat.opacity = duskGlow * 0.52;
+    for (const pt of stationLights) pt.intensity = duskGlow * 6.2;
 
-    // Calibrated warm backlit washi glow (keeps dark archival ink 100% crisp at dusk & night!)
+    // Calibrated warm backlit washi glow (keeps WebGL transit backing warm & clean!)
     const boardGlow = 0.14 + duskGlow * 0.28;
     for (const mat of backlitBoardMats) mat.emissiveIntensity = boardGlow;
 
-    fireflyMat.opacity = duskGlow * 0.85;
+    fireflyMat.opacity = duskGlow * 0.88;
     fireflies.position.y = Math.sin(time * 0.9) * 0.35;
+
+    // Drifting sunlit cherry blossom petals in the coastal breeze
+    sakuraPetalMat.opacity = Math.max(0, 0.85 * (1 - duskGlow * 0.85));
+    blossoms.position.x = Math.sin(time * 0.45) * 2.2;
+    blossoms.position.y = -((time * 0.42) % 3.5);
+
+    // Gently bobbing origami sailboats & glowing floating Toro water lanterns
+    for (const b of sailboats) {
+      b.group.position.y = b.base.y + Math.sin(time * 1.4 + b.phase) * 0.12;
+      b.group.rotation.z = Math.sin(time * 1.1 + b.phase) * 0.06;
+    }
+    for (const wl of waterLanterns) {
+      wl.group.position.y = wl.base.y + Math.sin(time * 1.6 + wl.phase) * 0.09;
+      wl.group.position.x = wl.base.x + Math.sin(time * 0.35 + wl.phase) * 0.45;
+      wl.group.rotation.y = Math.sin(time * 0.5 + wl.phase) * 0.2;
+    }
 
     // Gentle origami seagulls gliding in slow coastal arcs
     for (const b of birds) {

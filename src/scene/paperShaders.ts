@@ -66,19 +66,28 @@ export function createPaperSkyMaterial(): THREE.ShaderMaterial {
         float above = smoothstep(-0.06, 0.04, d.y);
         col += uSunColor * (haloWide + haloTight + disc) * above;
 
-        // Delicate gold-leaf pinhole stars punched through night sky paper
-        if (uStarOpacity > 0.01 && d.y > 0.04) {
+        // Delicate gold-leaf pinhole stars + luminous paper cutout crescent moon at dusk & night
+        if (uStarOpacity > 0.01 && d.y > 0.03) {
           vec3 scaled = d * 185.0;
           vec3 cell = floor(scaled);
           vec3 local = fract(scaled) - 0.5;
           float rnd = hash3(cell);
-          if (rnd > 0.991) {
-            float star = smoothstep(0.21, 0.03, length(local));
-            float twinkle = 0.7 + 0.3 * sin(uTime * 1.9 + rnd * 140.0);
-            float elev = smoothstep(0.05, 0.3, d.y);
-            vec3 goldStar = mix(vec3(1.0, 0.93, 0.74), vec3(0.96, 0.97, 1.0), fract(rnd * 23.0));
-            col += goldStar * star * twinkle * elev * uStarOpacity * 1.5;
+          if (rnd > 0.990) {
+            float star = smoothstep(0.22, 0.03, length(local));
+            float twinkle = 0.72 + 0.28 * sin(uTime * 1.9 + rnd * 140.0);
+            float elev = smoothstep(0.04, 0.26, d.y);
+            vec3 goldStar = mix(vec3(1.0, 0.92, 0.72), vec3(0.96, 0.98, 1.0), fract(rnd * 23.0));
+            col += goldStar * star * twinkle * elev * uStarOpacity * 1.65;
           }
+
+          // Hand-cut glowing ivory paper crescent moon shining in the upper-left starry sky over Stops 4–6
+          vec3 moonDir = normalize(vec3(-0.83, 0.23, 0.50));
+          vec3 cutDir = normalize(moonDir + vec3(0.015, 0.016, 0.022));
+          float moonOuter = smoothstep(0.9977, 0.9983, dot(d, moonDir));
+          float moonInner = smoothstep(0.9979, 0.9984, dot(d, cutDir));
+          float crescent = clamp(moonOuter - moonInner * 0.97, 0.0, 1.0);
+          float moonGlow = pow(max(dot(d, moonDir), 0.0), 34.0) * 0.42;
+          col += vec3(1.0, 0.94, 0.78) * (crescent * 1.45 + moonGlow) * uStarOpacity;
         }
 
         gl_FragColor = vec4(col, 1.0);

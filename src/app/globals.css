@@ -6,13 +6,13 @@
 
   /* Handcrafted Paper-Craft Coastal Diorama Palette */
   --color-cotton: #f7f1e3;
-  --color-washi: #fdf2d8;
+  --color-washi: #fdf3dc;
   --color-kraft: #b69570;
   --color-balsa: #6b472d;
   --color-celadon: #2c5d48;
-  --color-ink: #162230;
-  --color-vermilion: #c2462b;
-  --color-gold: #b8822a;
+  --color-ink: #0f1924;
+  --color-vermilion: #b83c22;
+  --color-gold: #a87420;
 }
 
 :root {
@@ -21,10 +21,13 @@
 
 html {
   background-color: #2b6fa8;
-  color: #162230;
+  color: #0f1924;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -33,24 +36,30 @@ body {
   overflow-x: clip;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 /* Themed archival ink selection */
 ::selection {
-  background-color: rgba(194, 70, 43, 0.24);
-  color: #162230;
+  background-color: rgba(184, 60, 34, 0.24);
+  color: #0f1924;
 }
 
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(22, 34, 48, 0.14);
+  background: rgba(15, 25, 36, 0.14);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(194, 70, 43, 0.55);
+  background: rgba(184, 60, 34, 0.58);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(194, 70, 43, 0.85);
+  background: rgba(184, 60, 34, 0.85);
 }
 
 /* Display editorial typography helper */
@@ -63,17 +72,33 @@ body {
 /* Soft museum tabletop diorama vignette framing the 3D world */
 .paper-vignette {
   background: radial-gradient(
-    ellipse 85% 82% at 50% 50%,
-    transparent 62%,
-    rgba(20, 26, 36, 0.18) 100%
+    ellipse 86% 84% at 50% 50%,
+    transparent 64%,
+    rgba(18, 24, 34, 0.18) 100%
   );
 }
 
-/* Subtle cotton-paper tactile grain overlay for the unfolding Project Folio */
+/* Subtle archival cotton-paper tactile grain for the 3D CSS3D boards and unfolding Project Folio */
 .paper-folio {
   background-image:
-    radial-gradient(rgba(122, 102, 74, 0.055) 1px, transparent 0),
+    radial-gradient(rgba(122, 102, 74, 0.05) 1px, transparent 0),
     radial-gradient(rgba(255, 252, 244, 0.45) 1px, transparent 0);
   background-size: 14px 14px, 21px 21px;
   background-position: 0 0, 7px 7px;
+}
+
+.paper-board-cotton {
+  background-color: #f8f2e4;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(255, 253, 248, 0.55) 0%, rgba(232, 220, 196, 0.15) 70%, rgba(160, 140, 108, 0.2) 100%),
+    radial-gradient(rgba(122, 102, 74, 0.055) 1px, transparent 0);
+  background-size: 100% 100%, 16px 16px;
+}
+
+.paper-board-washi {
+  background-color: #fdf4df;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(255, 252, 240, 0.72) 0%, rgba(249, 232, 192, 0.22) 66%, rgba(196, 148, 82, 0.22) 100%),
+    radial-gradient(rgba(154, 118, 68, 0.055) 1px, transparent 0);
+  background-size: 100% 100%, 18px 18px;
 }
