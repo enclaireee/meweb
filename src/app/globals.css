@@ -4,11 +4,13 @@
   --font-display: var(--font-display), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-body), "Segoe UI", system-ui, sans-serif;
 
-  /* Cut-Paper Shadowbox Theater Palette (editorial anti-slop revision) */
+  /* Cut-Paper Shadowbox Theater Palette (Multiplane Editorial Edition) */
   --color-sky: #78a6bc;
   --color-sky-light: #9cc0ce;
   --color-cream: #f4ecdc;
   --color-cream-cotton: #f3ebd9;
+  --color-cream-vellum: #ece0c9;
+  --color-cream-kraft: #e2d2b6;
   --color-cream-bright: #faf4e8;
   --color-cream-deep: #e6d8be;
   --color-kraft: #c8ad84;
@@ -112,11 +114,30 @@ button {
   background-repeat: repeat;
 }
 
+/* Four tactile archival paper stocks for layered sheets and accordion swatch folios */
 .paper-sheet-cotton {
   background-color: #f4ecdc;
   background-image:
     url('/art/paper-grain.webp'),
     linear-gradient(180deg, #f7f0e2 0%, #f1e7d3 100%);
+  background-blend-mode: multiply, normal;
+  background-size: 256px 256px, 100% 100%;
+}
+
+.paper-stock-vellum {
+  background-color: #ece0c9;
+  background-image:
+    url('/art/paper-grain.webp'),
+    linear-gradient(180deg, #f0e4ce 0%, #e7d9bf 100%);
+  background-blend-mode: multiply, normal;
+  background-size: 256px 256px, 100% 100%;
+}
+
+.paper-stock-kraft {
+  background-color: #e2d2b6;
+  background-image:
+    url('/art/paper-grain.webp'),
+    linear-gradient(180deg, #e7d8be 0%, #dccaa9 100%);
   background-blend-mode: multiply, normal;
   background-size: 256px 256px, 100% 100%;
 }
@@ -134,13 +155,29 @@ button {
     0 2px 4px rgba(10, 20, 26, 0.16);
 }
 
-/* Cut-paper physical plane cast shadows */
+/* Tiered physical cut-paper plane elevation cast shadows (far -> mid -> near -> wing) */
+.paper-shadow-far {
+  filter: drop-shadow(0 -2px 4px rgba(14, 26, 33, 0.14));
+}
+
 .paper-plane-shadow {
-  filter: drop-shadow(0 -4px 7px rgba(14, 26, 33, 0.22));
+  filter: drop-shadow(0 -5px 8px rgba(14, 26, 33, 0.24));
+}
+
+.paper-shadow-near {
+  filter: drop-shadow(0 -8px 14px rgba(9, 18, 24, 0.34));
+}
+
+.paper-shadow-wing {
+  filter: drop-shadow(0 -4px 12px rgba(7, 16, 20, 0.42));
 }
 
 .paper-sky-cutout {
   filter: drop-shadow(0 7px 10px rgba(19, 44, 58, 0.22));
+}
+
+.paper-lantern-shadow {
+  filter: drop-shadow(0 6px 10px rgba(16, 8, 18, 0.42));
 }
 
 /* Recessed archival matboard shadowbox stage (gallery-scale exhibition frame) */
@@ -163,23 +200,29 @@ button {
   border: 2px solid #8a7357;
   background-color: #d6c3a4;
   box-shadow:
-    inset 0 8px 16px rgba(34, 22, 11, 0.38),
-    inset 0 0 0 4px #e9dcc4,
+    inset 0 9px 18px rgba(34, 22, 11, 0.42),
+    inset 0 0 0 5px #e9dcc4,
     0 1px 0 rgba(255, 252, 244, 0.85);
 }
 
-/* Subtle paper sky cutout ambient float */
-@keyframes slow-drift {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -5px, 0); }
+/* Smooth recessed shadowbox plate entrance (disabled cleanly under prefers-reduced-motion) */
+@keyframes plate-enter {
+  from {
+    opacity: 0.35;
+    transform: translate3d(0, 10px, 0) scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
-.paper-float-slow {
-  animation: slow-drift 8s ease-in-out infinite;
+.shadowbox-plate-enter {
+  animation: plate-enter 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .paper-float-slow {
+  .shadowbox-plate-enter {
     animation: none !important;
   }
 }

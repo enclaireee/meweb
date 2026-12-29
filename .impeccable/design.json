@@ -38,12 +38,12 @@
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "reducedMotion": "honored",
       "chapters": [
-        "sky-multi-plane-curtain-part",
-        "work-asymmetric-exhibition-ledger",
-        "valley-unobscured-horizontal-side-pan",
-        "dusk-lantern-monograph-rise",
-        "cotton-specimen-strata-glide",
-        "night-outpost-direct-settle"
+        "sky-7plane-proscenium-descent",
+        "work-scroll-tracking-shadowbox-depth",
+        "valley-6plane-horizontal-canyon-dolly",
+        "dusk-5plane-velocity-pendulum-lanterns",
+        "skills-3plane-ridge-deckled-accordion-folio",
+        "night-5plane-starlit-cut-paper-moonrise"
       ]
     },
     "focusRing": "2px solid #f0b36a; outline-offset: 3px"

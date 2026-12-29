@@ -13,6 +13,12 @@ colors:
   cream-bright: "#faf4e8"
   cream-warm: "#efe5d1"
   cream-mat: "#eee2cb"
+  cream-vellum: "#ece0c9"
+  cream-vellum-top: "#f0e4ce"
+  cream-vellum-low: "#e7d9bf"
+  cream-kraft: "#e2d2b6"
+  cream-kraft-top: "#e7d8be"
+  cream-kraft-low: "#dccaa9"
   cream-sheet: "#f6efe0"
   cream-paper: "#f5eedf"
   cream-deep: "#e6d8be"
@@ -24,11 +30,14 @@ colors:
   mat-border: "#8a7357"
   kraft: "#c8ad84"
   kraft-thumb: "#b99f79"
+  star-bronze: "#a68652"
   plinth-border: "#6a5640"
   dossier-border: "#6a5741"
   apricot: "#e8a764"
   apricot-gold: "#f0b36a"
   apricot-hover: "#fbd093"
+  apricot-sunset: "#e59256"
+  apricot-sunset-rim: "#8e462c"
   apricot-valley: "#d6985a"
   apricot-deep: "#c77e3d"
   ochre: "#8c5220"
@@ -38,7 +47,9 @@ colors:
   slate-hill: "#7996a6"
   sage: "#638b82"
   forest-dusk: "#2c4a4e"
+  forest-dusk-top: "#284246"
   forest-dusk-mid: "#284045"
+  dusk-sky-mid: "#4a3e48"
   forest: "#223b3f"
   forest-mid: "#1f363a"
   forest-deep: "#1b3135"
@@ -93,7 +104,7 @@ typography:
     letterSpacing: "-0.03em"
   contact-display:
     fontFamily: "Bitter, Georgia, serif"
-    fontSize: "clamp(2.35rem,5.8vw,4.85rem)"
+    fontSize: "clamp(2.35rem,5.4vw,4.45rem)"
     fontWeight: 700
     lineHeight: 0.98
     letterSpacing: "-0.03em"
@@ -202,10 +213,10 @@ Committed matte paper grounds transitioning naturally across the day cycle while
 - **Display (`Bitter`, weights 500–800):** Monumental scale contrast (`clamp(2.55rem, 6.4vw, 5.4rem)` hero display at `-0.03em` tracking and `0.95` line-height) paired with crisp section headings (`clamp(2.2rem, 4.5vw, 3.85rem)`).
 - **Body & UI (`Karla`, weights 400–700):** Spacious reading measure (`60ch` max), `tabular-nums` for indices/dates/counts, `text-wrap: pretty` on paragraphs, and dot-separated inline metadata (`·`) instead of boxed tag chips.
 
-## Six Distinct Scroll-Driven 2D Dynamics
-1. **Chapter 1 — Sky Curtain Part (`HeroPaperStage`):** 4-plane depth separation and gentle pointer parallax across hand-inked sun/clouds, slate peaks, apricot power pylons + Universitas Indonesia Rektorat dome, and pine proscenium wings.
-2. **Chapter 2 — Asymmetric Exhibition Ledger (`WorkDioramaStage`):** Scroll-staggered hairline project index (`01`–`08`, leading with `NEST UI 2026` and `DemandX`) driving a sticky gallery-scale recessed cut-paper shadowbox stage.
-3. **Chapter 3 — Unobscured Valley Side-Pan (`ExperienceValleyPan`):** Full-bleed cotton About monograph followed by a `300vh` sticky horizontal 3-plane cut-paper valley panorama on `lg+` with open-sky monumental role titles and a low-profile docked archival cotton plinth.
-4. **Chapter 4 — Dusk Lantern Rise (`LeadershipTerrace`):** Hand-inked terracotta & plum lantern horizon rising smoothly into a hairline-ruled evening monograph.
-5. **Chapter 5 — Cotton Specimen Strata (`SkillsRidgeStrata`):** Hand-inked sage-limestone ridge opening onto a full-bleed bright archival cotton specimen sheet whose four discipline rows glide into alignment on scroll.
-6. **Chapter 6 — Night Outpost Settle (`NightOutpostContact`):** Hand-inked ochre crescent moon, bronze paper stars, and indigo mountain horizon opening directly onto a monumental starlit night invitation.
+## Six Distinct Scroll-Driven 2D Multiplane Dynamics
+1. **Chapter 1 — 7-Plane Sticky Proscenium Descent (`HeroPaperStage`):** `185vh` sticky paper theater on `lg+` where sky cutouts, hazy far peaks, main hand-inked peaks, velocity-banking origami swallows, zooming apricot power pylons + UI Rektorat dome, pine ridge, and curved scissor-cut proscenium wings physically part wide open above a hand-torn deckled pine edge.
+2. **Chapter 2 — Scroll-Tracking Exhibition Ledger & Shadowbox Depth (`WorkDioramaStage`):** Peripheral parallax pine wings framing a 12-column hairline ledger whose scroll position drives a sticky gallery-scale recessed matboard shadowbox with pointer-tilted inner depth parallax and tactile plate steppers.
+3. **Chapter 3 — Deckled Cotton Monograph & 6-Plane Horizontal Canyon Dolly (`ExperienceValleyPan`):** Hand-torn cotton About spread followed by a `330vh` sticky 6-layer horizontal multiplane camera traverse (sun/clouds → far mist peaks → hand-inked slate peaks → counter-soaring origami swallows → power pylons & UI dome → foreground pine ridge) above a deckled cotton plinth with a live canyon progress meter.
+4. **Chapter 4 — 5-Plane Dusk Lantern Theater (`LeadershipTerrace`):** Separated live parallax sunset disc, terracotta mountain ridge, five pleated washi paper lanterns swinging as damped pendulums with scroll velocity (`--scroll-v`), deep plum pines, and dual-speed monograph columns.
+5. **Chapter 5 — 3-Plane Limestone Ridge & Sticky Accordion Paper Swatch Unfold (`SkillsRidgeStrata`):** Separated sage peaks & warm cotton pines opening into a `205vh` sticky layered deck of four hand-torn archival paper stocks (`cotton`, `vellum`, `kraft`, `cotton`) fanning upward on scroll.
+6. **Chapter 6 — 5-Plane Starlit Night Outpost & Cut-Paper Moonrise (`NightOutpostContact`):** Dual-depth bronze paper stars, a 300gsm golden-ochre crescent moon rising from behind hand-inked indigo peaks, and midnight pines opening directly onto a monumental starlit close.

@@ -1,9 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { journey, projects, ui, type Lang, type Project, type ProjectGroup } from '@/content';
-import { ArrowRightIcon } from './Icons';
+import { ArrowLeftIcon, ArrowRightIcon } from './Icons';
 
 export const PROJECT_ART: Record<string, string> = {
   'nest-ui-2026': '/art/proj-nest-ui-2026.webp',
@@ -33,11 +33,13 @@ const orderedProjects: Project[] = SHOWCASE_ORDER.map(
 ).filter(Boolean);
 
 /**
- * Chapter 2 — Asymmetric Interactive Cut-Paper Exhibition Ledger.
- * Replaces the generic 4x2 boxed card grid with a 12-column editorial exhibition split:
- * Left (7 cols): full-title hairline-ruled catalog rows (zero truncation, zero repeated buttons).
- * Right (5 cols): sticky hero-scale recessed matboard shadowbox stage showing the active
- * project's 800x560 cut-paper diorama, complete untruncated brief, dot-separated stack, and dossier link.
+ * Chapter 2 — Scroll-Tracking Asymmetric Cut-Paper Exhibition Ledger & Interactive Shadowbox Stage.
+ * Dynamic interactions beyond passive scrolling:
+ * 1. Peripheral deep-pine cut-paper forest wings parallax silently along wide desktop edges.
+ * 2. Scrolling down the 8-project ledger automatically cycles the sticky right-side recessed
+ *    shadowbox diorama stage (while hover/focus/arrow stepper give instant direct control).
+ * 3. Hovering the gallery matboard window drives real inner-recess 2D parallax depth inside
+ *    the thick 300gsm bevel frame without ever shifting the outer frame target.
  */
 export function WorkDioramaStage({
   lang,
@@ -57,11 +59,102 @@ export function WorkDioramaStage({
       ? orderedProjects
       : orderedProjects.filter((p) => p.group === activeGroup);
 
-  const [hoveredId, setHoveredId] = useState<string>(orderedProjects[0]?.id ?? 'nest-ui-2026');
+  const [selectedId, setSelectedId] = useState<string>(orderedProjects[0]?.id ?? 'nest-ui-2026');
+  const manualLockedRef = useRef<boolean>(false);
+  const unlockTimerRef = useRef<number | null>(null);
+  const rowRefs = useRef<Record<string, HTMLElement | null>>({});
+  const stageBoxRef = useRef<HTMLDivElement | null>(null);
 
-  const activeProject =
-    visible.find((p) => p.id === hoveredId) ?? visible[0] ?? orderedProjects[0]!;
+  useEffect(() => {
+    return () => {
+      if (unlockTimerRef.current !== null) {
+        window.clearTimeout(unlockTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Scroll-linked project spotlight on desktop lg+: scrolling through the ledger cycles the shadowbox!
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    const handleScrollSync = () => {
+      if (window.innerWidth < 1024) return;
+      if (manualLockedRef.current) return;
+
+      const sectionTop = stageRef.current?.getBoundingClientRect().top ?? -999;
+      if (sectionTop >= -36) {
+        const first = visible[0];
+        if (first) setSelectedId((prev) => (prev === first.id ? prev : first.id));
+        return;
+      }
+
+      const targetY = window.innerHeight * 0.34;
+      let closestId: string | null = null;
+      let closestDist = Number.POSITIVE_INFINITY;
+
+      for (const proj of visible) {
+        const el = rowRefs.current[proj.id];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const center = rect.top + rect.height * 0.5;
+        const dist = Math.abs(center - targetY);
+        if (dist < closestDist && rect.bottom > 100 && rect.top < window.innerHeight - 100) {
+          closestDist = dist;
+          closestId = proj.id;
+        }
+      }
+
+      if (closestId) {
+        setSelectedId((prev) => (prev === closestId ? prev : closestId));
+      }
+    };
+
+    window.addEventListener('scroll', handleScrollSync, { passive: true });
+    return () => window.removeEventListener('scroll', handleScrollSync);
+  }, [stageRef, visible]);
+
+  const activeIdx = Math.max(
+    0,
+    visible.findIndex((p) => p.id === selectedId),
+  );
+  const activeProject = visible[activeIdx] ?? visible[0] ?? orderedProjects[0]!;
   const activeArt = PROJECT_ART[activeProject.id] ?? '/art/proj-nest-ui-2026.webp';
+
+  const selectManually = (id: string) => {
+    manualLockedRef.current = true;
+    if (unlockTimerRef.current !== null) {
+      window.clearTimeout(unlockTimerRef.current);
+    }
+    unlockTimerRef.current = window.setTimeout(() => {
+      manualLockedRef.current = false;
+      unlockTimerRef.current = null;
+    }, 900);
+    setSelectedId(id);
+  };
+
+  const stepProject = (delta: number) => {
+    if (visible.length <= 1) return;
+    const nextIdx = (activeIdx + delta + visible.length) % visible.length;
+    const next = visible[nextIdx];
+    if (next) selectManually(next.id);
+  };
+
+  // Real physical depth-recess parallax inside the shadowbox window on pointer move
+  const handleBoxPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || !stageBoxRef.current) return;
+    const rect = stageBoxRef.current.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+    stageBoxRef.current.style.setProperty('--box-x', nx.toFixed(3));
+    stageBoxRef.current.style.setProperty('--box-y', ny.toFixed(3));
+  };
+
+  const handleBoxPointerLeave = () => {
+    if (!stageBoxRef.current) return;
+    stageBoxRef.current.style.setProperty('--box-x', '0');
+    stageBoxRef.current.style.setProperty('--box-y', '0');
+  };
 
   const countByGroup = (key: 'all' | ProjectGroup) =>
     key === 'all'
@@ -80,13 +173,46 @@ export function WorkDioramaStage({
       id="work"
       ref={stageRef}
       aria-labelledby="work-heading"
-      className="relative bg-gradient-to-b from-[#223b3f] via-[#1f363a] to-[#1b3135] pb-24 pt-12 sm:pb-32 sm:pt-16"
-      style={{ '--work-p': 1 } as React.CSSProperties}
+      className="relative overflow-x-clip bg-gradient-to-b from-[#223b3f] via-[#1f363a] to-[#1b3135] pb-24 pt-12 sm:pb-32 sm:pt-16"
+      style={
+        {
+          '--work-p': 1,
+          '--work-travel': 0,
+        } as React.CSSProperties
+      }
     >
       <div
         aria-hidden
         className="paper-grain pointer-events-none absolute inset-0 opacity-24 mix-blend-multiply"
       />
+
+      {/* Peripheral Cut-Paper Pine Forest Wings moving at contrasting parallax depths on wide screens */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <Image
+          src="/art/layer-wing-left.webp"
+          alt=""
+          width={520}
+          height={480}
+          unoptimized
+          className="paper-shadow-wing absolute -left-24 top-[14%] hidden w-[260px] select-none opacity-35 2xl:block"
+          style={{
+            transform: 'translate3d(0, calc(var(--work-travel) * -90px), 0)',
+            willChange: 'transform',
+          }}
+        />
+        <Image
+          src="/art/layer-wing-right.webp"
+          alt=""
+          width={520}
+          height={480}
+          unoptimized
+          className="paper-shadow-wing absolute -right-24 bottom-[10%] hidden w-[280px] select-none opacity-35 2xl:block"
+          style={{
+            transform: 'translate3d(0, calc(var(--work-travel) * 110px), 0)',
+            willChange: 'transform',
+          }}
+        />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
         {/* Asymmetric Exhibition Header + Clean Hairline Typographic Filter Tabs */}
@@ -114,10 +240,10 @@ export function WorkDioramaStage({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => onSelectGroup(tab.key)}
-                  className={`relative inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-[13.5px] transition-colors sm:text-sm ${
+                  className={`relative inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-[13.5px] font-semibold transition-colors sm:text-sm ${
                     selected
-                      ? 'font-bold text-[#f0b36a]'
-                      : 'font-medium text-[#bed0cd] hover:text-[#f4ecdc]'
+                      ? 'text-[#f0b36a]'
+                      : 'text-[#bed0cd] hover:text-[#f4ecdc]'
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -136,8 +262,8 @@ export function WorkDioramaStage({
           </div>
         </div>
 
-        {/* 12-Column Asymmetric Exhibition Split */}
-        <div className="mt-8 grid grid-cols-1 items-start gap-10 lg:mt-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
+        {/* 12-Column Asymmetric Exhibition Split (stable min-height prevents scroll jump when filtering) */}
+        <div className="mt-8 grid min-h-[640px] grid-cols-1 items-start gap-10 lg:mt-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
           {/* LEFT 7 COLS: Full-Title Hairline-Ruled Exhibition Ledger */}
           <div className="divide-y divide-[#f4ecdc]/16 border-b border-[#f4ecdc]/16 lg:col-span-7">
             {visible.map((project, idx) => {
@@ -148,21 +274,23 @@ export function WorkDioramaStage({
               return (
                 <article
                   key={project.id}
+                  ref={(node) => {
+                    rowRefs.current[project.id] = node;
+                  }}
                   style={{
                     transform: `translate3d(0, calc((1 - var(--work-p)) * ${12 + rowOffset}px), 0)`,
                     willChange: 'transform',
                   }}
                 >
-                  {/* Desktop row: hover/focus updates right-side hero stage, click opens full dossier */}
                   <button
                     type="button"
-                    onMouseEnter={() => setHoveredId(project.id)}
-                    onFocus={() => setHoveredId(project.id)}
+                    onMouseEnter={() => selectManually(project.id)}
+                    onFocus={() => selectManually(project.id)}
                     onClick={() => {
                       if (window.innerWidth >= 1024) {
                         onOpenProject(project.id);
                       } else {
-                        setHoveredId(project.id);
+                        selectManually(project.id);
                       }
                     }}
                     className="group flex w-full items-baseline justify-between gap-4 py-5 text-left transition-colors sm:py-6"
@@ -204,18 +332,19 @@ export function WorkDioramaStage({
                     </span>
                   </button>
 
-                  {/* Mobile / Tablet inline shadowbox preview for the selected row (zero 8-card clutter!) */}
+                  {/* Mobile / Tablet inline recessed shadowbox preview for selected row */}
                   {isSelected && (
                     <div className="pb-6 pl-0 sm:pl-10 lg:hidden">
                       <div className="shadowbox-mat p-2.5 sm:p-3">
                         <div className="shadowbox-window relative aspect-[10/7] w-full overflow-hidden">
                           <Image
+                            key={`${project.id}-mobile`}
                             src={art}
                             alt={project.title[lang]}
                             width={800}
                             height={560}
                             unoptimized
-                            className="h-full w-full object-cover"
+                            className="shadowbox-plate-enter h-full w-full object-cover"
                           />
                         </div>
                       </div>
@@ -245,34 +374,84 @@ export function WorkDioramaStage({
             })}
           </div>
 
-          {/* RIGHT 5 COLS (desktop lg+): Sticky Gallery-Scale Recessed Cut-Paper Shadowbox Stage */}
-          <div className="hidden lg:sticky lg:top-24 lg:col-span-5 lg:block">
-            <button
-              type="button"
-              onClick={() => onOpenProject(activeProject.id)}
-              className="shadowbox-mat group block w-full p-3.5 text-left transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f0b36a]"
-              aria-label={`${ui.projects.inspect[lang]}: ${activeProject.title[lang]}`}
+          {/* RIGHT 5 COLS (desktop lg+): Sticky Multi-Plane Recessed Shadowbox Stage with Depth Parallax */}
+          <div id="work-stage-box" className="hidden lg:sticky lg:top-24 lg:col-span-5 lg:block">
+            <div
+              ref={stageBoxRef}
+              onPointerMove={handleBoxPointerMove}
+              onPointerLeave={handleBoxPointerLeave}
+              style={
+                {
+                  '--box-x': 0,
+                  '--box-y': 0,
+                } as React.CSSProperties
+              }
             >
-              <div className="shadowbox-window relative aspect-[10/7] w-full overflow-hidden">
-                <Image
-                  key={activeProject.id}
-                  src={activeArt}
-                  alt={activeProject.title[lang]}
-                  width={800}
-                  height={560}
-                  priority
-                  unoptimized
-                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                />
-              </div>
-            </button>
+              <button
+                type="button"
+                onClick={() => onOpenProject(activeProject.id)}
+                className="shadowbox-mat group block w-full p-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f0b36a]"
+                aria-label={`${ui.projects.inspect[lang]}: ${activeProject.title[lang]}`}
+              >
+                <div className="shadowbox-window relative aspect-[10/7] w-full overflow-hidden">
+                  {/* Recessed inner diorama shifting smoothly on pointer & scroll inside stationary matboard */}
+                  <div
+                    className="h-full w-full transition-transform duration-300 ease-out"
+                    style={{
+                      transform:
+                        'scale(1.06) translate3d(calc(var(--box-x) * -10px), calc(var(--box-y) * -7px + var(--work-travel) * -8px), 0)',
+                      willChange: 'transform',
+                    }}
+                  >
+                    <Image
+                      key={activeProject.id}
+                      src={activeArt}
+                      alt={activeProject.title[lang]}
+                      width={800}
+                      height={560}
+                      priority
+                      unoptimized
+                      className="shadowbox-plate-enter h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
+              </button>
+            </div>
 
-            <div className="mt-6">
+            {/* Plate counter + tactile Prev / Next folio stepper */}
+            <div className="mt-4 flex items-center justify-between border-b border-[#f4ecdc]/14 pb-3">
               <p className="text-xs font-semibold tracking-[0.03em] text-[#f0b36a]">
                 {activeProject.role[lang]}
               </p>
 
-              <p className="mt-2.5 text-[15.5px] leading-[1.68] text-[#ebf3f1]">
+              <div className="flex items-center gap-3">
+                <span className="tabular-nums text-xs font-semibold text-[#bed0cd]">
+                  0{activeIdx + 1} / 0{visible.length}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => stepProject(-1)}
+                    aria-label={ui.projects.prev[lang]}
+                    className="inline-flex min-h-9 min-w-9 items-center justify-center border border-[#f4ecdc]/22 text-[#f4ecdc] transition-colors hover:border-[#f0b36a] hover:text-[#f0b36a]"
+                  >
+                    <ArrowLeftIcon className="size-3.5" />
+                  </button>
+                  <button
+                    id="work-next-btn"
+                    type="button"
+                    onClick={() => stepProject(1)}
+                    aria-label={ui.projects.next[lang]}
+                    className="inline-flex min-h-9 min-w-9 items-center justify-center border border-[#f4ecdc]/22 text-[#f4ecdc] transition-colors hover:border-[#f0b36a] hover:text-[#f0b36a]"
+                  >
+                    <ArrowRightIcon className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <p className="text-[15.5px] leading-[1.68] text-[#ebf3f1]">
                 {activeProject.summary[lang]}
               </p>
 

@@ -13,6 +13,19 @@ export const easeOutQuart = (t: number): number => {
   return 1 - (1 - c) ** 4;
 };
 
+export const smoothstep = (t: number): number => {
+  const c = clamp(t);
+  return c * c * (3 - 2 * c);
+};
+
+/**
+ * Remap a parent progress [0..1] onto a sub-range [start..end] clamped to [0..1].
+ */
+export function rangeProgress(progress: number, start: number, end: number): number {
+  if (end <= start) return progress >= end ? 1 : 0;
+  return clamp((progress - start) / (end - start), 0, 1);
+}
+
 /**
  * Compute normalized scroll progress [0..1] for a tall sticky scroll-track element
  * given its bounding top, total height, and viewport height.
@@ -40,6 +53,37 @@ export function revealProgress(
   const end = viewportHeight * endRatio;
   if (start === end) return rectTop <= end ? 1 : 0;
   return clamp((start - rectTop) / (start - end), 0, 1);
+}
+
+/**
+ * Signed continuous parallax progress [-1..1] across a section's full pass through
+ * the viewport: -1 when entering bottom edge, 0 when centered, +1 when exiting top.
+ */
+export function viewportTravelProgress(
+  rectTop: number,
+  rectHeight: number,
+  viewportHeight: number,
+): number {
+  const totalSpan = Math.max(1, viewportHeight + rectHeight);
+  const passed = viewportHeight - rectTop;
+  const normalized = clamp(passed / totalSpan, 0, 1);
+  return normalized * 2 - 1;
+}
+
+/**
+ * Frame-rate-independent damped scroll velocity normalized to [-1..1].
+ * Drives pendulum sway on cut-paper lanterns and banking on soaring origami birds.
+ */
+export function dampedVelocity(
+  current: number,
+  rawDeltaPx: number,
+  dtMs: number,
+  sensitivityPx = 75,
+): number {
+  const target = clamp(rawDeltaPx / Math.max(1, sensitivityPx), -1, 1);
+  const decay = 1 - Math.exp(-Math.max(1, dtMs) / 110);
+  const next = lerp(current, target, decay);
+  return Math.abs(next) < 0.002 ? 0 : clamp(next, -1, 1);
 }
 
 /**

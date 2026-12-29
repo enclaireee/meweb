@@ -20,13 +20,12 @@ const STATION_TAB_LABELS = [
 ];
 
 /**
- * Chapter 3 — Full-Bleed Cotton About Monograph + Unobscured Horizontal Valley Panorama.
- * Anti-slop redesign:
- * 1. About fills the entire viewport as a bright 300gsm cotton paper sheet (zero outer card box).
- * 2. Experience on desktop (lg+) gives the middle of the viewport completely back to the
- *    3-plane horizontal parallax cut-paper valley (mountains -> pylons & UI dome -> pines),
- *    floating the active role title in open cerulean sky and docking details into a sleek
- *    low-profile archival cotton plinth at the bottom of the stage.
+ * Chapter 3 — Deckled Archival Cotton About Spread + 6-Plane Sticky Multiplane Canyon Traverse.
+ * Vertical scroll drives a genuine 6-layer horizontal Disney-style multiplane dolly across:
+ * 1. Sun & Sky Clouds (-10vw) -> 2. Distant Mist Peaks (-22vw) -> 3. Hand-Inked Slate Peaks (-38vw)
+ * -> 4. Counter-Soaring Origami Swallows (+24vw, banking with --scroll-v!) -> 5. Apricot Valley
+ * Landmarks with Power Pylons & UI Rektorat Dome (-60vw) -> 6. Fast Foreground Pine Ridge (-92vw),
+ * anchored above a hand-torn deckled archival cotton plinth.
  */
 export function ExperienceValleyPan({
   lang,
@@ -50,29 +49,39 @@ export function ExperienceValleyPan({
 
   return (
     <section id="experience" aria-labelledby="experience-heading" className="relative">
-      {/* Cut-paper apricot valley transition emerging from Chapter 2 deep pine (#1b3135) into full-bleed cotton */}
-      <div className="relative overflow-hidden bg-[#1b3135] pt-4">
-        <div aria-hidden className="relative h-24 w-full overflow-hidden sm:h-32">
+      {/* Multi-layer apricot valley silhouette + real hand-torn cotton deckled top edge emerging from deep pine */}
+      <div className="relative overflow-hidden bg-[#1b3135] pt-6">
+        <div aria-hidden className="relative h-28 w-full overflow-hidden sm:h-40">
+          <Image
+            src="/art/layer-far-peaks.webp"
+            alt=""
+            width={1344}
+            height={430}
+            unoptimized
+            className="paper-shadow-far pointer-events-none absolute inset-x-0 bottom-4 h-[140%] w-full select-none object-cover object-top opacity-45"
+          />
           <Image
             src="/art/layer-valley-landmarks.webp"
             alt=""
             width={1344}
             height={530}
             unoptimized
-            className="paper-plane-shadow pointer-events-none absolute inset-x-0 bottom-[-14px] h-[165%] w-full select-none object-cover object-bottom"
+            className="paper-plane-shadow pointer-events-none absolute inset-x-0 -bottom-4 h-[165%] w-full select-none object-cover object-bottom"
           />
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(244,236,220,0) 0%, rgba(244,236,220,0.85) 68%, #f4ecdc 100%)',
-            }}
+          {/* Authentic hand-torn 300gsm deckled cotton sheet top edge */}
+          <Image
+            src="/art/deckle-cotton.webp"
+            alt=""
+            width={1440}
+            height={52}
+            unoptimized
+            className="pointer-events-none absolute inset-x-0 -bottom-1 z-10 block h-9 w-full select-none object-cover object-top sm:h-11"
           />
         </div>
       </div>
 
       {/* PART A: Full-Bleed Archival Cotton Paper About Spread (zero floating card box) */}
-      <div className="paper-sheet-cotton relative py-16 sm:py-24 lg:py-28">
+      <div className="paper-sheet-cotton relative -mt-px py-16 sm:py-24 lg:py-28">
         <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="flex flex-col justify-between lg:col-span-5">
@@ -108,14 +117,15 @@ export function ExperienceValleyPan({
         </div>
       </div>
 
-      {/* PART B — DESKTOP (lg+): Unobscured Sticky 3-Plane Horizontal Cut-Paper Valley Panorama */}
+      {/* PART B — DESKTOP (lg+): 6-Plane Sticky Multiplane Horizontal Canyon Traverse */}
       <div
         ref={trackRef}
         className="relative hidden lg:block"
         style={
           {
-            height: '300vh',
+            height: '330vh',
             '--valley-p': 0,
+            '--scroll-v': 0,
           } as React.CSSProperties
         }
       >
@@ -173,59 +183,125 @@ export function ExperienceValleyPan({
             </div>
           </div>
 
-          {/* CENTER STAGE: COMPLETELY UNOBSCURED 3-PLANE HORIZONTAL CUT-PAPER VALLEY PANORAMA */}
+          {/* CENTER STAGE: COMPLETELY UNOBSCURED 6-PLANE HORIZONTAL MULTIPLANE VALLEY DOLLY */}
           <div
             aria-hidden
             className="pointer-events-none relative z-10 flex-1 overflow-hidden"
           >
-            {/* Plane 1 (Far): Hand-inked slate mountain peaks panning slow */}
+            {/* Plane 1 (Sky Celestial): Sun & drifting clouds panning slowest (-10vw) */}
+            <Image
+              src="/art/sun-cloud-left.webp"
+              alt=""
+              width={640}
+              height={464}
+              unoptimized
+              className="paper-sky-cutout absolute right-[10%] top-[3%] w-[162px] select-none opacity-95"
+              style={{
+                transform: 'translate3d(calc(var(--valley-p) * -10vw), 0, 0)',
+                willChange: 'transform',
+              }}
+            />
+            <Image
+              src="/art/cloud-right-top.webp"
+              alt=""
+              width={552}
+              height={272}
+              unoptimized
+              className="paper-sky-cutout absolute left-[18%] top-[8%] w-[144px] select-none opacity-90"
+              style={{
+                transform: 'translate3d(calc(var(--valley-p) * -16vw), 0, 0)',
+                willChange: 'transform',
+              }}
+            />
+
+            {/* Plane 2 (Aerial Far): Hazy cerulean-slate mountain range panning at -20vw */}
+            <Image
+              src="/art/layer-far-peaks.webp"
+              alt=""
+              width={1344}
+              height={430}
+              unoptimized
+              className="paper-shadow-far absolute bottom-[24%] left-0 h-[68%] w-[132vw] max-w-none select-none object-cover object-top"
+              style={{
+                transform: 'translate3d(calc(var(--valley-p) * -20vw), 0, 0)',
+                willChange: 'transform',
+              }}
+            />
+
+            {/* Plane 3 (Mid-Far): Main hand-inked slate peaks panning at -36vw */}
             <Image
               src="/art/layer-mountains.webp"
               alt=""
               width={1344}
               height={481}
               unoptimized
-              className="paper-plane-shadow absolute bottom-[24%] left-0 h-[84%] w-[142vw] max-w-none select-none object-cover object-top"
+              className="paper-plane-shadow absolute bottom-[14%] left-0 h-[74%] w-[148vw] max-w-none select-none object-cover object-top"
               style={{
-                transform: 'translate3d(calc(var(--valley-p) * -26vw), 0, 0)',
+                transform: 'translate3d(calc(var(--valley-p) * -36vw), 0, 0)',
                 willChange: 'transform',
               }}
             />
 
-            {/* Plane 2 (Mid): Apricot terraced valley with power pylons & UI Rektorat dome panning medium */}
+            {/* Plane 4 (Living Origami Flock): Counter-gliding across the canyon (+32vw) and banking with --scroll-v! */}
+            <Image
+              src="/art/layer-origami-birds.webp"
+              alt=""
+              width={560}
+              height={260}
+              unoptimized
+              className="absolute left-[12%] top-[20%] z-10 w-[205px] select-none"
+              style={{
+                transform:
+                  'translate3d(calc(var(--valley-p) * 32vw), calc(var(--valley-p) * -22px), 0) rotate(calc(var(--scroll-v) * -6deg))',
+                willChange: 'transform',
+              }}
+            />
+
+            {/* Plane 5 (Mid-Near): Apricot terraced valley with power pylons & UI Rektorat dome panning at -60vw */}
             <Image
               src="/art/layer-valley-landmarks.webp"
               alt=""
               width={1344}
               height={530}
               unoptimized
-              className="paper-plane-shadow absolute bottom-[6%] left-0 h-[92%] w-[166vw] max-w-none select-none object-cover object-top"
+              className="paper-plane-shadow absolute bottom-[2%] left-0 z-10 h-[86%] w-[172vw] max-w-none select-none object-cover object-top"
               style={{
-                transform: 'translate3d(calc(var(--valley-p) * -52vw), 0, 0)',
+                transform: 'translate3d(calc(var(--valley-p) * -60vw), 0, 0)',
                 willChange: 'transform',
               }}
             />
 
-            {/* Plane 3 (Near): Deep pine foreground ridge panning fast */}
+            {/* Plane 6 (Near Foreground): Deep pine foreground ridge sweeping fast at -92vw */}
             <Image
               src="/art/layer-forest-ridge.webp"
               alt=""
               width={1344}
               height={518}
               unoptimized
-              className="paper-plane-shadow absolute -bottom-2 left-0 h-[56%] w-[192vw] max-w-none select-none object-cover object-top"
+              className="paper-shadow-near absolute -bottom-2 left-0 z-20 h-[56%] w-[204vw] max-w-none select-none object-cover object-top"
               style={{
-                transform: 'translate3d(calc(var(--valley-p) * -76vw), 0, 0)',
+                transform: 'translate3d(calc(var(--valley-p) * -92vw), 0, 0)',
                 willChange: 'transform',
               }}
             />
           </div>
 
-          {/* BOTTOM DOCKED ARCHIVAL COTTON PLINTH (low-profile exhibition ledger beneath the panorama) */}
-          <div className="paper-sheet-cotton relative z-20 border-t-2 border-[#6a5640]">
+          {/* BOTTOM DOCKED HAND-TORN DECKLED ARCHIVAL COTTON PLINTH */}
+          <div className="paper-sheet-cotton relative z-20">
+            {/* Real hand-torn deckled top lip overhanging the pine foreground */}
+            <Image
+              src="/art/deckle-cotton.webp"
+              alt=""
+              width={1440}
+              height={52}
+              unoptimized
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 -top-7 block h-8 w-full select-none object-cover object-top"
+            />
+
             <div className="mx-auto max-w-[1360px] px-8 py-4 lg:px-12 lg:py-5">
-              {/* Clickable station tabs bar */}
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#12212b]/14 pb-3">
+              {/* Clickable station tabs bar + continuous canyon travel indicator */}
+              <div className="relative flex flex-wrap items-center justify-between gap-4 border-b border-[#12212b]/14 pb-3">
                 <div className="flex flex-wrap items-center gap-6 xl:gap-8">
                   {roles.map((role, idx) => {
                     const active = idx === activeStation;
@@ -263,12 +339,27 @@ export function ExperienceValleyPan({
                   })}
                 </div>
 
-                <span className="text-xs font-medium text-[#3d4f58]">
-                  {ui.experience.panHint[lang]}
-                </span>
+                {/* Live continuous canyon-traverse progress meter */}
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-medium text-[#3d4f58]">
+                    {ui.experience.panHint[lang]}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="relative block h-1 w-20 overflow-hidden bg-[#12212b]/16"
+                  >
+                    <span
+                      className="block h-full origin-left bg-[#8c5220]"
+                      style={{
+                        transform: 'scaleX(max(0.06, var(--valley-p)))',
+                        willChange: 'transform',
+                      }}
+                    />
+                  </span>
+                </div>
               </div>
 
-              {/* Active station editorial details (2-column compact plinth with clear room for bottom-right folio pill) */}
+              {/* Active station editorial details (padded cleanly away from bottom-right folio pill) */}
               <div className="mt-4 grid grid-cols-12 items-start gap-8 pb-2">
                 <div className="col-span-7">
                   <p className="text-[15px] leading-[1.62] text-[#1a2c35]">
@@ -316,19 +407,27 @@ export function ExperienceValleyPan({
         </div>
       </div>
 
-      {/* MOBILE / TABLET (< lg): Unobscured panoramic strip + crisp hairline editorial timeline on cotton paper */}
+      {/* MOBILE / TABLET (< lg): Multiplane panoramic strip + torn cotton edge + crisp hairline timeline */}
       <div className="lg:hidden">
         <div
           aria-hidden
-          className="relative h-44 w-full overflow-hidden bg-gradient-to-b from-[#7eaac0] via-[#9cc0ce] to-[#d6985a] sm:h-56"
+          className="relative h-48 w-full overflow-hidden bg-gradient-to-b from-[#7eaac0] via-[#9cc0ce] to-[#d6985a] sm:h-60"
         >
+          <Image
+            src="/art/layer-far-peaks.webp"
+            alt=""
+            width={1344}
+            height={430}
+            unoptimized
+            className="paper-shadow-far absolute inset-x-0 bottom-[28%] h-[75%] w-full select-none object-cover object-top"
+          />
           <Image
             src="/art/layer-mountains.webp"
             alt=""
             width={1344}
             height={481}
             unoptimized
-            className="paper-plane-shadow absolute bottom-[22%] inset-x-0 h-[78%] w-full select-none object-cover object-top"
+            className="paper-plane-shadow absolute inset-x-0 bottom-[20%] h-[78%] w-full select-none object-cover object-top"
           />
           <Image
             src="/art/layer-valley-landmarks.webp"
@@ -336,18 +435,19 @@ export function ExperienceValleyPan({
             width={1344}
             height={530}
             unoptimized
-            className="paper-plane-shadow absolute bottom-0 inset-x-0 h-[84%] w-full select-none object-cover object-top"
+            className="paper-plane-shadow absolute inset-x-0 bottom-0 h-[84%] w-full select-none object-cover object-top"
           />
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-12"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(244,236,220,0) 0%, rgba(244,236,220,0.88) 72%, #f4ecdc 100%)',
-            }}
+          <Image
+            src="/art/deckle-cotton.webp"
+            alt=""
+            width={1440}
+            height={52}
+            unoptimized
+            className="pointer-events-none absolute inset-x-0 -bottom-1 z-10 block h-9 w-full select-none object-cover object-top"
           />
         </div>
 
-        <div className="paper-sheet-cotton pb-16 pt-6">
+        <div className="paper-sheet-cotton -mt-px pb-16 pt-6">
           <div className="mx-auto max-w-2xl px-5 sm:px-8">
             <h2 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#12212b]">
               {journey.experience.heading[lang]}

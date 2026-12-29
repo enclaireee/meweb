@@ -3,9 +3,13 @@ import {
   activeChapterIndex,
   activeLandmarkIndex,
   clamp,
+  dampedVelocity,
   easeOutCubic,
+  rangeProgress,
   revealProgress,
+  smoothstep,
   stickyProgress,
+  viewportTravelProgress,
 } from './scrollMath';
 
 describe('scrollMath', () => {
@@ -20,6 +24,26 @@ describe('scrollMath', () => {
     expect(stickyProgress(-800, 2400, 800)).toBeCloseTo(0.5);
     expect(stickyProgress(-1600, 2400, 800)).toBe(1);
     expect(stickyProgress(-2500, 2400, 800)).toBe(1);
+  });
+
+  it('computes sub-range progress cleanly for staggered paper layers', () => {
+    expect(rangeProgress(0.1, 0.2, 0.6)).toBe(0);
+    expect(rangeProgress(0.4, 0.2, 0.6)).toBeCloseTo(0.5);
+    expect(rangeProgress(0.8, 0.2, 0.6)).toBe(1);
+  });
+
+  it('computes signed viewport travel progress across [-1..1]', () => {
+    expect(viewportTravelProgress(900, 500, 900)).toBe(-1);
+    expect(viewportTravelProgress(200, 500, 900)).toBeCloseTo(0);
+    expect(viewportTravelProgress(-500, 500, 900)).toBe(1);
+  });
+
+  it('damps scroll velocity smoothly toward target and decays to zero', () => {
+    const kicked = dampedVelocity(0, 120, 16);
+    expect(kicked).toBeGreaterThan(0);
+    expect(kicked).toBeLessThanOrEqual(1);
+    const settled = dampedVelocity(0.001, 0, 16);
+    expect(settled).toBe(0);
   });
 
   it('computes reveal progress monotonically', () => {
@@ -48,5 +72,6 @@ describe('scrollMath', () => {
     expect(easeOutCubic(0)).toBe(0);
     expect(easeOutCubic(0.5)).toBeGreaterThan(0.5);
     expect(easeOutCubic(1)).toBe(1);
+    expect(smoothstep(0.5)).toBeCloseTo(0.5);
   });
 });

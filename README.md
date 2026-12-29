@@ -1,20 +1,20 @@
 # Cut-Paper Shadowbox Theater — Portfolio of Muhammad Fatih Zamzami
 
-A pure-2D layered cut-paper editorial portfolio built with Next.js 16 (App Router, React Compiler), React 19, TypeScript 5, and Tailwind CSS v4 — zero Three.js/WebGL overhead, 60fps GPU-composited scroll dynamics, hand-inked panoramic cut-paper horizons, and full bilingual English (`en`) & Bahasa Indonesia (`id`) support.
+A pure-2D multiplane layered cut-paper editorial portfolio built with Next.js 16 (App Router, React Compiler), React 19, TypeScript 5, and Tailwind CSS v4 — zero Three.js/WebGL overhead, 60fps GPU-composited multiplane camera depth, spring scroll-velocity physics, hand-torn deckled archival paper stocks, and complete bilingual English (`en`) & Bahasa Indonesia (`id`) support.
 
-## Six Dynamic Scroll-Driven World Chapters
-1. **Sky & Valley (`HeroPaperStage.tsx`):** Full-bleed `100svh` monumental Bitter poster typography directly on 300gsm textured cerulean sky paper above four hand-inked transparent WebP cut-paper landscape planes (golden sun & clouds, slate mountain peaks, apricot terraced valley with power pylons & Universitas Indonesia Rektorat dome, and pine proscenium wings) driven by scroll and subtle pointer parallax.
-2. **Selected Work (`WorkDioramaStage.tsx`):** Asymmetric 12-column exhibition ledger on deep pine paper — full-title hairline-ruled project rows (`01`–`08`) driving a sticky gallery-scale recessed cut-paper shadowbox stage with untruncated summaries, dot-separated stacks, and an unfolding cotton-paper `ProjectDossierSheet` synced to `/[lang]/p/[id]`.
-3. **About & Experience Valley (`ExperienceValleyPan.tsx`):** Full-bleed 300gsm archival cotton paper About monograph followed by an unobscured `300vh` sticky 3-plane horizontal cut-paper valley panorama on desktop (`lg+`) with open-sky role titles and a low-profile docked cotton exhibition plinth (plus a crisp hairline editorial timeline on mobile/tablet).
-4. **Dusk Lantern Monograph (`LeadershipTerrace.tsx`):** Hand-inked sunset terracotta peaks, deep plum pines, and backlit paper lantern beads melting seamlessly into a hairline-ruled deep dusk plum Leadership & Recognition monograph.
-5. **Archival Cotton Specimen Sheet (`SkillsRidgeStrata.tsx`):** Hand-inked sage-limestone mountain strata opening seamlessly onto a bright warm cotton paper sheet presenting Universitas Indonesia Electrical Engineering education and four gently gliding typographic discipline rows.
-6. **Starlit Night Outpost (`NightOutpostContact.tsx`):** Hand-inked indigo peaks, midnight pines, and a crisp cut-paper ochre crescent moon opening directly onto a monumental starlit night close with oversized mailto link, one-click email copy, CV download, GitHub, LinkedIn, and return to sky.
+## Six Dynamic Scroll-Driven Multiplane Paper Chapters
+1. **Sky Proscenium Descent (`HeroPaperStage.tsx`):** `185vh` sticky 7-plane cut-paper theater on desktop where sky cutouts, distant mist peaks, hand-inked mountains, velocity-banking folded origami swallows, zooming power pylons & Universitas Indonesia Rektorat dome, and curved scissor-cut pine theater wings physically part wide open above a hand-torn pine edge.
+2. **Selected Work (`WorkDioramaStage.tsx`):** Scroll-tracking 12-column asymmetric exhibition ledger flanked by deep-pine parallax wings, driving a sticky gallery-scale recessed shadowbox stage with inner pointer-depth parallax, tactile Prev/Next plate controls, and an unfolding cotton-paper `ProjectDossierSheet` synced to `/[lang]/p/[id]`.
+3. **About & 6-Plane Canyon Traverse (`ExperienceValleyPan.tsx`):** Hand-torn 300gsm archival cotton About spread followed by a `330vh` sticky 6-layer horizontal multiplane valley dolly (sun & clouds → mist peaks → slate peaks → counter-soaring origami swallows → power pylons & UI Rektorat dome → foreground pines) anchored above a deckled cotton exhibition plinth.
+4. **Dusk Lantern Theater (`LeadershipTerrace.tsx`):** 5-plane live parallax sunset horizon (sinking coral sun disc, terracotta peaks, five pleated washi paper lanterns swinging as damped pendulums with scroll velocity, and deep plum pines) flowing into a dual-speed hairline-ruled Leadership & Recognition monograph.
+5. **Accordion Cotton Specimen Folio (`SkillsRidgeStrata.tsx`):** 3-plane separated sage-limestone ridge opening into a `205vh` sticky layered deck of four hand-torn archival paper stocks (`cotton`, `vellum`, `kraft`, `cotton`) fanning upward as you scroll.
+6. **Starlit Night Outpost (`NightOutpostContact.tsx`):** 5-plane night theater where hand-cut bronze stars drift and a 300gsm golden-ochre crescent moon physically rises from behind hand-inked indigo peaks and midnight pines above a monumental direct-on-sky close.
 
 ## Architecture
 - `src/content/`: Single verified bilingual EN/ID source of truth (`profile.ts`, `journey.ts`, `ui.ts`, `projects/*.ts`).
-- `src/components/`: Pure-2D cut-paper world components (`PaperWorldPortfolio.tsx`, `PaperRibbon.tsx`, `HeroPaperStage.tsx`, `WorkDioramaStage.tsx`, `ProjectDossierSheet.tsx`, `ExperienceValleyPan.tsx`, `LeadershipTerrace.tsx`, `SkillsRidgeStrata.tsx`, `NightOutpostContact.tsx`, `Icons.tsx`).
-- `src/lib/scrollMath.ts`: Pure scroll-progress, reveal-easing, and chapter/landmark math with Vitest coverage.
-- `public/art/`: Pre-compressed WebP hand-inked cut-paper horizons, bespoke 800×560 project shadowbox dioramas, and luminous 300gsm cotton paper grain.
+- `src/components/`: Pure-2D multiplane cut-paper components (`PaperWorldPortfolio.tsx`, `PaperRibbon.tsx`, `HeroPaperStage.tsx`, `WorkDioramaStage.tsx`, `ProjectDossierSheet.tsx`, `ExperienceValleyPan.tsx`, `LeadershipTerrace.tsx`, `SkillsRidgeStrata.tsx`, `NightOutpostContact.tsx`, `Icons.tsx`).
+- `src/lib/scrollMath.ts`: Pure scroll progress, sub-range windowing, signed viewport travel, and frame-rate-independent damped spring scroll velocity math with Vitest coverage.
+- `public/art/`: 34 pre-compressed WebP hand-inked multiplane landscape layers, origami swallows, pleated washi lanterns, cut-paper moon, hand-torn deckled strips, bespoke project shadowbox dioramas, and luminous 300gsm cotton grain.
 
 ## Commands
 ```bash

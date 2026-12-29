@@ -14,9 +14,13 @@ import {
   activeChapterIndex,
   activeLandmarkIndex,
   clamp,
+  dampedVelocity,
   easeOutCubic,
+  rangeProgress,
   revealProgress,
+  smoothstep,
   stickyProgress,
+  viewportTravelProgress,
 } from '@/lib/scrollMath';
 import { ExperienceValleyPan } from './ExperienceValleyPan';
 import { HeroPaperStage } from './HeroPaperStage';
@@ -49,6 +53,7 @@ export function PaperWorldPortfolio({
   const expTrackRef = useRef<HTMLDivElement | null>(null);
   const duskRef = useRef<HTMLElement | null>(null);
   const ridgeRef = useRef<HTMLElement | null>(null);
+  const folioTrackRef = useRef<HTMLDivElement | null>(null);
   const nightRef = useRef<HTMLElement | null>(null);
 
   const activeChapterRef = useRef<ChapterId>('sky');
@@ -56,7 +61,7 @@ export function PaperWorldPortfolio({
   const scrolledRef = useRef<boolean>(false);
   const lastFracRef = useRef<number>(0);
 
-  // Shared 60fps pure-2D rAF scroll & pointer depth choreographer
+  // Shared 60fps pure-2D multiplane scroll, pointer & damped spring velocity choreographer
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
@@ -65,14 +70,28 @@ export function PaperWorldPortfolio({
     let targetPtrY = 0;
     let ptrX = 0;
     let ptrY = 0;
+    let lastScrollY = window.scrollY;
+    let lastTime = performance.now();
+    let scrollVel = 0;
 
-    const updateFrame = () => {
+    const updateFrame = (now: number) => {
       rafId = 0;
-      const vh = window.innerHeight || 900;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-      const frac = clamp(window.scrollY / maxScroll, 0, 1);
+      const dt = Math.min(48, Math.max(8, now - lastTime));
+      lastTime = now;
 
-      const nextScrolled = window.scrollY > 36;
+      const vh = window.innerHeight || 900;
+      const vw = window.innerWidth || 1440;
+      const currScrollY = window.scrollY;
+      const deltaY = currScrollY - lastScrollY;
+      lastScrollY = currScrollY;
+
+      scrollVel = reduced ? 0 : dampedVelocity(scrollVel, deltaY, dt, 68);
+      const velStr = scrollVel.toFixed(4);
+
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      const frac = clamp(currScrollY / maxScroll, 0, 1);
+
+      const nextScrolled = currScrollY > 36;
       if (nextScrolled !== scrolledRef.current) {
         scrolledRef.current = nextScrolled;
         setScrolled(nextScrolled);
@@ -83,7 +102,7 @@ export function PaperWorldPortfolio({
         setScrollFraction(frac);
       }
 
-      // Smooth pointer interpolation on Hero sky cutouts
+      // Smooth pointer interpolation on Hero sky & mountain cutouts
       if (!reduced && heroRef.current) {
         ptrX += (targetPtrX - ptrX) * 0.1;
         ptrY += (targetPtrY - ptrY) * 0.1;
@@ -91,26 +110,36 @@ export function PaperWorldPortfolio({
         heroRef.current.style.setProperty('--ptr-y', ptrY.toFixed(4));
       }
 
-      // Chapter 1: Hero multi-plane curtain part
+      // Chapter 1: Sticky 7-Plane Proscenium Descent (lg+) / smooth parallax (< lg)
       if (heroRef.current) {
         const rect = heroRef.current.getBoundingClientRect();
-        const heroP = reduced ? 0 : clamp(-rect.top / Math.max(1, rect.height * 0.85), 0, 1);
+        const heroP = reduced
+          ? 0
+          : vw >= 1024
+            ? stickyProgress(rect.top, rect.height, vh)
+            : clamp(-rect.top / Math.max(1, rect.height * 0.85), 0, 1);
+        const heroFade = reduced ? 0 : smoothstep(rangeProgress(heroP, 0.04, 0.52));
         heroRef.current.style.setProperty('--hero-p', heroP.toFixed(4));
+        heroRef.current.style.setProperty('--hero-fade', heroFade.toFixed(4));
+        heroRef.current.style.setProperty('--scroll-v', velStr);
       }
 
-      // Chapter 2: Selected Work exhibition ledger arrival
+      // Chapter 2: Selected Work exhibition ledger arrival + peripheral pine wing travel
       if (workRef.current) {
         const rect = workRef.current.getBoundingClientRect();
         const p = reduced ? 1 : easeOutCubic(revealProgress(rect.top, vh, 1.0, 0.35));
+        const travel = reduced ? 0 : viewportTravelProgress(rect.top, rect.height, vh);
         workRef.current.style.setProperty('--work-p', p.toFixed(4));
+        workRef.current.style.setProperty('--work-travel', travel.toFixed(4));
       }
 
-      // Chapter 3: Horizontal side-pan valley track (desktop lg+)
+      // Chapter 3: 6-Plane Horizontal Canyon Traverse (desktop lg+)
       if (expTrackRef.current) {
         const rect = expTrackRef.current.getBoundingClientRect();
         if (rect.height > 0) {
           const vp = stickyProgress(rect.top, rect.height, vh);
           expTrackRef.current.style.setProperty('--valley-p', vp.toFixed(4));
+          expTrackRef.current.style.setProperty('--scroll-v', velStr);
           const station = activeLandmarkIndex(vp, journey.experience.roles.length);
           if (station !== activeStationRef.current) {
             activeStationRef.current = station;
@@ -119,25 +148,51 @@ export function PaperWorldPortfolio({
         }
       }
 
-      // Chapter 4: Dusk Lantern Monograph gentle rise
+      // Chapter 4: 5-Plane Dusk Lantern Theater + velocity-swaying paper lanterns
       if (duskRef.current) {
         const rect = duskRef.current.getBoundingClientRect();
-        const p = reduced ? 1 : easeOutCubic(revealProgress(rect.top, vh, 0.95, 0.25));
+        const p = reduced ? 1 : easeOutCubic(revealProgress(rect.top, vh, 0.96, 0.24));
+        const travel = reduced ? 0 : viewportTravelProgress(rect.top, rect.height, vh);
         duskRef.current.style.setProperty('--dusk-p', p.toFixed(4));
+        duskRef.current.style.setProperty('--dusk-travel', travel.toFixed(4));
+        duskRef.current.style.setProperty('--scroll-v', velStr);
       }
 
-      // Chapter 5: Cotton Specimen Sheet horizontal strata alignment
+      // Chapter 5: 3-Plane Limestone Ridge + Sticky Layered Accordion Cotton Swatch Unfold
       if (ridgeRef.current) {
         const rect = ridgeRef.current.getBoundingClientRect();
-        const p = reduced ? 1 : easeOutCubic(revealProgress(rect.top, vh, 0.95, 0.25));
+        const p = reduced ? 1 : easeOutCubic(revealProgress(rect.top, vh, 0.96, 0.24));
+        const travel = reduced ? 0 : viewportTravelProgress(rect.top, rect.height, vh);
         ridgeRef.current.style.setProperty('--ridge-p', p.toFixed(4));
+        ridgeRef.current.style.setProperty('--ridge-travel', travel.toFixed(4));
+      }
+      if (folioTrackRef.current) {
+        const rect = folioTrackRef.current.getBoundingClientRect();
+        if (rect.height > 0) {
+          const fp = reduced ? 1 : stickyProgress(rect.top, rect.height, vh);
+          // Stagger 4 hand-torn paper stock sheets rising smoothly into the stacked swatch deck
+          const windows: [number, number][] = [
+            [0.0, 0.26],
+            [0.16, 0.50],
+            [0.36, 0.74],
+            [0.58, 0.95],
+          ];
+          windows.forEach(([start, end], idx) => {
+            const sp = reduced ? 1 : easeOutCubic(rangeProgress(fp, start, end));
+            // Keep first sheet visible immediately on arrival so the stage never looks empty!
+            const finalVal = idx === 0 ? Math.max(0.85, sp) : sp;
+            folioTrackRef.current?.style.setProperty(`--sheet-${idx}`, finalVal.toFixed(4));
+          });
+        }
       }
 
-      // Chapter 6: Night Outpost parallax settle
+      // Chapter 6: 5-Plane Starlit Night Outpost & Rising Golden Cut-Paper Crescent Moon
       if (nightRef.current) {
         const rect = nightRef.current.getBoundingClientRect();
-        const p = reduced ? 1 : easeOutCubic(revealProgress(rect.top, vh, 0.98, 0.32));
+        const p = reduced ? 1 : easeOutCubic(revealProgress(rect.top, vh, 1.04, 0.36));
+        const travel = reduced ? 0 : viewportTravelProgress(rect.top, rect.height, vh);
         nightRef.current.style.setProperty('--night-p', p.toFixed(4));
+        nightRef.current.style.setProperty('--night-travel', travel.toFixed(4));
       }
 
       // Active chapter highlight across adaptive header & bottom-right folio indicator
@@ -153,9 +208,11 @@ export function PaperWorldPortfolio({
       const pointerStillMoving =
         !reduced &&
         (Math.abs(targetPtrX - ptrX) > 0.004 || Math.abs(targetPtrY - ptrY) > 0.004);
-      if (dirty || pointerStillMoving) {
+      const velStillSettling = !reduced && Math.abs(scrollVel) > 0.003;
+
+      if (dirty || pointerStillMoving || velStillSettling) {
         dirty = false;
-        if (pointerStillMoving) {
+        if (pointerStillMoving || velStillSettling) {
           rafId = window.requestAnimationFrame(updateFrame);
         }
       }
@@ -173,7 +230,7 @@ export function PaperWorldPortfolio({
       schedule();
     };
 
-    updateFrame();
+    updateFrame(performance.now());
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -310,7 +367,11 @@ export function PaperWorldPortfolio({
           onOpenProject={handleOpenProject}
         />
 
-        <SkillsRidgeStrata lang={lang} stageRef={ridgeRef} />
+        <SkillsRidgeStrata
+          lang={lang}
+          stageRef={ridgeRef}
+          folioTrackRef={folioTrackRef}
+        />
       </main>
 
       <NightOutpostContact
