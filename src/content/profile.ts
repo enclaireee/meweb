@@ -8,8 +8,8 @@ export const profile: {
 } = {
   name: 'Muhammad Fatih Zamzami',
   bio: {
-    en: 'Electrical Engineering undergraduate at Universitas Indonesia, working across control systems, full-stack development and industrial automation, and leading technical and organisational teams.',
-    id: 'Mahasiswa Teknik Elektro Universitas Indonesia yang bekerja di sistem kendali, pengembangan full-stack, dan otomasi industri, serta memimpin tim teknis dan organisasi.',
+    en: 'Electrical Engineering student at Universitas Indonesia working on control systems, industrial automation, and full-stack software.',
+    id: 'Mahasiswa Teknik Elektro Universitas Indonesia yang mengerjakan sistem kendali, otomasi industri, dan perangkat lunak full-stack.',
   },
   location: { en: 'Depok, West Java', id: 'Depok, Jawa Barat' },
   // Empty strings are hidden by the UI.

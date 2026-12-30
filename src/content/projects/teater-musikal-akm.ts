@@ -9,8 +9,8 @@ export const teaterMusikalAkm: Project = {
   period: { en: 'Oct 2026', id: 'Okt 2026' },
   role: { en: 'Full-stack developer', id: 'Pengembang full-stack' },
   summary: {
-    en: 'A mobile-first ticketing site with a 750-seat interactive map, where two buyers can never get the same seat.',
-    id: 'Situs tiket mobile-first dengan peta 750 kursi interaktif; dua pembeli tak akan pernah mendapat kursi yang sama.',
+    en: 'Mobile-first ticketing site with an interactive 750-seat map built so two buyers can never get the same seat.',
+    id: 'Situs tiket mobile-first dengan peta interaktif 750 kursi agar dua pembeli tidak pernah mendapat kursi yang sama.',
   },
   facts: [
     {

@@ -6,8 +6,8 @@ export const ui = {
   site: {
     title: l('Muhammad Fatih Zamzami', 'Muhammad Fatih Zamzami'),
     description: l(
-      'Portfolio of Muhammad Fatih Zamzami — Electrical Engineering at Universitas Indonesia, SCADA & industrial automation, full-stack software, and time-series forecasting.',
-      'Portofolio Muhammad Fatih Zamzami — Teknik Elektro Universitas Indonesia, SCADA & otomasi industri, perangkat lunak full-stack, dan prakiraan deret waktu.',
+      'Muhammad Fatih Zamzami, Electrical Engineering student at Universitas Indonesia. Projects in SCADA automation, full-stack web apps, and demand forecasting.',
+      'Muhammad Fatih Zamzami, mahasiswa Teknik Elektro Universitas Indonesia. Proyek di bidang otomasi SCADA, aplikasi web full-stack, dan prakiraan permintaan.',
     ),
   },
   nav: {
@@ -24,10 +24,10 @@ export const ui = {
   },
   hero: {
     explore: l('Explore', 'Jelajahi'),
-    scrollHint: l('Scroll through the layers', 'Gulir menembus lapisan'),
+    scrollHint: l('Scroll to explore', 'Gulir untuk menjelajah'),
   },
   experience: {
-    panHint: l('Scroll or select a landmark', 'Gulir atau pilih titik pandang'),
+    panHint: l('Scroll or pick a role', 'Gulir atau pilih peran'),
     stepOf: l('of', 'dari'),
   },
   projects: {
@@ -37,17 +37,17 @@ export const ui = {
       data: l('Data & ML', 'Data & ML'),
       hardware: l('Hardware', 'Perangkat Keras'),
     } as Record<ProjectGroup, L>,
-    inspect: l('Inspect', 'Lihat'),
-    close: l('Close dossier', 'Tutup detail'),
+    inspect: l('Details', 'Detail'),
+    close: l('Close', 'Tutup'),
     prev: l('Previous', 'Sebelumnya'),
     next: l('Next', 'Berikutnya'),
     role: l('Role', 'Peran'),
     period: l('Period', 'Periode'),
     stack: l('Built with', 'Dibuat dengan'),
-    highlights: l('Key highlights', 'Sorotan utama'),
-    related: l('Inspect project', 'Lihat proyeknya'),
+    highlights: l('Highlights', 'Ringkasan'),
+    related: l('View project', 'Lihat proyek'),
     now: l('Current', 'Kini'),
-    countSuffix: l('builds', 'karya'),
+    countSuffix: l('projects', 'proyek'),
   },
   leadership: {
     rolesTab: l('Leadership', 'Kepemimpinan'),
@@ -60,14 +60,14 @@ export const ui = {
     cv: l('Download CV', 'Unduh CV'),
     copy: l('Copy email', 'Salin email'),
     copied: l('Copied', 'Disalin'),
-    backToTop: l('Back to sky', 'Kembali ke atas'),
+    backToTop: l('Back to top', 'Kembali ke atas'),
   },
   notFound: {
-    title: l('Uncharted layer', 'Lapisan tak ditemukan'),
+    title: l('Page not found', 'Halaman tidak ditemukan'),
     body: l(
-      'This page does not exist or has moved. Return to the main paper stage.',
-      'Halaman ini tidak ada atau telah dipindahkan. Kembali ke panggung utama.',
+      "This page doesn't exist or has moved.",
+      'Halaman ini tidak ada atau sudah dipindahkan.',
     ),
-    home: l('Return to sky', 'Kembali ke beranda'),
+    home: l('Back to home', 'Kembali ke beranda'),
   },
 };

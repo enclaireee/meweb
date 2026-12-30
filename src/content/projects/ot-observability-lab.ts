@@ -9,13 +9,13 @@ export const otObservabilityLab: Project = {
   period: { en: 'Jun 2026 to Aug 2026', id: 'Jun 2026 sampai Agu 2026' },
   role: { en: 'Designer and developer', id: 'Perancang dan pengembang' },
   summary: {
-    en: 'A YAML-driven Zabbix provisioning framework for industrial control assets.',
-    id: 'Kerangka provisioning Zabbix berbasis YAML untuk aset kendali industri.',
+    en: 'YAML-driven Zabbix provisioning tool for industrial control assets.',
+    id: 'Alat provisioning Zabbix berbasis YAML untuk aset kendali industri.',
   },
   facts: [
     {
-      en: 'Zabbix 7.0 provisioning for 4 asset classes (PLC, HMI, network, gas instrumentation); a Python engine creates hosts, templates, items and triggers via the API.',
-      id: 'Provisioning Zabbix 7.0 untuk 4 kelas aset (PLC, HMI, jaringan, instrumentasi gas); mesin Python membuat host, template, item, dan trigger lewat API.',
+      en: 'Provisions Zabbix 7.0 across 4 asset classes (PLC, HMI, network, gas instrumentation) using a Python engine that creates hosts, templates, items, and triggers via the API.',
+      id: 'Melakukan provisioning Zabbix 7.0 untuk 4 kelas aset (PLC, HMI, jaringan, instrumentasi gas) lewat mesin Python yang membuat host, template, item, dan trigger melalui API.',
     },
     {
       en: 'Synthetic SCADA telemetry simulator and a 3-tier asset health model (Good/Underperform/Failed).',

@@ -9,13 +9,13 @@ export const demandx: Project = {
   period: { en: 'Sep 2026', id: 'Sep 2026' },
   role: { en: 'Full-stack and ML engineer', id: 'Engineer full-stack dan ML' },
   summary: {
-    en: 'Turns any Indonesian ERP export into forecasts and ranked reorder quantities, measured in rupiah, for mid-market distributors.',
-    id: 'Mengubah ekspor ERP Indonesia apa pun menjadi prakiraan dan jumlah pesan ulang berperingkat, dihitung dalam rupiah, untuk distributor menengah.',
+    en: 'Turns Indonesian ERP exports into demand forecasts and ranked reorder quantities, priced in rupiah, for mid-market distributors.',
+    id: 'Mengubah ekspor ERP Indonesia menjadi prakiraan permintaan dan jumlah pesan ulang berperingkat dalam rupiah untuk distributor menengah.',
   },
   facts: [
     {
-      en: 'Schema-agnostic ingestion maps arbitrary Indonesian ERP exports to a canonical model.',
-      id: 'Ingesti tanpa skema tetap memetakan ekspor ERP Indonesia apa pun ke model kanonik.',
+      en: 'Maps arbitrary Indonesian ERP export schemas into one canonical data model.',
+      id: 'Memetakan berbagai format ekspor ERP Indonesia ke satu model data standar.',
     },
     {
       en: 'Per-series model selection by ADI/CV² class with rolling-origin backtests (WAPE/MASE): TiRex-2 and TimesFM-3 against Croston, TSB and seasonal baselines.',

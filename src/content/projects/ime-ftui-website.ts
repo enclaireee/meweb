@@ -9,8 +9,8 @@ export const imeFtuiWebsite: Project = {
   period: { en: 'Jan 2026 to Present', id: 'Jan 2026 sampai sekarang' },
   role: { en: 'Maintainer', id: 'Pengelola' },
   summary: {
-    en: 'The official site of a student association, with a public dashboard for cashflow, agenda and satisfaction scores.',
-    id: 'Situs resmi himpunan mahasiswa, dengan dasbor publik untuk arus kas, agenda, dan skor kepuasan.',
+    en: 'Official site for our student association, with a public dashboard tracking cashflow, agendas, and event satisfaction.',
+    id: 'Situs resmi himpunan mahasiswa kami, dengan dasbor publik untuk arus kas, agenda, dan kepuasan acara.',
   },
   facts: [
     {

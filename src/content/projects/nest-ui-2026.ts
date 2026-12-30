@@ -9,8 +9,8 @@ export const nestUi2026: Project = {
   period: { en: 'Jun 2026 to Sep 2026', id: 'Jun 2026 sampai Sep 2026' },
   role: { en: 'Lead developer', id: 'Lead developer' },
   summary: {
-    en: 'The registration platform for a national competition, with multi-step team sign-up and an admin dashboard.',
-    id: 'Platform pendaftaran kompetisi nasional, dengan pendaftaran tim bertahap dan dasbor admin.',
+    en: 'Registration and judging platform for a national competition, with multi-step team sign-up and an admin dashboard.',
+    id: 'Platform pendaftaran dan penjurian untuk kompetisi nasional, dengan pendaftaran tim bertahap dan dasbor admin.',
   },
   facts: [
     {
@@ -19,11 +19,11 @@ export const nestUi2026: Project = {
     },
     {
       en: 'Postgres-enforced duplicate prevention and collision-free registration codes.',
-      id: 'Pencegahan duplikasi dan kode pendaftaran bebas tabrakan, dijaga Postgres.',
+      id: 'Pencegahan duplikasi dan kode pendaftaran bebas tabrakan yang dijaga di Postgres.',
     },
     {
-      en: 'Semifinalist submissions, finalist mode, admin dashboard (verification, export, login lockout), email via Resend.',
-      id: 'Pengumpulan semifinalis, mode finalis, dasbor admin (verifikasi, ekspor, kunci login), email via Resend.',
+      en: 'Handles semifinalist submissions, finalist mode, Resend emails, and an admin dashboard with verification, exports, and login lockouts.',
+      id: 'Menangani pengumpulan semifinalis, mode finalis, email lewat Resend, serta dasbor admin dengan verifikasi, ekspor data, dan kunci login.',
     },
   ],
   tags: ['Next.js', 'Supabase Auth', 'Tailwind CSS', 'Framer Motion', 'Resend'],

@@ -9,8 +9,8 @@ export const solarLightingMonitor: Project = {
   period: { en: 'May 2026 to Jun 2026', id: 'Mei 2026 sampai Jun 2026' },
   role: { en: 'Designer and builder', id: 'Perancang dan pembuat' },
   summary: {
-    en: 'A solar-powered LED lighting system with live power and efficiency readouts. Embedded Systems final project.',
-    id: 'Sistem lampu LED tenaga surya dengan tampilan daya dan efisiensi langsung. Proyek akhir Sistem Tertanam.',
+    en: 'Solar-powered LED lighting setup with live power and efficiency readouts, built for my Embedded Systems final project.',
+    id: 'Sistem lampu LED tenaga surya dengan pembacaan daya dan efisiensi langsung, dibuat untuk proyek akhir Sistem Tertanam.',
   },
   facts: [
     {

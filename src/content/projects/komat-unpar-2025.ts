@@ -9,13 +9,13 @@ export const komatUnpar2025: Project = {
   period: { en: 'Mar 2025 to Aug 2025', id: 'Mar 2025 sampai Agu 2025' },
   role: { en: 'Full-stack developer', id: 'Pengembang full-stack' },
   summary: {
-    en: 'A full-stack site for a nationwide mathematics competition, with registration and payment.',
-    id: 'Situs full-stack untuk kompetisi matematika nasional, dengan pendaftaran dan pembayaran.',
+    en: 'Full-stack website for a national mathematics competition, covering participant registration and payment.',
+    id: 'Situs full-stack untuk kompetisi matematika nasional, mencakup pendaftaran dan pembayaran peserta.',
   },
   facts: [
     {
-      en: 'Fully responsive participant frontend.',
-      id: 'Antarmuka peserta yang sepenuhnya responsif.',
+      en: 'Responsive frontend for competition participants.',
+      id: 'Antarmuka responsif untuk peserta kompetisi.',
     },
     {
       en: 'Admin dashboard with registration and payment systems.',

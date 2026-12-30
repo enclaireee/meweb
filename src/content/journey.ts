@@ -44,28 +44,28 @@ export const CHAPTERS: ChapterMeta[] = [
 export const journey = {
   hero: {
     subtitle: l(
-      'Electrical Engineering, Universitas Indonesia — Control Systems, Full-Stack Software & Forecasting',
-      'Teknik Elektro, Universitas Indonesia — Sistem Kendali, Perangkat Lunak Full-Stack & Prakiraan',
+      'Electrical Engineering student @ Universitas Indonesia',
+      'Mahasiswa Teknik Elektro @ Universitas Indonesia',
     ),
     line: l(
-      'Where physical infrastructure meets software: SCADA telemetry, production web platforms, and time-series forecasting.',
-      'Di titik temu infrastruktur fisik dan perangkat lunak: telemetri SCADA, platform web produksi, dan prakiraan deret waktu.',
+      'I build software that talks to real systems: SCADA telemetry, web apps, and demand forecasting.',
+      'Saya membangun perangkat lunak untuk sistem nyata: telemetri SCADA, aplikasi web, dan prakiraan permintaan.',
     ),
   },
   about: {
     heading: l('About', 'Tentang'),
     paragraphs: [
       l(
-        'Fourth-semester Electrical Engineering undergraduate at Universitas Indonesia working where physical infrastructure meets software: SCADA telemetry and alarms, automation, full-stack web platforms, and time-series forecasting.',
-        'Mahasiswa semester 4 Teknik Elektro Universitas Indonesia yang bekerja di titik temu infrastruktur fisik dan perangkat lunak: telemetri dan alarm SCADA, otomasi, platform web full-stack, serta prakiraan deret waktu.',
+        "I'm a fourth-semester Electrical Engineering student at Universitas Indonesia. Most of my work sits between hardware and software: SCADA telemetry and alarms, automation, full-stack web apps, and time-series forecasting.",
+        'Saya mahasiswa semester 4 Teknik Elektro di Universitas Indonesia. Sebagian besar proyek saya ada di antara perangkat keras dan perangkat lunak: telemetri dan alarm SCADA, otomasi, aplikasi web full-stack, serta prakiraan deret waktu.',
       ),
       l(
-        'Ships production systems end to end — from race-condition-safe ticketing and national competition platforms to industrial observability frameworks and embedded hardware.',
-        'Membangun sistem produksi secara menyeluruh — dari platform tiket tahan race-condition dan situs kompetisi nasional hingga kerangka pemantauan industri dan perangkat tertanam.',
+        "I build things from scratch and take them to production, whether that's a race-safe ticketing site, a national competition platform, an industrial monitoring setup, or an embedded circuit.",
+        'Saya biasa mengerjakan proyek dari awal sampai jalan di produksi, mulai dari situs tiket yang aman dari race condition, platform kompetisi nasional, sistem pemantauan industri, sampai rangkaian perangkat tertanam.',
       ),
       l(
-        'Outside code and circuits, I have led an 11-member research team, directed a 3-competition flagship event from zero, and guided a 30-person Scout contingent through Typhoon Khanun in South Korea.',
-        'Di luar kode dan rangkaian, saya pernah memimpin tim riset 11 analis, mengarahkan acara unggulan 3 kompetisi dari nol, dan memimpin kontingen Pramuka 30 orang melewati Topan Khanun di Korea Selatan.',
+        'Outside of classes and code, I lead an 11-person research team, started a 3-competition flagship event from scratch, and led a 30-person Scout contingent through Typhoon Khanun in South Korea.',
+        'Di luar kuliah dan kode, saya memimpin tim riset berisi 11 analis, membangun acara unggulan dengan 3 kompetisi dari nol, dan memimpin kontingen Pramuka 30 orang saat menghadapi Topan Khanun di Korea Selatan.',
       ),
     ],
   },
@@ -77,17 +77,17 @@ export const journey = {
         title: l('SCADA & Automation Engineer Intern', 'Magang Insinyur SCADA & Otomasi'),
         org: 'PT PGAS Telekomunikasi Nusantara',
         summary: l(
-          'Automated telemetry collection and alarm notification across 3 platforms (Wonderware, Reliance, Zabbix) on national gas transmission infrastructure.',
-          'Mengotomatiskan pengumpulan telemetri dan notifikasi alarm di 3 platform (Wonderware, Reliance, Zabbix) pada infrastruktur transmisi gas nasional.',
+          'Automated telemetry collection and alarm notifications across Wonderware, Reliance, and Zabbix on national gas transmission infrastructure.',
+          'Mengotomatiskan pengumpulan telemetri dan notifikasi alarm di Wonderware, Reliance, dan Zabbix pada infrastruktur transmisi gas nasional.',
         ),
         highlights: [
           l(
-            'Improved control-room fault visibility by automating telemetry ingestion and alerting pipelines.',
-            'Memperjelas visibilitas gangguan ruang kendali lewat otomasi pengumpulan telemetri dan alur notifikasi.',
+            'Automated telemetry ingestion and alerting so control-room operators could spot faults faster.',
+            'Mengotomatiskan alur pengumpulan telemetri dan peringatan agar operator ruang kendali lebih cepat mendeteksi gangguan.',
           ),
           l(
-            'Traced end-to-end telemetry paths from field metering stations to the control room across pressure, flow, temperature, and alarm thresholds.',
-            'Menelusuri jalur telemetri dari stasiun meter lapangan ke ruang kendali untuk tekanan, aliran, suhu, dan ambang alarm.',
+            'Traced telemetry paths from field metering stations to the control room across pressure, flow, temperature, and alarm limits.',
+            'Menelusuri jalur telemetri dari stasiun meter lapangan ke ruang kendali untuk tekanan, aliran, suhu, dan batas alarm.',
           ),
         ],
         tags: ['Wonderware', 'Reliance', 'Zabbix', 'Python'],
@@ -99,13 +99,13 @@ export const journey = {
         title: l('Teaching Assistant, Advanced Mathematics 2', 'Asisten Dosen, Matematika Teknik 2'),
         org: 'Fakultas Teknik UI',
         summary: l(
-          'Supporting 50 engineering students through Laplace, Fourier, and z-transforms alongside ordinary and partial differential equations.',
-          'Mendampingi 50 mahasiswa teknik dalam transformasi Laplace, Fourier, dan z serta persamaan diferensial biasa dan parsial.',
+          'Helping 50 engineering students work through Laplace, Fourier, and z-transforms, plus ordinary and partial differential equations.',
+          'Membantu 50 mahasiswa teknik mempelajari transformasi Laplace, Fourier, dan z, serta persamaan diferensial biasa dan parsial.',
         ),
         highlights: [
           l(
-            'Leads weekly problem-solving sessions, office hours, and structured assignment grading.',
-            'Memimpin sesi latihan mingguan, tanya jawab, dan penilaian tugas terstruktur.',
+            'Run weekly problem-solving sessions, hold office hours, and grade assignments.',
+            'Memimpin sesi latihan mingguan, membuka sesi tanya jawab, dan menilai tugas mahasiswa.',
           ),
         ],
       },
@@ -114,13 +114,13 @@ export const journey = {
         title: l('Teaching Assistant, Computational Thinking', 'Asisten Dosen, Computational Thinking'),
         org: 'Fakultas Teknik UI',
         summary: l(
-          'Two consecutive terms co-delivering weekly Python algorithmic lectures with 2 lecturers for all FTUI engineering majors.',
-          'Dua periode berturut-turut ikut membawakan kuliah mingguan algoritmik Python bersama 2 dosen untuk seluruh jurusan teknik FTUI.',
+          'Co-taught weekly Python algorithm lectures for two consecutive terms with 2 lecturers across all FTUI engineering majors.',
+          'Ikut mengajar kuliah mingguan algoritma Python selama dua semester berturut-turut bersama 2 dosen untuk seluruh jurusan teknik di FTUI.',
         ),
         highlights: [
           l(
-            'Mentored students in algorithmic problem solving and graded weekly Python assignments.',
-            'Membimbing pemecahan masalah algoritmik dan menilai tugas Python mingguan dengan umpan balik terstruktur.',
+            'Helped students work through algorithmic problems and graded weekly Python assignments.',
+            'Membantu mahasiswa memecahkan soal algoritma dan menilai tugas Python setiap minggu.',
           ),
         ],
         tags: ['Python'],
@@ -130,13 +130,13 @@ export const journey = {
         title: l('Software Engineer', 'Software Engineer'),
         org: 'EXERCISE FTUI 2025',
         summary: l(
-          'Built and shipped full-stack websites for clients inside and outside the Faculty of Engineering UI.',
-          'Membangun dan merilis situs full-stack untuk klien di dalam maupun luar Fakultas Teknik UI.',
+          'Built and shipped full-stack websites for clients inside and outside FTUI.',
+          'Membangun dan merilis situs full-stack untuk klien di dalam dan luar FTUI.',
         ),
         highlights: [
           l(
-            'Translated client briefs into build specs and shipped through code review, revisions, and deployment handover.',
-            'Mengubah kebutuhan klien menjadi spesifikasi teknis dan merilis lewat code review, revisi, serta serah terima deployment.',
+            'Turned client briefs into technical specs and took builds through code review, revisions, and deployment.',
+            'Mengubah permintaan klien menjadi spesifikasi teknis, lalu menyelesaikannya lewat code review, revisi, dan deployment.',
           ),
         ],
         tags: ['React', 'Next.js', 'Node.js', 'Tailwind CSS'],
@@ -146,8 +146,8 @@ export const journey = {
   projectsSection: {
     heading: l('Selected Work', 'Karya Pilihan'),
     lead: l(
-      'Eight systems across web platforms, data & ML, and hardware automation. Select any stop to inspect the build.',
-      'Delapan sistem di bidang platform web, data & ML, serta perangkat keras & otomasi. Pilih karya mana saja untuk melihat detailnya.',
+      'Eight projects across web apps, data & ML, and hardware. Open any project for details.',
+      'Delapan proyek di bidang web, data & ML, dan perangkat keras. Buka proyek mana saja untuk melihat detailnya.',
     ),
   },
   leadership: {
@@ -160,8 +160,8 @@ export const journey = {
         org: 'IME FTUI 2026',
         badge: l('Best BPH 2026', 'BPH Terbaik 2026'),
         summary: l(
-          'Leads 11 analysts advising 12 divisions with quarterly HRE and Gap Analysis e-reports reaching 150+ staff.',
-          'Memimpin 11 analis yang menasihati 12 divisi lewat e-report HRE dan Gap Analysis kuartalan untuk 150+ staf.',
+          'Lead 11 analysts advising 12 divisions with quarterly HRE and Gap Analysis reports for 150+ staff.',
+          'Memimpin 11 analis yang mendampingi 12 divisi lewat laporan HRE dan Gap Analysis tiap kuartal untuk 150+ staf.',
         ),
         highlights: [],
       },
@@ -170,8 +170,8 @@ export const journey = {
         title: l('Lead Developer', 'Lead Developer'),
         org: 'NEST UI 2026',
         summary: l(
-          'Led the registration and judging platform serving 200 registrants across 3 national competitions and 3 stages each.',
-          'Memimpin platform pendaftaran dan penjurian bagi 200 pendaftar pada 3 kompetisi nasional dengan masing-masing 3 tahap.',
+          'Led development of the registration and judging platform for 200 registrants across 3 national competitions (3 stages each).',
+          'Memimpin pengembangan platform pendaftaran dan penjurian untuk 200 peserta di 3 kompetisi nasional, masing-masing 3 tahap.',
         ),
         highlights: [],
         projectId: 'nest-ui-2026',
@@ -181,8 +181,8 @@ export const journey = {
         title: l('Director of Events', 'Direktur Acara'),
         org: 'EXERTION UI 2025',
         summary: l(
-          'Built the first flagship event from zero — 3 competitions and 150+ participants, owning rules, judging, and event-day operations.',
-          'Membangun acara unggulan pertama dari nol — 3 kompetisi dan 150+ peserta, memegang aturan, penjurian, dan operasional hari-H.',
+          'Started the first flagship event from scratch with 3 competitions and 150+ participants, handling rules, judging, and event-day operations.',
+          'Membangun acara unggulan pertama dari nol dengan 3 kompetisi dan 150+ peserta, menangani aturan, penjurian, dan jalannya acara di hari-H.',
         ),
         highlights: [],
       },
@@ -191,8 +191,8 @@ export const journey = {
         title: l('Contingent Team Leader', 'Ketua Kontingen'),
         org: l('25th World Scout Jamboree, South Korea', '25th World Scout Jamboree, Korea Selatan'),
         summary: l(
-          'Guided a 30-person contingent among 43,000 participants through a heatwave and short-notice evacuation to Seoul ahead of Typhoon Khanun.',
-          'Memimpin kontingen 30 orang di antara 43.000 peserta melewati gelombang panas dan evakuasi mendadak ke Seoul sebelum Topan Khanun.',
+          'Led a 30-person contingent among 43,000 participants through a heatwave and a short-notice evacuation to Seoul ahead of Typhoon Khanun.',
+          'Memimpin kontingen 30 orang di antara 43.000 peserta melewati gelombang panas dan evakuasi mendadak ke Seoul menjelang Topan Khanun.',
         ),
         highlights: [],
       },
@@ -257,10 +257,10 @@ export const journey = {
     ] as SkillGroup[],
   },
   contact: {
-    heading: l('Start a Conversation', 'Mari Berbincang'),
+    heading: l('Get in Touch', 'Hubungi Saya'),
     note: l(
-      'Have a project, an engineering challenge, or just want to say hello? Reach out in English or Bahasa Indonesia.',
-      'Punya proyek, tantangan rekayasa, atau sekadar menyapa? Hubungi saya dalam bahasa Indonesia atau Inggris.',
+      'Want to talk about a project, an engineering problem, or just say hi? Email me in English or Bahasa Indonesia.',
+      'Mau ngobrol soal proyek, masalah rekayasa, atau sekadar menyapa? Kirim email saja dalam bahasa Indonesia atau Inggris.',
     ),
   },
 };
