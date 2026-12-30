@@ -7,22 +7,22 @@ const SHEET_STOCKS = [
   {
     surface: 'paper-sheet-cotton',
     deckle: '/art/deckle-cotton.webp',
-    numeralColor: 'text-[#8c5220]',
+    deckleTransform: 'translate3d(-2%, 0, 0)',
   },
   {
     surface: 'paper-stock-vellum',
     deckle: '/art/deckle-vellum.webp',
-    numeralColor: 'text-[#784316]',
+    deckleTransform: 'scaleX(-1) translate3d(5%, 0, 0)',
   },
   {
     surface: 'paper-stock-kraft',
     deckle: '/art/deckle-kraft.webp',
-    numeralColor: 'text-[#66360f]',
+    deckleTransform: 'translate3d(-9%, 0, 0)',
   },
   {
     surface: 'paper-sheet-cotton',
     deckle: '/art/deckle-cotton.webp',
-    numeralColor: 'text-[#8c5220]',
+    deckleTransform: 'scaleX(-1) translate3d(-6%, 0, 0)',
   },
 ] as const;
 
@@ -30,14 +30,13 @@ const SHEET_STOCKS = [
  * Act 5 — The Papermaker's Archival Swatch Studio & Double-Leaf Shoji Cotton Split.
  *
  * Causal entrance: Crowned at its upper edge by uncropped Sage-Limestone peaks & White
- * Cotton pines sweeping up directly over Act 4's dusk veranda, lifting bright archival
- * cotton across the viewport.
- * Inside: Universitas Indonesia Electrical Engineering anchors above 4 overlapping
- * hand-torn archival paper stocks (`Cotton -> Vellum -> Kraft -> Cotton`) flanked by
- * delicate cut-paper botanical atelier borders (`atelier-wing-left/right.webp`).
+ * Cotton pines sweeping up directly over Act 4's twilight veranda.
+ * Inside: Universitas Indonesia Electrical Engineering anchors above 4 edge-to-edge
+ * hand-torn archival paper stocks (`Cotton -> Vellum -> Kraft -> Cotton`), each with a
+ * distinct deckle silhouette and zero clipart side frames or decorative section numbers.
  * Causal exit: The archival cotton page splits right down a hand-torn vertical center
- * deckle seam (`shoji-screen-left/right.webp`) and parts wide left & right (±56vw) to
- * unveil Act 6's Starlit Night Observatory shimmering directly behind the paper!
+ * deckle seam (`shoji-screen-left/right.webp`) and parts wide left & right (±58vw) to
+ * unveil Act 6's Starlit Night Observatory shimmering directly behind the paper.
  */
 export function SkillsRidgeStrata({
   lang,
@@ -60,7 +59,7 @@ export function SkillsRidgeStrata({
         {/* 3-Plane Uncropped Sage-Limestone Horizon */}
         <div
           aria-hidden
-          className="relative h-[200px] w-full overflow-hidden bg-[#261c29] sm:h-[260px]"
+          className="relative h-[200px] w-full overflow-hidden bg-[#241a28] sm:h-[260px]"
         >
           <Image
             src="/art/layer-ridge-peaks.webp"
@@ -125,27 +124,25 @@ export function SkillsRidgeStrata({
                   key={`${group.label.en}-mobile`}
                   className={`${stock.surface} relative mt-4 px-5 py-6 sm:px-8`}
                 >
-                  <Image
-                    src={stock.deckle}
-                    alt=""
-                    width={1440}
-                    height={52}
-                    unoptimized
+                  <div
                     aria-hidden
-                    className="pointer-events-none absolute inset-x-0 -top-6 block h-7 w-full select-none object-cover object-top"
-                  />
+                    className="pointer-events-none absolute inset-x-0 -top-6 h-7 overflow-hidden"
+                  >
+                    <Image
+                      src={stock.deckle}
+                      alt=""
+                      width={1440}
+                      height={52}
+                      unoptimized
+                      className="block h-full w-[120%] max-w-none select-none object-cover object-top"
+                      style={{ transform: stock.deckleTransform }}
+                    />
+                  </div>
                   <div className="mx-auto max-w-4xl">
-                    <div className="flex items-baseline gap-3">
-                      <span
-                        className={`tabular-nums text-xs font-bold tracking-wider ${stock.numeralColor}`}
-                      >
-                        0{idx + 1}
-                      </span>
-                      <h3 className="font-display text-lg font-bold text-[#12212b]">
-                        {group.label[lang]}
-                      </h3>
-                    </div>
-                    <p className="mt-2.5 text-[15.5px] font-medium leading-[1.68] text-[#1e3039]">
+                    <h3 className="font-display text-lg font-bold text-[#12212b]">
+                      {group.label[lang]}
+                    </h3>
+                    <p className="mt-2 text-[15.5px] font-medium leading-[1.68] text-[#1e3039]">
                       {itemsText}
                     </p>
                   </div>
@@ -158,7 +155,7 @@ export function SkillsRidgeStrata({
     );
   }
 
-  // CONTINUOUS 100SVH DESKTOP CINEMA STAGE (z-40: sweeps up over Dusk, then splits Shoji-style to reveal Night!)
+  // CONTINUOUS 100SVH DESKTOP CINEMA STAGE (z-40: sweeps up over Dusk, then splits Shoji-style to reveal Night)
   return (
     <section
       id="skills"
@@ -172,7 +169,7 @@ export function SkillsRidgeStrata({
         willChange: 'transform',
       }}
     >
-      {/* RISING SAGE-LIMESTONE & COTTON PINE CURTAIN EDGE sweeping above the top of the atelier */}
+      {/* RISING SAGE-LIMESTONE & COTTON PINE CURTAIN EDGE sweeping above the top of the studio */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 -top-[185px] z-10 h-[200px] overflow-hidden"
@@ -201,14 +198,14 @@ export function SkillsRidgeStrata({
           className="absolute inset-x-0 bottom-0 z-30 h-10"
           style={{
             background:
-              'linear-gradient(180deg, rgba(243,235,217,0) 0%, rgba(243,235,217,0.9) 75%, #f3ebd9 100%)',
+              'linear-gradient(180deg, rgba(243,235,217,0) 0%, rgba(243,235,217,0.92) 76%, #f3ebd9 100%)',
           }}
         />
       </div>
 
-      {/* MAIN PAPERMAKER'S STUDIO CANVAS (fades smoothly to reveal identical interlocking Shoji doors at split) */}
+      {/* MAIN PAPERMAKER'S STUDIO CANVAS — pure edge-to-edge paper strata filling cleanly to bottom */}
       <div
-        className="relative flex h-svh flex-col justify-center overflow-hidden bg-[#f3ebd9] pt-16"
+        className="relative flex h-svh flex-col overflow-hidden bg-[#f3ebd9] pt-[92px] xl:pt-[108px]"
         style={{
           opacity: 'calc(1 - var(--shoji-fade, 0))',
           willChange: 'opacity',
@@ -219,38 +216,13 @@ export function SkillsRidgeStrata({
           className="paper-grain pointer-events-none absolute inset-0 opacity-45 mix-blend-multiply"
         />
 
-        {/* Newly crafted botanical kraft & sage cut-paper atelier borders (uncropped silhouette shifted cleanly outward!) */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 top-[52px] z-30 overflow-hidden"
-        >
-          <Image
-            src="/art/atelier-wing-left.webp"
-            alt=""
-            width={290}
-            height={810}
-            unoptimized
-            className="absolute bottom-0 left-0 h-full w-auto max-w-none select-none opacity-85"
-            style={{ transform: 'translate3d(-48%, 0, 0)' }}
-          />
-          <Image
-            src="/art/atelier-wing-right.webp"
-            alt=""
-            width={290}
-            height={810}
-            unoptimized
-            className="absolute bottom-0 right-0 h-full w-auto max-w-none select-none opacity-85"
-            style={{ transform: 'translate3d(48%, 0, 0)' }}
-          />
-        </div>
-
-        {/* Upper Archival Colophon: Skills & Education + UI Electrical Engineering (clean margin inside botanical border!) */}
-        <div className="relative z-20 mx-auto w-full max-w-[920px] px-8 pb-6 xl:max-w-[1040px] xl:pb-8">
+        {/* Upper Archival Colophon: Skills & Education + Universitas Indonesia Electrical Engineering */}
+        <div className="relative z-20 mx-auto w-full max-w-[1060px] shrink-0 px-10 pb-8 xl:max-w-[1140px] xl:px-12 xl:pb-10">
           <div className="grid grid-cols-12 items-end gap-8">
             <div className="col-span-5">
               <h2
                 id="skills-heading"
-                className="font-display text-[clamp(2rem,3.4vw,3.1rem)] font-bold leading-[1.02] tracking-[-0.025em] text-[#12212b]"
+                className="font-display text-[clamp(2.15rem,3.6vw,3.25rem)] font-bold leading-[1.02] tracking-[-0.025em] text-[#12212b]"
               >
                 {journey.skillsAndEducation.heading[lang]}
               </h2>
@@ -262,7 +234,7 @@ export function SkillsRidgeStrata({
               </p>
               <p className="tabular-nums mt-1 text-sm font-semibold text-[#3d4f58]">
                 <span>{edu.school}</span>
-                <span aria-hidden className="mx-2 opacity-50">
+                <span aria-hidden className="mx-2 opacity-45">
                   ·
                 </span>
                 <span>{edu.period[lang]}</span>
@@ -274,50 +246,52 @@ export function SkillsRidgeStrata({
           </div>
         </div>
 
-        {/* Four Overlapping Hand-Torn Archival Paper Stock Swatches fanning smoothly upward */}
-        <div className="relative z-20 flex flex-col">
+        {/* Four Distinct Hand-Torn Archival Paper Stock Swatches stretching smoothly to bottom edge */}
+        <div className="relative z-20 flex flex-1 flex-col">
           {groups.map((group, idx) => {
             const itemsText =
               typeof group.items === 'string' ? group.items : group.items[lang];
             const stock = SHEET_STOCKS[idx % SHEET_STOCKS.length] ?? SHEET_STOCKS[0];
             const varName = `--sheet-${idx}`;
-            const slideDist = 34 + idx * 28;
-            const sideNudge = idx % 2 === 0 ? -18 : 18;
+            const slideDist = 30 + idx * 24;
+            const isLast = idx === groups.length - 1;
 
             return (
               <article
                 key={group.label.en}
-                className={`${stock.surface} group relative -mt-1.5 py-5 xl:py-6`}
+                className={`${stock.surface} group relative -mt-1.5 flex items-center ${
+                  isLast ? 'flex-1 items-start pt-8 xl:pt-10' : 'py-6 xl:py-7'
+                }`}
                 style={{
                   zIndex: 10 + idx,
-                  transform: `translate3d(calc((1 - var(${varName}, 1)) * ${sideNudge}px), calc((1 - var(${varName}, 1)) * ${slideDist}px), 0)`,
-                  opacity: `calc(0.28 + var(${varName}, 1) * 0.72)`,
+                  transform: `translate3d(0, calc((1 - var(${varName}, 1)) * ${slideDist}px), 0)`,
+                  opacity: `calc(0.32 + var(${varName}, 1) * 0.68)`,
                   willChange: 'transform, opacity',
                 }}
               >
-                <Image
-                  src={stock.deckle}
-                  alt=""
-                  width={1440}
-                  height={52}
-                  unoptimized
+                <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-0 -top-6 block h-7 w-full select-none object-cover object-top"
-                />
+                  className="pointer-events-none absolute inset-x-0 -top-6 h-7 overflow-hidden"
+                >
+                  <Image
+                    src={stock.deckle}
+                    alt=""
+                    width={1440}
+                    height={52}
+                    unoptimized
+                    className="block h-full w-[120%] max-w-none select-none object-cover object-top"
+                    style={{ transform: stock.deckleTransform }}
+                  />
+                </div>
 
-                <div className="mx-auto grid max-w-[920px] grid-cols-12 items-baseline gap-6 px-8 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 xl:max-w-[1040px]">
-                  <div className="col-span-4 flex items-baseline gap-3.5">
-                    <span
-                      className={`tabular-nums text-xs font-bold tracking-wider ${stock.numeralColor}`}
-                    >
-                      0{idx + 1}
-                    </span>
+                <div className="mx-auto grid w-full max-w-[1060px] grid-cols-12 items-baseline gap-8 px-10 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 xl:max-w-[1140px] xl:px-12">
+                  <div className="col-span-4">
                     <h3 className="font-display text-lg font-bold text-[#12212b] xl:text-xl">
                       {group.label[lang]}
                     </h3>
                   </div>
 
-                  <p className="col-span-8 text-[15px] font-medium leading-[1.6] text-[#1e3039] xl:text-[16.5px]">
+                  <p className="col-span-8 text-[15.5px] font-medium leading-[1.62] text-[#1e3039] xl:text-[16.5px]">
                     {itemsText}
                   </p>
                 </div>
@@ -327,7 +301,7 @@ export function SkillsRidgeStrata({
         </div>
       </div>
 
-      {/* CAUSAL EXIT: DOUBLE-LEAF HAND-TORN COTTON SHOJI SCREENS PARTING WIDE LEFT & RIGHT! */}
+      {/* CAUSAL EXIT: DOUBLE-LEAF HAND-TORN COTTON SHOJI SCREENS PARTING WIDE LEFT & RIGHT */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-40 overflow-hidden"

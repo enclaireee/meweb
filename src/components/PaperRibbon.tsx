@@ -88,31 +88,18 @@ export function PaperNavBar({
       className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
         scrolled
           ? `${theme.scrolledBg} border-b ${theme.borderColor}`
-          : 'border-b border-transparent bg-transparent'
+          : 'border-b border-[#12212b]/12 bg-[#78a6bc]/92'
       }`}
     >
       <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-5 py-2 sm:px-8 lg:px-12">
-        {/* Left: Quiet editorial wordmark */}
+        {/* Left: Quiet editorial monogram */}
         <button
           type="button"
           onClick={() => handleJump('sky')}
           aria-label={profile.name}
-          className={`font-display inline-flex min-h-11 items-center gap-3 whitespace-nowrap text-base font-bold tracking-[0.04em] transition-colors sm:text-lg ${inkPrimary}`}
+          className={`font-display inline-flex min-h-11 items-center whitespace-nowrap text-base font-bold tracking-[0.04em] transition-colors sm:text-lg ${inkPrimary}`}
         >
           <span>MFZ</span>
-          <span
-            aria-hidden
-            className={`hidden h-3.5 w-px lg:inline-block ${
-              isDark ? 'bg-[#f4ecdc]/28' : 'bg-[#12212b]/28'
-            }`}
-          />
-          <span
-            className={`hidden font-sans text-xs font-medium tracking-[0.02em] lg:inline ${
-              isDark ? 'text-[#bed0cd]' : 'text-[#1f333e]'
-            }`}
-          >
-            {profile.location[lang]}
-          </span>
         </button>
 
         {/* Center-Right: Five hairline editorial chapter links (desktop) */}

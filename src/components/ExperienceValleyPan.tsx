@@ -4,13 +4,6 @@ import Image from 'next/image';
 import { journey, profile, ui, type Lang } from '@/content';
 import { ArrowRightIcon } from './Icons';
 
-const LANDMARK_LABELS = [
-  { en: 'Transmission Pylons · PGAS', id: 'Menara Transmisi · PGAS' },
-  { en: 'Engineering Hall · Math 2', id: 'Gedung Teknik · Mattek 2' },
-  { en: 'Algorithm Studio · FTUI', id: 'Studio Algoritma · FTUI' },
-  { en: 'Campus Dome · EXERCISE', id: 'Kubah Kampus · EXERCISE' },
-];
-
 const STATION_TAB_LABELS = [
   { en: 'PGAS · SCADA', id: 'PGAS · SCADA' },
   { en: 'FTUI · Math 2', id: 'FTUI · Mattek 2' },
@@ -21,10 +14,10 @@ const STATION_TAB_LABELS = [
 /**
  * Act 3A (Desktop Continuous Stage) — The Craftsman's Deckled Cotton Folio (About).
  *
- * Rises physically over Act 2's retreating pine cavern crowned by a real hand-torn
- * fibrous cotton edge (`deckle-cotton.webp`), rests quietly for reading, then lowers
- * downward to `calc(100svh - 216px)` — literally becoming the docked bottom plinth
- * as the sunlit 6-plane paper valley opens right behind it!
+ * Pure wide-margined 300gsm archival cotton spread crowned by a real hand-torn top
+ * deckle edge (`deckle-cotton.webp`) — zero stamped clipart borders, zero duplicate
+ * education blocks. Rests cleanly for reading, then lowers to `calc(100svh - 216px)`
+ * and hands off seamlessly onto Valley's identical bottom plinth.
  */
 export function AboutCottonLayer({
   lang,
@@ -35,8 +28,6 @@ export function AboutCottonLayer({
   visible?: boolean;
   interactive?: boolean;
 }) {
-  const edu = journey.skillsAndEducation.education;
-
   return (
     <section
       id="about"
@@ -46,10 +37,11 @@ export function AboutCottonLayer({
         visible ? 'visible' : 'invisible'
       } ${interactive ? 'pointer-events-auto' : 'pointer-events-none'}`}
       style={{
+        opacity: 'var(--about-op, 1)',
         transform:
           'translate3d(0, calc((1 - var(--about-enter, 0)) * 105svh + var(--about-drop, 0) * calc(100svh - 216px)), 0)',
-        boxShadow: '0 -18px 34px rgba(10, 22, 26, 0.34)',
-        willChange: 'transform',
+        boxShadow: '0 -18px 34px rgba(10, 22, 26, 0.32)',
+        willChange: 'transform, opacity',
       }}
     >
       {/* Real hand-torn 300gsm fibrous cotton top deckle lip sweeping upward across Work */}
@@ -63,38 +55,9 @@ export function AboutCottonLayer({
         className="pointer-events-none absolute inset-x-0 -top-8 z-20 block h-9 w-full select-none object-cover object-top"
       />
 
-      {/* Delicate cut-paper botanical atelier flanking borders (uncropped silhouette shifted cleanly to outer walls) */}
+      {/* Serene Asymmetric Archival Cotton Spread — generous open breathing margins */}
       <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 top-[52px] overflow-hidden"
-        style={{
-          opacity: 'calc((1 - var(--about-fade, 0)) * 0.65)',
-          willChange: 'opacity',
-        }}
-      >
-        <Image
-          src="/art/atelier-wing-left.webp"
-          alt=""
-          width={290}
-          height={810}
-          unoptimized
-          className="absolute bottom-0 left-0 h-full w-auto max-w-none select-none"
-          style={{ transform: 'translate3d(-48%, 0, 0)' }}
-        />
-        <Image
-          src="/art/atelier-wing-right.webp"
-          alt=""
-          width={290}
-          height={810}
-          unoptimized
-          className="absolute bottom-0 right-0 h-full w-auto max-w-none select-none"
-          style={{ transform: 'translate3d(48%, 0, 0)' }}
-        />
-      </div>
-
-      {/* Serene Asymmetric Editorial Cotton Spread */}
-      <div
-        className="relative z-10 mx-auto w-full max-w-[920px] px-8 pt-10 xl:max-w-[1040px]"
+        className="relative z-10 mx-auto w-full max-w-[1060px] px-10 pt-10 xl:max-w-[1140px] xl:px-12"
         style={{
           opacity: 'calc(1 - var(--about-fade, 0))',
           transform: 'translate3d(0, calc(var(--about-fade, 0) * -28px), 0)',
@@ -102,34 +65,26 @@ export function AboutCottonLayer({
         }}
       >
         <div className="grid grid-cols-12 items-start gap-12">
-          <div className="col-span-5 flex flex-col justify-between">
-            <div>
-              <h2
-                id="about-heading"
-                className="font-display text-[clamp(2.3rem,4.2vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.025em] text-[#12212b]"
-              >
-                {journey.about.heading[lang]}
-              </h2>
+          <div className="col-span-5">
+            <h2
+              id="about-heading"
+              className="font-display text-[clamp(2.35rem,4.2vw,3.55rem)] font-bold leading-[1.02] tracking-[-0.025em] text-[#12212b]"
+            >
+              {journey.about.heading[lang]}
+            </h2>
 
-              <p className="font-display mt-5 max-w-[30ch] text-xl font-medium leading-[1.38] text-[#263a45] xl:text-2xl">
-                {journey.hero.line[lang]}
-              </p>
-            </div>
+            <p className="font-display mt-6 max-w-[28ch] text-xl font-medium leading-[1.4] text-[#263a45] xl:text-2xl">
+              {journey.hero.line[lang]}
+            </p>
 
-            <div className="mt-8 border-t border-[#12212b]/18 pt-5 text-sm leading-relaxed text-[#2c3f49]">
-              <p className="font-bold text-[#12212b]">{edu.degree[lang]}</p>
-              <p>
-                {edu.school} · {profile.location[lang]}
-              </p>
-              <p className="tabular-nums mt-0.5 text-xs font-semibold text-[#485a63]">
-                {edu.period[lang]}
-              </p>
-            </div>
+            <p className="mt-8 border-t border-[#12212b]/16 pt-4 text-xs font-semibold tracking-[0.02em] text-[#485a63]">
+              {profile.location[lang]}
+            </p>
           </div>
 
-          <div className="col-span-6 col-start-7 space-y-5 text-[16px] leading-[1.76] text-[#1e3039] xl:text-[17px]">
+          <div className="col-span-6 col-start-7 space-y-5 text-[16px] leading-[1.78] text-[#1e3039] xl:text-[17px]">
             {journey.about.paragraphs.map((p, i) => (
-              <p key={i} className="max-w-[58ch]">
+              <p key={i} className="max-w-[56ch]">
                 {p[lang]}
               </p>
             ))}
@@ -145,8 +100,8 @@ export function AboutCottonLayer({
  *
  * Uncovered behind the descending Cotton About sheet, glides horizontally across
  * 6 parallax cut-paper depth planes (PGAS pylons -> Math 2 -> Python -> UI Rektorat Dome),
- * then morphs the EXACT same valley sky smoothly from sunlit cerulean into dusk twilight
- * while the golden sun sinks behind the mountains to launch Act 4!
+ * then morphs the exact same valley sky smoothly from sunlit cerulean into twilight plum
+ * while the golden sun sinks behind the mountains to launch Act 4.
  */
 export function ValleyCanyonLayer({
   lang,
@@ -167,21 +122,20 @@ export function ValleyCanyonLayer({
   const activeRole = roles[activeStation] ?? roles[0]!;
   const activeOrg =
     typeof activeRole.org === 'string' ? activeRole.org : activeRole.org[lang];
-  const activeLandmark = LANDMARK_LABELS[activeStation]?.[lang] ?? activeOrg;
 
   return (
     <section
       id="experience"
       aria-labelledby="experience-heading"
       aria-hidden={!visible}
-      className={`absolute inset-0 z-20 flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#7eaac0] via-[#9cc0ce] to-[#d6985a] ${
+      className={`absolute inset-0 z-20 flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#7eaac0] via-[#92b8c9] to-[#b5cad4] ${
         visible ? 'visible' : 'invisible'
       } ${interactive ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
-      {/* Live Day-to-Dusk Atmospheric Sky Wash overlaid cleanly on the exact same sky! */}
+      {/* Live Day-to-Dusk Atmospheric Sky Wash overlaid cleanly on the exact same sky */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-b from-[#284246] via-[#4a3e48] to-[#261c29]"
+        className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-b from-[#201929] via-[#34273b] to-[#241a28]"
         style={{
           opacity: 'var(--dusk-morph, 0)',
           willChange: 'opacity',
@@ -193,84 +147,69 @@ export function ValleyCanyonLayer({
         className="paper-grain pointer-events-none absolute inset-0 z-0 opacity-35 mix-blend-multiply"
       />
 
-      {/* Top Open-Sky Monumental Role Header directly on Cerulean Paper */}
+      {/* Top Open-Sky Role Header — clean editorial hierarchy, zero giant ghost numerals or landmark breadcrumbs */}
       <div
-        className="relative z-20 mx-auto w-full max-w-[1360px] px-12 pt-[74px] xl:pt-[82px]"
+        className="relative z-20 mx-auto w-full max-w-[1260px] px-10 pt-[76px] xl:px-12 xl:pt-[84px]"
         style={{
-          opacity: 'calc(var(--valley-reveal, 0) * (1 - var(--dusk-morph, 0) * 1.45))',
+          opacity: 'calc(var(--valley-reveal, 0) * clamp(0, 1 - var(--dusk-morph, 0) * 3, 1))',
           transform:
-            'translate3d(0, calc((1 - var(--valley-reveal, 0)) * -20px + var(--dusk-morph, 0) * -32px), 0)',
+            'translate3d(0, calc((1 - var(--valley-reveal, 0)) * -18px + var(--dusk-morph, 0) * -36px), 0)',
           willChange: 'transform, opacity',
         }}
       >
-        <div className="flex items-end justify-between gap-8 border-b border-[#12212b]/20 pb-3.5">
-          <div className="flex items-baseline gap-5">
-            <span
-              aria-hidden
-              className="font-display tabular-nums text-4xl font-bold leading-none text-[#12212b]/25 xl:text-5xl"
-            >
-              0{activeStation + 1}
-            </span>
-            <div>
-              <h3 className="font-display text-2xl font-bold leading-tight text-[#12212b] xl:text-3xl">
-                {activeRole.title[lang]}
-              </h3>
-              <p className="tabular-nums mt-1 text-sm font-semibold text-[#1a2e39]">
-                <span>{activeOrg}</span>
-                <span aria-hidden className="mx-2 opacity-50">
-                  ·
-                </span>
-                <span>{activeRole.period[lang]}</span>
-                {activeRole.current && (
-                  <>
-                    <span aria-hidden className="mx-2 opacity-50">
-                      ·
-                    </span>
-                    <span className="italic text-[#66360f]">
-                      {ui.projects.now[lang]}
-                    </span>
-                  </>
-                )}
-              </p>
-            </div>
-          </div>
-
-          <div className="shrink-0 text-right">
-            <h2
-              id="experience-heading"
-              className="font-display text-lg font-bold text-[#12212b]"
-            >
-              {journey.experience.heading[lang]}
-            </h2>
-            <p className="mt-0.5 text-xs font-semibold tracking-[0.03em] text-[#1e3440]">
-              {activeLandmark}
+        <div className="flex items-end justify-between gap-8 border-b border-[#12212b]/18 pb-3.5">
+          <div>
+            <h3 className="font-display text-2xl font-bold leading-tight tracking-[-0.02em] text-[#12212b] xl:text-3xl">
+              {activeRole.title[lang]}
+            </h3>
+            <p className="tabular-nums mt-1 text-sm font-semibold text-[#1a2e39]">
+              <span>{activeOrg}</span>
+              <span aria-hidden className="mx-2 opacity-45">
+                ·
+              </span>
+              <span>{activeRole.period[lang]}</span>
+              {activeRole.current && (
+                <>
+                  <span aria-hidden className="mx-2 opacity-45">
+                    ·
+                  </span>
+                  <span className="italic text-[#66360f]">{ui.projects.now[lang]}</span>
+                </>
+              )}
             </p>
           </div>
+
+          <h2
+            id="experience-heading"
+            className="font-display shrink-0 text-lg font-bold tracking-[-0.015em] text-[#12212b]/80"
+          >
+            {journey.experience.heading[lang]}
+          </h2>
         </div>
       </div>
 
-      {/* CENTER STAGE: COMPLETELY UNOBSCURED 6-PLANE HORIZONTAL MULTIPLANE VALLEY DOLLY */}
+      {/* CENTER STAGE: UNOBSCURED 6-PLANE HORIZONTAL MULTIPLANE VALLEY DOLLY */}
       <div
         aria-hidden
         className="pointer-events-none relative z-10 flex-1 overflow-hidden"
         style={{
-          transform: 'scale(calc(1.05 - var(--valley-reveal, 0) * 0.05))',
+          transform: 'scale(calc(1.04 - var(--valley-reveal, 0) * 0.04))',
           transformOrigin: '50% 60%',
           willChange: 'transform',
         }}
       >
-        {/* Plane 1: Sun & Clouds — sun physically SINKS behind the mountains during Day-to-Dusk morph! */}
+        {/* Plane 1: Sun & Cloud — sun sinks behind the mountain ridge during Day-to-Dusk morph */}
         <Image
           src="/art/sun-cloud-left.webp"
           alt=""
           width={640}
           height={464}
           unoptimized
-          className="paper-sky-cutout absolute right-[10%] top-[3%] w-[162px] select-none"
+          className="paper-sky-cutout absolute right-[10%] top-[4%] w-[158px] select-none"
           style={{
             transform:
               'translate3d(calc(var(--valley-pan, 0) * -10vw), calc(var(--dusk-morph, 0) * 34vh), 0)',
-            opacity: 'calc(1 - var(--dusk-morph, 0) * 0.9)',
+            opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.4, 1))',
             willChange: 'transform, opacity',
           }}
         />
@@ -280,10 +219,11 @@ export function ValleyCanyonLayer({
           width={552}
           height={272}
           unoptimized
-          className="paper-sky-cutout absolute left-[18%] top-[8%] w-[144px] select-none"
+          className="paper-sky-cutout absolute left-[18%] top-[8%] w-[138px] select-none"
           style={{
-            transform: 'translate3d(calc(var(--valley-pan, 0) * -16vw), calc(var(--dusk-morph, 0) * -10vh), 0)',
-            opacity: 'calc(0.92 - var(--dusk-morph, 0) * 0.92)',
+            transform:
+              'translate3d(calc(var(--valley-pan, 0) * -16vw), calc(var(--dusk-morph, 0) * -10vh), 0)',
+            opacity: 'calc(clamp(0, 0.92 - var(--dusk-morph, 0) * 1.4, 1))',
             willChange: 'transform, opacity',
           }}
         />
@@ -295,11 +235,11 @@ export function ValleyCanyonLayer({
           width={1344}
           height={430}
           unoptimized
-          className="paper-shadow-far absolute bottom-[24%] left-0 h-[68%] w-[132vw] max-w-none select-none object-cover object-top"
+          className="paper-shadow-far absolute bottom-[22%] left-0 h-[70%] w-[132vw] max-w-none select-none object-cover object-top"
           style={{
             transform:
               'translate3d(calc(var(--valley-pan, 0) * -20vw), calc(var(--dusk-morph, 0) * 18vh), 0)',
-            opacity: 'calc(1 - var(--dusk-morph, 0) * 0.85)',
+            opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.15, 1))',
             willChange: 'transform, opacity',
           }}
         />
@@ -311,11 +251,11 @@ export function ValleyCanyonLayer({
           width={1344}
           height={481}
           unoptimized
-          className="paper-plane-shadow absolute bottom-[14%] left-0 h-[74%] w-[148vw] max-w-none select-none object-cover object-top"
+          className="paper-plane-shadow absolute bottom-[12%] left-0 h-[78%] w-[148vw] max-w-none select-none object-cover object-top"
           style={{
             transform:
               'translate3d(calc(var(--valley-pan, 0) * -36vw), calc(var(--dusk-morph, 0) * 24vh), 0)',
-            opacity: 'calc(1 - var(--dusk-morph, 0) * 0.85)',
+            opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.15, 1))',
             willChange: 'transform, opacity',
           }}
         />
@@ -327,27 +267,27 @@ export function ValleyCanyonLayer({
           width={560}
           height={260}
           unoptimized
-          className="absolute left-[12%] top-[18%] z-10 w-[200px] select-none"
+          className="absolute left-[12%] top-[18%] z-10 w-[195px] select-none"
           style={{
             transform:
               'translate3d(calc(var(--valley-pan, 0) * 32vw), calc(var(--valley-pan, 0) * -22px + var(--dusk-morph, 0) * -18vh), 0) rotate(calc(var(--scroll-v, 0) * -6deg))',
-            opacity: 'calc(1 - var(--dusk-morph, 0) * 1.1)',
+            opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.4, 1))',
             willChange: 'transform, opacity',
           }}
         />
 
-        {/* Plane 5: Apricot valley with PGAS Power Pylons & UI Rektorat Dome panning -60vw */}
+        {/* Plane 5: Apricot valley with PGAS Power Pylons & UI Rektorat Dome — nestled seamlessly over mountains */}
         <Image
           src="/art/layer-valley-landmarks.webp"
           alt=""
           width={1344}
           height={530}
           unoptimized
-          className="paper-plane-shadow absolute bottom-[2%] left-0 z-10 h-[86%] w-[172vw] max-w-none select-none object-cover object-top"
+          className="paper-plane-shadow absolute -bottom-[4%] left-0 z-10 h-[94%] w-[172vw] max-w-none select-none object-cover object-top"
           style={{
             transform:
               'translate3d(calc(var(--valley-pan, 0) * -60vw), calc(var(--dusk-morph, 0) * 32vh), 0)',
-            opacity: 'calc(1 - var(--dusk-morph, 0) * 0.9)',
+            opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.2, 1))',
             willChange: 'transform, opacity',
           }}
         />
@@ -359,17 +299,17 @@ export function ValleyCanyonLayer({
           width={1344}
           height={518}
           unoptimized
-          className="paper-shadow-near absolute -bottom-2 left-0 z-20 h-[56%] w-[204vw] max-w-none select-none object-cover object-top"
+          className="paper-shadow-near absolute -bottom-2 left-0 z-20 h-[58%] w-[204vw] max-w-none select-none object-cover object-top"
           style={{
             transform:
               'translate3d(calc(var(--valley-pan, 0) * -92vw), calc(var(--dusk-morph, 0) * 36vh), 0)',
-            opacity: 'calc(1 - var(--dusk-morph, 0) * 0.9)',
+            opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.2, 1))',
             willChange: 'transform, opacity',
           }}
         />
       </div>
 
-      {/* BOTTOM DOCKED HAND-TORN DECKLED COTTON PLINTH (exact 216px dock height catching About drop!) */}
+      {/* BOTTOM DOCKED HAND-TORN DECKLED COTTON PLINTH (exact 216px dock height catching About drop) */}
       <div
         className="paper-sheet-cotton relative z-20 min-h-[216px]"
         style={{
@@ -388,14 +328,14 @@ export function ValleyCanyonLayer({
         />
 
         <div
-          className="mx-auto max-w-[1360px] px-12 py-4"
+          className="mx-auto max-w-[1260px] px-10 py-4 xl:px-12"
           style={{
             opacity: 'var(--plinth-in, 1)',
             willChange: 'opacity',
           }}
         >
-          {/* Clickable station tabs bar + live continuous canyon travel meter */}
-          <div className="relative flex flex-wrap items-center justify-between gap-4 border-b border-[#12212b]/14 pb-3">
+          {/* Quiet station selector tabs — zero numeric prefixes, zero coaching text, zero duplicate progress bars */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#12212b]/14 pb-3">
             <div className="flex flex-wrap items-center gap-7">
               {roles.map((role, idx) => {
                 const active = idx === activeStation;
@@ -409,17 +349,10 @@ export function ValleyCanyonLayer({
                     tabIndex={interactive ? 0 : -1}
                     onClick={() => onSelectStation(idx)}
                     aria-current={active ? 'step' : undefined}
-                    className={`relative inline-flex min-h-9 items-center gap-2 text-xs font-semibold tracking-[0.02em] transition-colors ${
-                      active ? 'text-[#12212b]' : 'text-[#3d4f58] hover:text-[#12212b]'
+                    className={`relative inline-flex min-h-9 items-center text-xs font-semibold tracking-[0.02em] transition-colors ${
+                      active ? 'text-[#12212b]' : 'text-[#44565f] hover:text-[#12212b]'
                     }`}
                   >
-                    <span
-                      className={`tabular-nums ${
-                        active ? 'text-[#8c5220]' : 'text-[#44565f]'
-                      }`}
-                    >
-                      0{idx + 1}
-                    </span>
                     <span>{tabLabel}</span>
                     {active && (
                       <span
@@ -432,29 +365,17 @@ export function ValleyCanyonLayer({
               })}
             </div>
 
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-medium text-[#3d4f58]">
-                {ui.experience.panHint[lang]}
-              </span>
-              <span
-                aria-hidden
-                className="relative block h-1 w-20 overflow-hidden bg-[#12212b]/16"
-              >
-                <span
-                  className="block h-full origin-left bg-[#8c5220]"
-                  style={{
-                    transform: 'scaleX(max(0.06, var(--valley-pan, 0)))',
-                    willChange: 'transform',
-                  }}
-                />
-              </span>
-            </div>
+            {activeRole.tags && activeRole.tags.length > 0 && (
+              <p className="text-xs font-medium text-[#44565f]">
+                {activeRole.tags.join(' · ')}
+              </p>
+            )}
           </div>
 
-          {/* Active station editorial details (full-width clean balance now that corner pill is gone!) */}
+          {/* Active station editorial details */}
           <div className="mt-3.5 grid grid-cols-12 items-start gap-8">
-            <div className="col-span-8">
-              <p className="text-[14.5px] leading-[1.58] text-[#1a2c35]">
+            <div className="col-span-9">
+              <p className="max-w-[74ch] text-[14.5px] leading-[1.6] text-[#1a2c35]">
                 {activeRole.summary[lang]}
               </p>
               {activeRole.highlights.length > 0 && (
@@ -462,11 +383,11 @@ export function ValleyCanyonLayer({
                   {activeRole.highlights.map((h, hi) => (
                     <li
                       key={hi}
-                      className="flex items-start gap-2.5 text-[13px] leading-snug text-[#2d404a]"
+                      className="flex items-start gap-2.5 text-[13.5px] leading-snug text-[#2d404a]"
                     >
                       <span
                         aria-hidden
-                        className="mt-1.5 size-1.5 shrink-0 rotate-45 bg-[#8c5220]"
+                        className="mt-2 size-1 shrink-0 rounded-full bg-[#8c5220]"
                       />
                       <span>{h[lang]}</span>
                     </li>
@@ -475,13 +396,7 @@ export function ValleyCanyonLayer({
               )}
             </div>
 
-            <div className="col-span-4 flex flex-col items-end justify-between gap-3 text-right">
-              {activeRole.tags && activeRole.tags.length > 0 && (
-                <p className="text-xs font-semibold leading-relaxed text-[#3d4f58]">
-                  {activeRole.tags.join(' · ')}
-                </p>
-              )}
-
+            <div className="col-span-3 flex items-start justify-end">
               {activeRole.projectId && (
                 <button
                   type="button"
@@ -512,7 +427,6 @@ export function ExperienceValleyFlow({
   onOpenProject: (id: string) => void;
 }) {
   const roles = journey.experience.roles;
-  const edu = journey.skillsAndEducation.education;
 
   return (
     <section id="experience" aria-labelledby="experience-heading-flow" className="relative">
@@ -560,19 +474,13 @@ export function ExperienceValleyFlow({
               <p key={i}>{p[lang]}</p>
             ))}
           </div>
-          <div className="mt-6 border-t border-[#12212b]/18 pt-4 text-sm text-[#2c3f49]">
-            <p className="font-bold text-[#12212b]">{edu.degree[lang]}</p>
-            <p>
-              {edu.school} · {profile.location[lang]} · {edu.period[lang]}
-            </p>
-          </div>
         </div>
       </div>
 
       {/* Multiplane panoramic horizon strip + Experience ledger */}
       <div
         aria-hidden
-        className="relative h-48 w-full overflow-hidden bg-gradient-to-b from-[#7eaac0] via-[#9cc0ce] to-[#d6985a] sm:h-60"
+        className="relative h-48 w-full overflow-hidden bg-gradient-to-b from-[#7eaac0] via-[#92b8c9] to-[#b5cad4] sm:h-60"
       >
         <Image
           src="/art/layer-far-peaks.webp"
@@ -580,7 +488,7 @@ export function ExperienceValleyFlow({
           width={1344}
           height={430}
           unoptimized
-          className="paper-shadow-far absolute inset-x-0 bottom-[28%] h-[75%] w-full select-none object-cover object-top"
+          className="paper-shadow-far absolute inset-x-0 bottom-[26%] h-[75%] w-full select-none object-cover object-top"
         />
         <Image
           src="/art/layer-mountains.webp"
@@ -588,7 +496,7 @@ export function ExperienceValleyFlow({
           width={1344}
           height={481}
           unoptimized
-          className="paper-plane-shadow absolute inset-x-0 bottom-[20%] h-[78%] w-full select-none object-cover object-top"
+          className="paper-plane-shadow absolute inset-x-0 bottom-[16%] h-[78%] w-full select-none object-cover object-top"
         />
         <Image
           src="/art/layer-valley-landmarks.webp"
@@ -596,7 +504,7 @@ export function ExperienceValleyFlow({
           width={1344}
           height={530}
           unoptimized
-          className="paper-plane-shadow absolute inset-x-0 bottom-0 h-[84%] w-full select-none object-cover object-top"
+          className="paper-plane-shadow absolute -bottom-2 inset-x-0 h-[90%] w-full select-none object-cover object-top"
         />
         <Image
           src="/art/deckle-cotton.webp"
@@ -622,15 +530,16 @@ export function ExperienceValleyFlow({
               const orgText = typeof role.org === 'string' ? role.org : role.org[lang];
               return (
                 <article key={`${orgText}-mobile-${idx}`} className="py-6">
-                  <div className="tabular-nums flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#44565f]">
-                    <span className="text-[#8c5220]">
-                      0{idx + 1} · {orgText}
-                    </span>
-                    <span>{role.period[lang]}</span>
-                  </div>
-                  <h3 className="font-display mt-2 text-xl font-bold text-[#12212b]">
+                  <h3 className="font-display text-xl font-bold text-[#12212b]">
                     {role.title[lang]}
                   </h3>
+                  <p className="tabular-nums mt-1 text-xs font-semibold text-[#44565f]">
+                    <span className="text-[#8c5220]">{orgText}</span>
+                    <span aria-hidden className="mx-2 opacity-45">
+                      ·
+                    </span>
+                    <span>{role.period[lang]}</span>
+                  </p>
                   <p className="mt-2.5 text-[15px] leading-relaxed text-[#1e3039]">
                     {role.summary[lang]}
                   </p>
@@ -643,7 +552,7 @@ export function ExperienceValleyFlow({
                         >
                           <span
                             aria-hidden
-                            className="mt-2 size-1.5 shrink-0 rotate-45 bg-[#8c5220]"
+                            className="mt-2 size-1 shrink-0 rounded-full bg-[#8c5220]"
                           />
                           <span>{h[lang]}</span>
                         </li>

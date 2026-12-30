@@ -137,7 +137,7 @@ export function ProjectDossierSheet({
                     >
                       <span
                         aria-hidden
-                        className="mt-2 size-1.5 shrink-0 rotate-45 bg-[#8c5220]"
+                        className="mt-2.5 size-1 shrink-0 rounded-full bg-[#8c5220]"
                       />
                       <span>{fact[lang]}</span>
                     </li>
@@ -187,8 +187,8 @@ export function ProjectDossierSheet({
             <span>{ui.projects.prev[lang]}</span>
           </button>
 
-          <span className="tabular-nums text-xs font-bold text-[#3d4f58]">
-            0{idx + 1} / 0{ORDERED_PROJECTS.length}
+          <span className="tabular-nums text-xs font-semibold text-[#485a63]">
+            {idx + 1} / {ORDERED_PROJECTS.length}
           </span>
 
           <button

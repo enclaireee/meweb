@@ -5,25 +5,28 @@ import { useState } from 'react';
 import { journey, ui, type Lang } from '@/content';
 import { ArrowLeftIcon, ArrowRightIcon } from './Icons';
 
+/**
+ * Hand-cut pleated washi lanterns flanking the upper twilight veranda, clear of
+ * all center typography while swinging softly with scroll velocity (`--scroll-v`).
+ */
 const DUSK_LANTERNS = [
-  { left: '15%', top: '66px', size: 32, sway: 15 },
-  { left: '32%', top: '76px', size: 30, sway: -12 },
-  { left: '50%', top: '80px', size: 36, sway: 17 },
-  { left: '68%', top: '76px', size: 30, sway: -13 },
-  { left: '85%', top: '66px', size: 32, sway: 15 },
+  { left: '4.5%', top: '60px', size: 46, sway: 16 },
+  { left: '11.5%', top: '72px', size: 38, sway: -13 },
+  { left: '88.5%', top: '72px', size: 38, sway: 13 },
+  { left: '95.5%', top: '60px', size: 46, sway: -16 },
 ] as const;
 
-export const DUSK_PLAYBILL_COUNT = journey.leadership.roles.length + 1; // 4 roles + 1 Archival Recognition Folio
+export const DUSK_PLAYBILL_COUNT = journey.leadership.roles.length + 1; // 4 roles + 1 Recognition Ledger
 
 /**
- * Act 4 — The Dusk Lantern Pavilion (Kamishibai Twilight Playbills).
+ * Act 4 — The Dusk Lantern Veranda (Borderless Open-Sky Twilight Folios).
  *
  * Emerges seamlessly out of Act 3B's live Day-to-Dusk sky morph:
- * - Carved plum-and-gold pavilion veranda eaves (`dusk-pavilion-eaves.webp`) & five
- *   pleated washi lanterns drop from the top proscenium, swinging with scroll inertia (`--scroll-v`)
- * - Sinking coral sunset paper disc, terracotta dusk peaks, and deep plum pines frame the twilight horizon
- * - Replaces normal 2-column webpage lists with 5 horizontal lantern-lit Kamishibai folios
- *   (4 Leadership Playbills + 1 Archival Recognition Honors Folio) gliding across the dusk terrace!
+ * - Unified deep twilight plum sky (`#1e1726 -> #34263b -> #241a28`) with carved veranda
+ *   eaves and pleated washi lanterns framing the outer flanks
+ * - Zero boxed dark-mode SaaS cards, zero eyebrows, zero numbered breadcrumbs: monumental
+ *   editorial Bitter typography floats cleanly in the open twilight sky above the layered
+ *   terracotta mountain silhouettes & deep plum pines
  */
 export function LeadershipTerrace({
   lang,
@@ -66,12 +69,12 @@ export function LeadershipTerrace({
       <section
         id="leadership"
         aria-labelledby="leadership-heading-flow"
-        className="relative scroll-mt-14 overflow-hidden bg-[#261c29] pb-16"
+        className="relative scroll-mt-14 overflow-hidden bg-[#241a28] pb-16"
       >
         {/* Twilight Dusk Veranda Horizon */}
         <div
           aria-hidden
-          className="relative h-[220px] w-full overflow-hidden bg-gradient-to-b from-[#284246] via-[#4a3e48] to-[#261c29] sm:h-[280px]"
+          className="relative h-[220px] w-full overflow-hidden bg-gradient-to-b from-[#1e1726] via-[#34263b] to-[#241a28] sm:h-[270px]"
         >
           <div className="paper-grain absolute inset-0 opacity-24 mix-blend-multiply" />
           <Image
@@ -80,9 +83,9 @@ export function LeadershipTerrace({
             width={1440}
             height={390}
             unoptimized
-            className="paper-shadow-wing absolute inset-x-0 top-0 z-30 h-[76px] w-full select-none object-cover object-top sm:h-[104px]"
+            className="paper-shadow-wing absolute inset-x-0 top-0 z-30 h-[72px] w-full select-none object-cover object-top sm:h-[96px]"
           />
-          <div className="paper-sky-cutout absolute left-1/2 top-[26%] z-0 size-20 -translate-x-1/2 rounded-full border-2 border-[#8e462c] bg-[#e59256] sm:size-28" />
+          <div className="paper-sky-cutout absolute left-1/2 top-[34%] z-0 size-20 -translate-x-1/2 rounded-full border-2 border-[#8e462c] bg-[#e59256] sm:size-26" />
           <Image
             src="/art/layer-dusk-mountains.webp"
             alt=""
@@ -100,16 +103,16 @@ export function LeadershipTerrace({
             className="paper-shadow-near absolute -bottom-1 left-1/2 z-20 h-[56%] w-[108%] max-w-none -translate-x-1/2 select-none object-cover object-top"
           />
           <div
-            className="absolute inset-x-0 bottom-0 z-30 h-12"
+            className="absolute inset-x-0 bottom-0 z-30 h-14"
             style={{
               background:
-                'linear-gradient(180deg, rgba(38,28,41,0) 0%, rgba(38,28,41,0.85) 70%, #261c29 100%)',
+                'linear-gradient(180deg, rgba(36,26,40,0) 0%, rgba(36,26,40,0.88) 72%, #241a28 100%)',
             }}
           />
         </div>
 
         <div className="relative z-10 mx-auto max-w-4xl px-5 pt-4 sm:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e8a764]/24 pb-5">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#f4ecdc]/18 pb-5">
             <h2
               id="leadership-heading-flow"
               className="font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-[#f4ecdc] sm:text-4xl"
@@ -127,7 +130,7 @@ export function LeadershipTerrace({
                     : 'border-transparent text-[#d9c4b0]'
                 }`}
               >
-                {ui.leadership.rolesTab[lang]} ({roles.length})
+                {ui.leadership.rolesTab[lang]}
               </button>
               <button
                 type="button"
@@ -138,36 +141,44 @@ export function LeadershipTerrace({
                     : 'border-transparent text-[#d9c4b0]'
                 }`}
               >
-                {ui.leadership.awardsTab[lang]} ({awards.length})
+                {ui.leadership.awardsTab[lang]}
               </button>
             </div>
           </div>
 
-          <div className="paper-dusk-folio mt-6 p-6 sm:p-8">
+          <div className="mt-7">
             {activeRole ? (
               <div>
-                <div className="tabular-nums flex flex-wrap items-baseline justify-between gap-2 text-xs font-semibold text-[#d9c4b0]">
-                  <span>
-                    0{safeIdx + 1} / 0{totalCount} · {activeRole.period[lang]}
-                  </span>
-                  {activeRole.badge && (
-                    <span className="italic text-[#f0b36a]">{activeRole.badge[lang]}</span>
-                  )}
-                </div>
-                <h3 className="font-display mt-3 text-2xl font-bold text-[#fff7e8]">
+                <h3 className="font-display text-2xl font-bold leading-tight text-[#fff7e8] sm:text-3xl">
                   {activeRole.title[lang]}
                 </h3>
-                <p className="mt-1 text-sm font-semibold text-[#f0b36a]">
-                  {typeof activeRole.org === 'string' ? activeRole.org : activeRole.org[lang]}
+                <p className="tabular-nums mt-2 text-sm font-semibold text-[#f0b36a]">
+                  <span>
+                    {typeof activeRole.org === 'string' ? activeRole.org : activeRole.org[lang]}
+                  </span>
+                  <span aria-hidden className="mx-2 text-[#f4ecdc]/35">
+                    ·
+                  </span>
+                  <span className="text-[#d9c4b0]">{activeRole.period[lang]}</span>
+                  {activeRole.badge && (
+                    <>
+                      <span aria-hidden className="mx-2 text-[#f4ecdc]/35">
+                        ·
+                      </span>
+                      <span className="whitespace-nowrap italic text-[#f0b36a]">
+                        {activeRole.badge[lang]}
+                      </span>
+                    </>
+                  )}
                 </p>
-                <p className="mt-3.5 text-[15.5px] leading-[1.68] text-[#e2d7d1]">
+                <p className="mt-4 max-w-[58ch] text-[15.5px] leading-[1.7] text-[#e6dcd6]">
                   {activeRole.summary[lang]}
                 </p>
                 {activeRole.projectId && (
                   <button
                     type="button"
                     onClick={() => onOpenProject(activeRole.projectId!)}
-                    className="mt-5 inline-flex min-h-11 items-center gap-2 border-b border-[#f0b36a] pb-0.5 text-sm font-bold text-[#f0b36a]"
+                    className="mt-5 inline-flex min-h-11 items-center gap-2 border-b-2 border-[#f0b36a] pb-0.5 text-sm font-bold text-[#f0b36a]"
                   >
                     <span>{ui.projects.related[lang]}</span>
                     <ArrowRightIcon className="size-3.5" />
@@ -175,47 +186,68 @@ export function LeadershipTerrace({
                 )}
               </div>
             ) : (
-              <div>
-                <p className="tabular-nums text-xs font-semibold text-[#f0b36a]">
-                  0{totalCount} / 0{totalCount} · {ui.leadership.awardsTab[lang]}
-                </p>
-                <div className="mt-4 divide-y divide-[#e8a764]/20">
-                  {awards.map((award, idx) => (
-                    <div key={`${award.year}-${idx}`} className="grid grid-cols-12 gap-3 py-3.5">
-                      <span className="font-display tabular-nums col-span-3 text-lg font-bold text-[#f0b36a]">
-                        {award.year}
-                      </span>
-                      <div className="col-span-9">
-                        <h3 className="font-display text-base font-bold text-[#fff7e8]">
-                          {award.title[lang]}
-                        </h3>
-                        <p className="mt-0.5 text-xs text-[#d6c9c2]">{award.detail[lang]}</p>
-                      </div>
+              <div className="divide-y divide-[#f4ecdc]/14">
+                {awards.map((award, idx) => (
+                  <div key={`${award.year}-${idx}`} className="grid grid-cols-12 gap-3 py-4">
+                    <span className="font-display tabular-nums col-span-3 text-lg font-bold text-[#f0b36a]">
+                      {award.year}
+                    </span>
+                    <div className="col-span-9">
+                      <h3 className="font-display text-base font-bold text-[#fff7e8]">
+                        {award.title[lang]}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-[#d6c9c2]">{award.detail[lang]}</p>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
             )}
 
-            <div className="mt-6 flex items-center justify-between border-t border-[#e8a764]/18 pt-4">
-              <button
-                type="button"
-                onClick={() => handleSelect(safeIdx - 1)}
-                aria-label={ui.projects.prev[lang]}
-                className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-[#f4ecdc]"
-              >
-                <ArrowLeftIcon className="size-3.5" />
-                <span>{ui.projects.prev[lang]}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelect(safeIdx + 1)}
-                aria-label={ui.projects.next[lang]}
-                className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-[#f0b36a]"
-              >
-                <span>{ui.projects.next[lang]}</span>
-                <ArrowRightIcon className="size-3.5" />
-              </button>
+            <div className="mt-8 flex items-center justify-between border-t border-[#f4ecdc]/14 pt-4">
+              <div className="flex items-center gap-2">
+                {Array.from({ length: totalCount }).map((_, idx) => {
+                  const active = idx === safeIdx;
+                  return (
+                    <button
+                      key={`flow-dusk-${idx}`}
+                      type="button"
+                      onClick={() => handleSelect(idx)}
+                      aria-label={
+                        idx < roles.length
+                          ? roles[idx]!.title[lang]
+                          : ui.leadership.awardsTab[lang]
+                      }
+                      aria-current={active ? 'step' : undefined}
+                      className="inline-flex min-h-9 items-center py-2"
+                    >
+                      <span
+                        className={`block h-[2px] transition-all duration-300 ${
+                          active ? 'w-8 bg-[#f0b36a]' : 'w-4 bg-[#f4ecdc]/28'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => handleSelect(safeIdx - 1)}
+                  aria-label={ui.projects.prev[lang]}
+                  className="inline-flex min-h-10 min-w-10 items-center justify-center text-[#d9c4b0] hover:text-[#f0b36a]"
+                >
+                  <ArrowLeftIcon className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelect(safeIdx + 1)}
+                  aria-label={ui.projects.next[lang]}
+                  className="inline-flex min-h-10 min-w-10 items-center justify-center text-[#d9c4b0] hover:text-[#f0b36a]"
+                >
+                  <ArrowRightIcon className="size-4" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -223,7 +255,7 @@ export function LeadershipTerrace({
     );
   }
 
-  // CONTINUOUS 100SVH DESKTOP CINEMA STAGE (z-30: emerges out of Valley's Day-to-Dusk Sky Morph!)
+  // CONTINUOUS 100SVH DESKTOP CINEMA STAGE (z-30: emerges cleanly out of Valley's Day-to-Dusk Sky Morph)
   const isHonorsActive = safeIdx === roles.length;
 
   return (
@@ -235,10 +267,10 @@ export function LeadershipTerrace({
         visible ? 'visible' : 'invisible'
       } ${interactive ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
-      {/* Solid twilight plum backdrop settling seamlessly over Valley's dusk morph wash */}
+      {/* Unified twilight plum sky settling seamlessly over Valley's dusk morph wash */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-b from-[#284246] via-[#413542] to-[#261c29]"
+        className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-b from-[#1e1726] via-[#34263b] to-[#241a28]"
         style={{
           opacity: 'var(--dusk-enter, 0)',
           willChange: 'opacity',
@@ -247,10 +279,10 @@ export function LeadershipTerrace({
         <div className="paper-grain absolute inset-0 opacity-24 mix-blend-multiply" />
       </div>
 
-      {/* TOP CANOPY PLANE: Compact Carved Veranda Eaves + Garland + 5 Swinging Washi Lanterns strictly above heading! */}
+      {/* TOP CANOPY PLANE: Carved Twilight Eaves + Flanking Pleated Washi Lanterns (zero text overlap) */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-[52px] z-30 h-[145px] overflow-visible"
+        className="pointer-events-none absolute inset-x-0 top-[52px] z-30 h-[155px] overflow-visible"
         style={{
           transform:
             'translate3d(0, calc((1 - var(--dusk-enter, 0)) * -120% - var(--dusk-exit, 0) * 120%), 0)',
@@ -264,20 +296,10 @@ export function LeadershipTerrace({
           height={390}
           priority
           unoptimized
-          className="paper-shadow-wing absolute inset-x-0 top-0 z-20 h-[78px] w-full select-none object-cover object-top xl:h-[90px]"
+          className="paper-shadow-wing absolute inset-x-0 top-0 z-20 h-[76px] w-full select-none object-cover object-top xl:h-[86px]"
         />
 
-        {/* Delicate gold-ink catenary lantern garland suspended neatly beneath the eaves */}
-        <svg
-          viewBox="0 0 1440 140"
-          preserveAspectRatio="none"
-          className="absolute inset-0 z-10 h-full w-full fill-none stroke-[#e8a764]/50"
-          strokeWidth="1.5"
-        >
-          <path d="M100 58 Q720 102 1340 58" />
-        </svg>
-
-        {/* Five pleated washi paper lanterns swinging dynamically as velocity pendulums! */}
+        {/* Four generous hand-cut pleated washi paper lanterns flanking the open twilight sky */}
         {DUSK_LANTERNS.map((lantern, idx) => (
           <div
             key={idx}
@@ -303,22 +325,22 @@ export function LeadershipTerrace({
         ))}
       </div>
 
-      {/* LOWER HORIZON DEPTH PLANES: Coral Sunset Disc + Uncropped Terracotta Peaks + Plum Pines */}
+      {/* LOWER HORIZON DEPTH PLANES: Low Sinking Sunset Disc + Terracotta Peaks + Deep Plum Pines */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[56vh] overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[36vh] overflow-hidden"
         style={{
-          transform:
-            'translate3d(0, calc((1 - var(--dusk-enter, 0)) * 52vh), 0)',
+          transform: 'translate3d(0, calc((1 - var(--dusk-enter, 0)) * 42vh), 0)',
           opacity: 'calc(var(--dusk-enter, 0) * (1 - var(--dusk-exit, 0) * 0.45))',
           willChange: 'transform, opacity',
         }}
       >
+        {/* Sinking sunset paper disc nestled low behind the terracotta mountain crest */}
         <div
-          className="paper-sky-cutout absolute left-1/2 top-[6%] z-0 size-32 rounded-full border-2 border-[#8e462c] bg-[#e59256] xl:size-36"
+          className="paper-sky-cutout absolute left-1/2 top-[24%] z-0 size-28 rounded-full border-2 border-[#8e462c] bg-[#e59256] xl:size-32"
           style={{
             transform:
-              'translate3d(calc(-50% + var(--dusk-scroll, 0) * -4vw), calc(var(--dusk-scroll, 0) * 58px), 0)',
+              'translate3d(calc(-50% + var(--dusk-scroll, 0) * -4vw), calc(var(--dusk-scroll, 0) * 44px), 0)',
             willChange: 'transform',
           }}
         />
@@ -329,10 +351,9 @@ export function LeadershipTerrace({
           width={1344}
           height={360}
           unoptimized
-          className="paper-plane-shadow absolute bottom-0 left-1/2 z-10 h-[68%] w-[114%] max-w-none select-none object-cover object-top"
+          className="paper-plane-shadow absolute bottom-0 left-1/2 z-10 h-[78%] w-[114%] max-w-none select-none object-cover object-top"
           style={{
-            transform:
-              'translate3d(calc(-50% + var(--dusk-scroll, 0) * -5vw), 0, 0)',
+            transform: 'translate3d(calc(-50% + var(--dusk-scroll, 0) * -5vw), 0, 0)',
             willChange: 'transform',
           }}
         />
@@ -343,95 +364,77 @@ export function LeadershipTerrace({
           width={1344}
           height={320}
           unoptimized
-          className="paper-shadow-near absolute -bottom-1 left-1/2 z-20 h-[52%] w-[114%] max-w-none select-none object-cover object-top"
+          className="paper-shadow-near absolute -bottom-1 left-1/2 z-20 h-[60%] w-[114%] max-w-none select-none object-cover object-top"
           style={{
-            transform:
-              'translate3d(calc(-50% + var(--dusk-scroll, 0) * 6vw), 0, 0)',
+            transform: 'translate3d(calc(-50% + var(--dusk-scroll, 0) * 6vw), 0, 0)',
             willChange: 'transform',
           }}
         />
 
         <div
-          className="absolute inset-x-0 bottom-0 z-30 h-20"
+          className="absolute inset-x-0 bottom-0 z-30 h-24"
           style={{
             background:
-              'linear-gradient(180deg, rgba(38,28,41,0) 0%, rgba(38,28,41,0.88) 72%, #261c29 100%)',
+              'linear-gradient(180deg, rgba(36,26,40,0) 0%, rgba(36,26,40,0.88) 72%, #241a28 100%)',
           }}
         />
       </div>
 
-      {/* PAVILION HEADER BAR (positioned cleanly BELOW the lowest swinging lantern on both 1280x800 and 1440x900!) */}
+      {/* PAVILION HEADER BAR — whisper-clean title + simple Leadership / Recognition switch */}
       <div
-        className="relative z-20 mx-auto w-full max-w-[1060px] px-10 pt-[196px] xl:pt-[206px]"
+        className="relative z-20 mx-auto w-full max-w-[920px] px-8 pt-[140px] xl:max-w-[1000px] xl:pt-[152px]"
         style={{
           opacity: 'calc(var(--dusk-enter, 0) * (1 - var(--dusk-exit, 0)))',
-          transform: 'translate3d(0, calc((1 - var(--dusk-enter, 0)) * 28px), 0)',
+          transform: 'translate3d(0, calc((1 - var(--dusk-enter, 0)) * 26px), 0)',
           willChange: 'transform, opacity',
         }}
       >
-        <div className="flex items-end justify-between gap-6 border-b border-[#e8a764]/28 pb-3">
-          <div className="flex items-baseline gap-4">
-            <h2
-              id="leadership-heading"
-              className="font-display text-[clamp(1.65rem,2.75vw,2.45rem)] font-bold leading-none tracking-[-0.025em] text-[#fff7e8]"
-            >
-              {journey.leadership.heading[lang]}
-            </h2>
-            <span className="tabular-nums text-xs font-semibold tracking-[0.06em] text-[#f0b36a]">
-              0{safeIdx + 1} / 0{totalCount}
-            </span>
-          </div>
+        <div className="flex items-end justify-between gap-6 border-b border-[#f4ecdc]/18 pb-3.5">
+          <h2
+            id="leadership-heading"
+            className="font-display text-[clamp(1.65rem,2.75vw,2.45rem)] font-bold leading-none tracking-[-0.025em] text-[#fff7e8]"
+          >
+            {journey.leadership.heading[lang]}
+          </h2>
 
           <div className="flex items-center gap-6">
             <button
               type="button"
               tabIndex={interactive ? 0 : -1}
               onClick={() => handleSelect(0)}
-              className={`relative inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold transition-colors ${
-                !isHonorsActive
-                  ? 'text-[#f0b36a]'
-                  : 'text-[#d9c4b0] hover:text-[#fff7e8]'
+              className={`relative inline-flex min-h-9 items-center text-sm font-semibold transition-colors ${
+                !isHonorsActive ? 'text-[#f0b36a]' : 'text-[#d9c4b0] hover:text-[#fff7e8]'
               }`}
             >
               <span>{ui.leadership.rolesTab[lang]}</span>
-              <span className="tabular-nums text-xs opacity-75">({roles.length})</span>
               {!isHonorsActive && (
-                <span
-                  aria-hidden
-                  className="absolute inset-x-0 bottom-0 h-[2px] bg-[#f0b36a]"
-                />
+                <span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] bg-[#f0b36a]" />
               )}
             </button>
             <button
               type="button"
               tabIndex={interactive ? 0 : -1}
               onClick={() => handleSelect(roles.length)}
-              className={`relative inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold transition-colors ${
-                isHonorsActive
-                  ? 'text-[#f0b36a]'
-                  : 'text-[#d9c4b0] hover:text-[#fff7e8]'
+              className={`relative inline-flex min-h-9 items-center text-sm font-semibold transition-colors ${
+                isHonorsActive ? 'text-[#f0b36a]' : 'text-[#d9c4b0] hover:text-[#fff7e8]'
               }`}
             >
               <span>{ui.leadership.awardsTab[lang]}</span>
-              <span className="tabular-nums text-xs opacity-75">({awards.length})</span>
               {isHonorsActive && (
-                <span
-                  aria-hidden
-                  className="absolute inset-x-0 bottom-0 h-[2px] bg-[#f0b36a]"
-                />
+                <span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] bg-[#f0b36a]" />
               )}
             </button>
           </div>
         </div>
       </div>
 
-      {/* CENTER STAGE: Gliding Kamishibai Twilight Playbills (items-center for crisp tailored playbill heights!) */}
+      {/* CENTER STAGE: Borderless Open-Sky Twilight Folios gliding smoothly above the terracotta ridge */}
       <div
-        className="relative z-20 flex flex-1 items-center overflow-hidden"
+        className="relative z-20 flex flex-1 items-center overflow-hidden pb-20 xl:pb-24"
         style={{
           opacity: 'calc(var(--dusk-enter, 0) * (1 - var(--dusk-exit, 0)))',
           transform:
-            'translate3d(0, calc((1 - var(--dusk-enter, 0)) * 42px + var(--dusk-exit, 0) * -18px), 0)',
+            'translate3d(0, calc((1 - var(--dusk-enter, 0)) * 36px + var(--dusk-exit, 0) * -18px), 0)',
           willChange: 'transform, opacity',
         }}
       >
@@ -439,8 +442,8 @@ export function LeadershipTerrace({
           className="relative flex w-full items-center"
           style={
             {
-              '--folio-w': 'min(740px, 62vw)',
-              '--folio-gap': 'min(48px, 3.6vw)',
+              '--folio-w': 'min(840px, 68vw)',
+              '--folio-gap': 'min(96px, 7vw)',
               '--folio-stride': 'calc(var(--folio-w) + var(--folio-gap))',
             } as React.CSSProperties
           }
@@ -455,7 +458,7 @@ export function LeadershipTerrace({
               willChange: 'transform',
             }}
           >
-            {/* Playbills 01–04: Leadership Roles */}
+            {/* Open-Sky Leadership Folios (Zero boxed SaaS card, zero eyebrow, zero numbered prefixes) */}
             {roles.map((role, idx) => {
               const isCentered = idx === safeIdx;
               const dist = Math.abs(idx - safeIdx);
@@ -465,47 +468,44 @@ export function LeadershipTerrace({
                 <article
                   key={`${orgText}-${idx}`}
                   onClick={() => !isCentered && handleSelect(idx)}
-                  className={`paper-dusk-folio shrink-0 p-7 transition-[transform,opacity] duration-300 ease-out xl:p-9 ${
+                  className={`shrink-0 transition-[transform,opacity] duration-300 ease-out ${
                     isCentered ? 'cursor-default' : 'cursor-pointer'
                   }`}
                   style={{
                     width: 'var(--folio-w)',
-                    transform: isCentered
-                      ? 'scale(1)'
-                      : dist === 1
-                        ? 'scale(0.88)'
-                        : 'scale(0.78)',
-                    opacity: isCentered ? 1 : dist === 1 ? 0.36 : 0.14,
+                    transform: isCentered ? 'scale(1)' : 'scale(0.92)',
+                    opacity: isCentered ? 1 : dist === 1 ? 0.22 : 0.06,
                   }}
                 >
-                  <div className="tabular-nums flex flex-wrap items-baseline justify-between gap-3 border-b border-[#e8a764]/22 pb-3 text-xs font-semibold tracking-[0.04em] text-[#d9c4b0]">
-                    <span>
-                      <span className="text-[#f0b36a]">0{idx + 1}</span>
-                      <span aria-hidden className="mx-2 opacity-50">
-                        ·
-                      </span>
-                      <span>{role.period[lang]}</span>
-                    </span>
-
-                    <div className="flex items-center gap-3">
-                      {role.badge && (
-                        <span className="italic text-[#f0b36a]">{role.badge[lang]}</span>
-                      )}
-                      {role.current && (
-                        <span className="text-[#c8dfcf]">{ui.projects.now[lang]}</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <h3 className="font-display mt-5 text-[clamp(1.65rem,2.6vw,2.35rem)] font-bold leading-[1.12] tracking-[-0.02em] text-[#fff7e8]">
+                  <h3 className="font-display max-w-[18ch] text-[clamp(2rem,3.4vw,3.15rem)] font-bold leading-[1.06] tracking-[-0.025em] text-[#fff7e8]">
                     {role.title[lang]}
                   </h3>
 
-                  <p className="mt-2 text-sm font-semibold tracking-[0.02em] text-[#f0b36a] xl:text-base">
-                    {orgText}
+                  <p className="tabular-nums mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-semibold xl:text-base">
+                    <span className="text-[#f0b36a]">{orgText}</span>
+                    <span aria-hidden className="text-[#f4ecdc]/35">
+                      ·
+                    </span>
+                    <span className="text-[#d9c4b0]">{role.period[lang]}</span>
+                    {role.badge && (
+                      <>
+                        <span aria-hidden className="text-[#f4ecdc]/35">
+                          ·
+                        </span>
+                        <span className="italic text-[#f0b36a]">{role.badge[lang]}</span>
+                      </>
+                    )}
+                    {role.current && (
+                      <>
+                        <span aria-hidden className="text-[#f4ecdc]/35">
+                          ·
+                        </span>
+                        <span className="text-[#c8dfcf]">{ui.projects.now[lang]}</span>
+                      </>
+                    )}
                   </p>
 
-                  <p className="mt-4 max-w-[58ch] text-[15.5px] leading-[1.7] text-[#e8ded8] xl:text-[16.5px]">
+                  <p className="mt-5 max-w-[54ch] text-[16px] leading-[1.72] text-[#ece3de] xl:text-[17.5px]">
                     {role.summary[lang]}
                   </p>
 
@@ -526,49 +526,36 @@ export function LeadershipTerrace({
               );
             })}
 
-            {/* Playbill 05: Archival Recognition & Honors Folio */}
+            {/* Borderless Open-Sky Recognition Ledger (zero boxed container, zero duplicate heading) */}
             <article
               onClick={() => !isHonorsActive && handleSelect(roles.length)}
-              className={`paper-dusk-folio shrink-0 p-7 transition-[transform,opacity] duration-300 ease-out xl:p-8 ${
+              className={`shrink-0 transition-[transform,opacity] duration-300 ease-out ${
                 isHonorsActive ? 'cursor-default' : 'cursor-pointer'
               }`}
               style={{
                 width: 'var(--folio-w)',
-                transform: isHonorsActive
-                  ? 'scale(1)'
-                  : Math.abs(roles.length - safeIdx) === 1
-                    ? 'scale(0.88)'
-                    : 'scale(0.78)',
+                transform: isHonorsActive ? 'scale(1)' : 'scale(0.92)',
                 opacity: isHonorsActive
                   ? 1
                   : Math.abs(roles.length - safeIdx) === 1
-                    ? 0.36
-                    : 0.14,
+                    ? 0.22
+                    : 0.06,
               }}
             >
-              <div className="flex items-baseline justify-between border-b border-[#e8a764]/22 pb-3">
-                <h3 className="font-display text-xl font-bold text-[#fff7e8] xl:text-2xl">
-                  {ui.leadership.awardsTab[lang]}
-                </h3>
-                <span className="tabular-nums text-xs font-semibold text-[#f0b36a]">
-                  0{totalCount} / 0{totalCount}
-                </span>
-              </div>
-
-              <div className="mt-2 divide-y divide-[#e8a764]/18">
+              <div className="divide-y divide-[#f4ecdc]/16 border-y border-[#f4ecdc]/16">
                 {awards.map((award, idx) => (
                   <div
                     key={`${award.year}-${idx}`}
-                    className="grid grid-cols-12 items-baseline gap-4 py-3 xl:py-3.5"
+                    className="grid grid-cols-12 items-baseline gap-4 py-3.5 xl:py-4"
                   >
                     <span className="font-display tabular-nums col-span-2 text-lg font-bold text-[#f0b36a] xl:text-xl">
                       {award.year}
                     </span>
                     <div className="col-span-10">
-                      <h4 className="font-display text-base font-bold leading-snug text-[#fff7e8] xl:text-lg">
+                      <h4 className="font-display text-lg font-bold leading-snug text-[#fff7e8] xl:text-xl">
                         {award.title[lang]}
                       </h4>
-                      <p className="mt-0.5 text-xs leading-relaxed text-[#d6c9c2] xl:text-sm">
+                      <p className="mt-0.5 text-xs leading-relaxed text-[#dfd3cc] xl:text-sm">
                         {award.detail[lang]}
                       </p>
                     </div>
@@ -580,23 +567,25 @@ export function LeadershipTerrace({
         </div>
       </div>
 
-      {/* BOTTOM DUSK PAVILION PLAYBILL RAIL */}
+      {/* BOTTOM DUSK VERANDA RAIL: Quiet Hairline Notches + Borderless Stepper Arrows */}
       <div
-        className="relative z-20 mx-auto w-full max-w-[1160px] px-12 pb-6 xl:pb-8"
+        className="relative z-20 mx-auto w-full max-w-[920px] px-8 pb-6 xl:max-w-[1000px] xl:pb-8"
         style={{
           opacity: 'calc(var(--dusk-enter, 0) * (1 - var(--dusk-exit, 0)))',
           willChange: 'opacity',
         }}
       >
-        <div className="flex items-center justify-between gap-6 border-t border-[#e8a764]/20 pt-3.5">
+        <div className="flex items-center justify-between gap-6 border-t border-[#f4ecdc]/16 pt-3">
           <div className="flex items-center gap-2">
             {Array.from({ length: totalCount }).map((_, idx) => {
               const active = idx === safeIdx;
               const label =
                 idx < roles.length
-                  ? typeof roles[idx]!.org === 'string'
-                    ? roles[idx]!.org
-                    : roles[idx]!.org[lang]
+                  ? `${roles[idx]!.title[lang]} — ${
+                      typeof roles[idx]!.org === 'string'
+                        ? roles[idx]!.org
+                        : roles[idx]!.org[lang]
+                    }`
                   : ui.leadership.awardsTab[lang];
               return (
                 <button
@@ -604,40 +593,41 @@ export function LeadershipTerrace({
                   type="button"
                   tabIndex={interactive ? 0 : -1}
                   onClick={() => handleSelect(idx)}
+                  aria-label={label}
                   aria-current={active ? 'step' : undefined}
-                  className={`inline-flex min-h-9 items-center gap-2 px-2.5 text-xs font-semibold transition-colors ${
-                    active
-                      ? 'border-b-2 border-[#f0b36a] text-[#fff7e8]'
-                      : 'text-[#d9c4b0]/75 hover:text-[#fff7e8]'
-                  }`}
+                  title={label}
+                  className="group inline-flex min-h-9 items-center py-2"
                 >
-                  <span className="tabular-nums">0{idx + 1}</span>
-                  {active && (
-                    <span className="max-w-[220px] truncate text-[#f0b36a]">{label}</span>
-                  )}
+                  <span
+                    className={`block h-[2px] transition-all duration-300 ${
+                      active
+                        ? 'w-9 bg-[#f0b36a]'
+                        : 'w-4 bg-[#f4ecdc]/28 group-hover:w-6 group-hover:bg-[#f4ecdc]/65'
+                    }`}
+                  />
                 </button>
               );
             })}
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               tabIndex={interactive ? 0 : -1}
               onClick={() => handleSelect(safeIdx - 1)}
               aria-label={ui.projects.prev[lang]}
-              className="inline-flex min-h-9 min-w-9 items-center justify-center border border-[#e8a764]/28 text-[#f4ecdc] transition-colors hover:border-[#f0b36a] hover:text-[#f0b36a]"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center text-[#d9c4b0] transition-colors hover:text-[#f0b36a]"
             >
-              <ArrowLeftIcon className="size-3.5" />
+              <ArrowLeftIcon className="size-4" />
             </button>
             <button
               type="button"
               tabIndex={interactive ? 0 : -1}
               onClick={() => handleSelect(safeIdx + 1)}
               aria-label={ui.projects.next[lang]}
-              className="inline-flex min-h-9 min-w-9 items-center justify-center border border-[#e8a764]/28 text-[#f4ecdc] transition-colors hover:border-[#f0b36a] hover:text-[#f0b36a]"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center text-[#d9c4b0] transition-colors hover:text-[#f0b36a]"
             >
-              <ArrowRightIcon className="size-3.5" />
+              <ArrowRightIcon className="size-4" />
             </button>
           </div>
         </div>

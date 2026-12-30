@@ -74,7 +74,10 @@ describe('worldTimeline continuous causal transitions', () => {
     expect(evaluateWorldTimeline(ABOUT_REST_PROGRESS).aboutDrop).toBe(0);
 
     expect(chapterForProgress(ACT_JUMP_PROGRESS.experience)).toBe('experience');
-    expect(evaluateWorldTimeline(ACT_JUMP_PROGRESS.experience).valleyReveal).toBe(1);
+    const expState = evaluateWorldTimeline(ACT_JUMP_PROGRESS.experience);
+    expect(expState.valleyReveal).toBe(1);
+    expect(expState.aboutVisible).toBe(false);
+    expect(expState.plinthCopyEnter).toBe(1);
 
     expect(chapterForProgress(ACT_JUMP_PROGRESS.leadership)).toBe('leadership');
     expect(evaluateWorldTimeline(ACT_JUMP_PROGRESS.leadership).duskEnter).toBe(1);

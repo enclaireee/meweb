@@ -57,6 +57,7 @@ export interface WorldTimelineState {
   aboutEnter: number;
   aboutCopyFade: number;
   aboutDrop: number;
+  aboutOpacity: number;
 
   // Act 3B: 6-Plane Sunlit Canyon Traverse (Experience)
   valleyVisible: boolean;
@@ -82,6 +83,7 @@ export interface WorldTimelineState {
   // Act 6: Starlit Night Observatory & Moonrise Finale (Contact)
   nightVisible: boolean;
   nightReveal: number;
+  nightCopyReveal: number;
 }
 
 /**
@@ -107,9 +109,9 @@ export function evaluateWorldTimeline(rawP: number): WorldTimelineState {
   // Act 1: Hero Overlook -> Portal Zoom-Through into Work
   const heroZoom = smoothstep(rangeProgress(p, 0.0, 0.135));
   const heroTitleFade = smoothstep(rangeProgress(p, 0.01, 0.056));
-  const heroMountainsClear = smoothstep(rangeProgress(p, 0.014, 0.086));
+  const heroMountainsClear = smoothstep(rangeProgress(p, 0.018, 0.098));
   const heroPortalOpen = smoothstep(rangeProgress(p, 0.02, 0.138));
-  const heroOpacity = 1 - smoothstep(rangeProgress(p, 0.11, 0.145));
+  const heroOpacity = 1 - smoothstep(rangeProgress(p, 0.115, 0.146));
   const heroVisible = p < 0.15;
 
   // Act 2: Hollow Exhibition Chamber (Work Kamishibai)
@@ -118,16 +120,17 @@ export function evaluateWorldTimeline(rawP: number): WorldTimelineState {
   const workExit = smoothstep(rangeProgress(p, 0.375, 0.436));
   const workVisible = p > 0.052 && p < 0.442;
 
-  // Act 3A: Deckled Archival Cotton Folio (About)
+  // Act 3A: Deckled Archival Cotton Folio (About) — drops into plinth then hands off seamlessly to Valley
   const aboutEnter = easeOutCubic(rangeProgress(p, 0.375, 0.438));
-  const aboutCopyFade = smoothstep(rangeProgress(p, 0.495, 0.532));
-  const aboutDrop = smoothstep(rangeProgress(p, 0.495, 0.558));
-  const aboutVisible = p > 0.372 && p < 0.562;
+  const aboutCopyFade = smoothstep(rangeProgress(p, 0.495, 0.528));
+  const aboutDrop = smoothstep(rangeProgress(p, 0.495, 0.548));
+  const aboutOpacity = 1 - smoothstep(rangeProgress(p, 0.544, 0.556));
+  const aboutVisible = p > 0.372 && p < 0.558;
 
   // Act 3B: 6-Plane Sunlit Canyon Dolly -> Live Day-to-Dusk Morph
-  const valleyReveal = easeOutCubic(rangeProgress(p, 0.495, 0.558));
+  const valleyReveal = easeOutCubic(rangeProgress(p, 0.495, 0.554));
   const valleyPan = rangeProgress(p, 0.558, 0.715);
-  const plinthCopyEnter = smoothstep(rangeProgress(p, 0.53, 0.558));
+  const plinthCopyEnter = smoothstep(rangeProgress(p, 0.542, 0.560));
   const duskMorph = smoothstep(rangeProgress(p, 0.715, 0.785));
   const valleyVisible = p > 0.492 && p < 0.788;
 
@@ -152,6 +155,7 @@ export function evaluateWorldTimeline(rawP: number): WorldTimelineState {
 
   // Act 6: Starlit Night Observatory & Moonrise Finale
   const nightReveal = easeOutCubic(rangeProgress(p, 0.953, 0.994));
+  const nightCopyReveal = smoothstep(rangeProgress(p, 0.972, 0.994));
   const nightVisible = p > 0.95;
 
   return {
@@ -171,6 +175,7 @@ export function evaluateWorldTimeline(rawP: number): WorldTimelineState {
     aboutEnter,
     aboutCopyFade,
     aboutDrop,
+    aboutOpacity,
     valleyVisible,
     valleyReveal,
     valleyPan,
@@ -188,6 +193,7 @@ export function evaluateWorldTimeline(rawP: number): WorldTimelineState {
     shojiSplit,
     nightVisible,
     nightReveal,
+    nightCopyReveal,
   };
 }
 

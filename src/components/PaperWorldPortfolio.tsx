@@ -230,6 +230,7 @@ export function PaperWorldPortfolio({
       s.setProperty('--about-enter', st.aboutEnter.toFixed(4));
       s.setProperty('--about-fade', st.aboutCopyFade.toFixed(4));
       s.setProperty('--about-drop', st.aboutDrop.toFixed(4));
+      s.setProperty('--about-op', st.aboutOpacity.toFixed(4));
 
       s.setProperty('--valley-reveal', st.valleyReveal.toFixed(4));
       s.setProperty('--valley-pan', st.valleyPan.toFixed(4));
@@ -249,6 +250,7 @@ export function PaperWorldPortfolio({
       s.setProperty('--shoji-split', st.shojiSplit.toFixed(4));
 
       s.setProperty('--night-reveal', st.nightReveal.toFixed(4));
+      s.setProperty('--night-copy', st.nightCopyReveal.toFixed(4));
 
       // Discrete semantic updates (only fire when crossing thresholds!)
       const nextScrolled = currScrollY > 28;

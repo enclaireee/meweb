@@ -6,13 +6,14 @@ import { journey, profile, ui, type Lang } from '@/content';
 import { ArrowUpIcon, CopyIcon, ExternalIcon } from './Icons';
 
 const PAPER_STARS = [
-  { left: '19%', top: '16%', size: 11, lift: 28 },
-  { left: '32%', top: '24%', size: 8, lift: 18 },
-  { left: '47%', top: '13%', size: 12, lift: 32 },
-  { left: '61%', top: '21%', size: 9, lift: 22 },
-  { left: '72%', top: '12%', size: 10, lift: 26 },
-  { left: '26%', top: '34%', size: 7, lift: 15 },
-  { left: '78%', top: '29%', size: 8, lift: 20 },
+  { left: '19%', top: '16%', size: 5, lift: 28 },
+  { left: '32%', top: '24%', size: 3.5, lift: 18 },
+  { left: '47%', top: '13%', size: 5.5, lift: 32 },
+  { left: '61%', top: '21%', size: 4, lift: 22 },
+  { left: '72%', top: '12%', size: 4.5, lift: 26 },
+  { left: '26%', top: '34%', size: 3, lift: 15 },
+  { left: '78%', top: '29%', size: 3.5, lift: 20 },
+  { left: '40%', top: '19%', size: 3, lift: 16 },
 ] as const;
 
 /**
@@ -69,13 +70,13 @@ export function NightOutpostContact({
             {PAPER_STARS.slice(0, 5).map((st, idx) => (
               <svg
                 key={idx}
-                viewBox="0 0 16 16"
+                viewBox="0 0 8 8"
                 width={st.size}
                 height={st.size}
                 className="absolute fill-[#a68652]"
                 style={{ left: st.left, top: st.top }}
               >
-                <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" />
+                <circle cx="4" cy="4" r="3.4" />
               </svg>
             ))}
           </div>
@@ -212,24 +213,24 @@ export function NightOutpostContact({
         className="paper-grain pointer-events-none absolute inset-0 opacity-22 mix-blend-multiply"
       />
 
-      {/* Plane 1: 3-Depth Hand-Cut Bronze 4-Point Paper Stars */}
+      {/* Plane 1: 3-Depth Hand-Punched Circular Brass Paper Pinholes */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-10">
         {PAPER_STARS.map((st, idx) => (
           <svg
             key={idx}
-            viewBox="0 0 16 16"
+            viewBox="0 0 8 8"
             width={st.size}
             height={st.size}
             className="absolute fill-[#d4b072]"
             style={{
               left: st.left,
               top: st.top,
-              opacity: 'calc(0.25 + var(--night-reveal, 0) * 0.75)',
+              opacity: 'calc(0.28 + var(--night-reveal, 0) * 0.72)',
               transform: `translate3d(calc(var(--ptr-x, 0) * ${-4 - idx}px), calc((1 - var(--night-reveal, 0)) * ${st.lift}px), 0)`,
               willChange: 'transform, opacity',
             }}
           >
-            <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" />
+            <circle cx="4" cy="4" r="3.4" />
           </svg>
         ))}
       </div>
@@ -324,14 +325,14 @@ export function NightOutpostContact({
         />
       </div>
 
-      {/* CENTER OBSERVATORY CONTACT LETTER (generous starlit margins inside pine clearing!) */}
+      {/* CENTER OBSERVATORY CONTACT LETTER (emerges cleanly once Shoji cotton tear opens wide) */}
       <div className="relative z-30 flex flex-1 flex-col justify-center">
         <div
           className="mx-auto w-full max-w-[780px] px-8 pt-14 xl:max-w-[840px]"
           style={{
-            opacity: 'var(--night-reveal, 0)',
+            opacity: 'var(--night-copy, 0)',
             transform:
-              'translate3d(0, calc((1 - var(--night-reveal, 0)) * 28px), 0) scale(calc(0.95 + var(--night-reveal, 0) * 0.05))',
+              'translate3d(0, calc((1 - var(--night-copy, 0)) * 22px), 0) scale(calc(0.97 + var(--night-copy, 0) * 0.03))',
             willChange: 'transform, opacity',
           }}
         >
@@ -368,11 +369,11 @@ export function NightOutpostContact({
         </div>
       </div>
 
-      {/* BALANCED BOTTOM OBSERVATORY COLOPHON (zero corner-pill collision, clear of side pines!) */}
+      {/* BALANCED BOTTOM OBSERVATORY COLOPHON */}
       <div
         className="relative z-30 mx-auto w-full max-w-[780px] px-8 pb-8 xl:max-w-[840px]"
         style={{
-          opacity: 'var(--night-reveal, 0)',
+          opacity: 'var(--night-copy, 0)',
           willChange: 'opacity',
         }}
       >

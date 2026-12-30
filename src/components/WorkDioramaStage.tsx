@@ -201,17 +201,16 @@ export function WorkDioramaStage({
               </div>
             </button>
 
-            <div className="mt-5 flex items-center justify-between border-b border-[#f4ecdc]/16 pb-3.5">
-              <div className="tabular-nums text-xs font-semibold text-[#f0b36a]">
-                0{safeIdx + 1} / 0{filtered.length} · {ui.projects.groups[activeProject.group][lang]} ·{' '}
-                {activeProject.period[lang]}
+            <div className="mt-5 flex items-center justify-between border-b border-[#f4ecdc]/16 pb-3">
+              <div className="tabular-nums text-xs font-semibold text-[#bed0cd]">
+                {ui.projects.groups[activeProject.group][lang]} · {activeProject.period[lang]}
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => handleStep(-1)}
                   aria-label={ui.projects.prev[lang]}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#f4ecdc]/24 text-[#f4ecdc]"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#f4ecdc] transition-colors hover:text-[#f0b36a]"
                 >
                   <ArrowLeftIcon className="size-4" />
                 </button>
@@ -219,7 +218,7 @@ export function WorkDioramaStage({
                   type="button"
                   onClick={() => handleStep(1)}
                   aria-label={ui.projects.next[lang]}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[#f4ecdc]/24 text-[#f4ecdc]"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center text-[#f4ecdc] transition-colors hover:text-[#f0b36a]"
                 >
                   <ArrowRightIcon className="size-4" />
                 </button>
@@ -261,10 +260,7 @@ export function WorkDioramaStage({
                       active ? 'font-bold text-[#f0b36a]' : 'text-[#cad9d7]'
                     }`}
                   >
-                    <span className="truncate">
-                      <span className="tabular-nums mr-3 text-xs opacity-70">0{idx + 1}</span>
-                      {proj.title[lang]}
-                    </span>
+                    <span className="truncate">{proj.title[lang]}</span>
                     <span className="tabular-nums shrink-0 text-xs opacity-70">
                       {proj.period[lang]}
                     </span>
@@ -335,20 +331,15 @@ export function WorkDioramaStage({
         />
       </div>
 
-      {/* Top Cavern Header + Hairline Category Filters (generous open air inside woodland curtains!) */}
+      {/* Top Cavern Header + Hairline Category Filters */}
       <div className="relative z-20 mx-auto w-full max-w-[920px] px-8 pt-[76px] xl:max-w-[1040px] xl:pt-[84px]">
         <div className="flex items-end justify-between gap-6 border-b border-[#f4ecdc]/18 pb-3.5">
-          <div className="flex items-baseline gap-4">
-            <h2
-              id="work-heading"
-              className="font-display text-[clamp(1.75rem,3vw,2.6rem)] font-bold leading-none tracking-[-0.025em] text-[#f4ecdc]"
-            >
-              {journey.projectsSection.heading[lang]}
-            </h2>
-            <span className="tabular-nums text-xs font-semibold tracking-[0.06em] text-[#f0b36a]">
-              0{safeIdx + 1} / 0{filtered.length}
-            </span>
-          </div>
+          <h2
+            id="work-heading"
+            className="font-display text-[clamp(1.75rem,3vw,2.6rem)] font-bold leading-none tracking-[-0.025em] text-[#f4ecdc]"
+          >
+            {journey.projectsSection.heading[lang]}
+          </h2>
 
           <div
             role="tablist"
@@ -479,29 +470,21 @@ export function WorkDioramaStage({
                       </button>
                     </div>
 
-                    {/* Right 5 Cols: Gallery Placard Typography directly on Deep Pine Paper */}
+                    {/* Right 5 Cols: Clean Gallery Placard directly on Deep Pine Paper (zero eyebrow!) */}
                     <div className="col-span-5 flex flex-col justify-center">
-                      <p className="tabular-nums text-xs font-semibold tracking-[0.04em] text-[#bed0cd]">
-                        <span className="text-[#f0b36a]">0{idx + 1}</span>
-                        <span aria-hidden className="mx-2 opacity-50">
-                          ·
-                        </span>
-                        <span>{ui.projects.groups[project.group][lang]}</span>
-                        <span aria-hidden className="mx-2 opacity-50">
-                          ·
-                        </span>
-                        <span>{project.period[lang]}</span>
-                      </p>
-
-                      <h3 className="font-display mt-2.5 text-[clamp(1.4rem,2.15vw,1.95rem)] font-bold leading-[1.12] tracking-[-0.02em] text-[#fff9ee]">
+                      <h3 className="font-display text-[clamp(1.45rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.02em] text-[#fff9ee]">
                         {project.title[lang]}
                       </h3>
 
-                      <p className="mt-2 text-xs font-semibold tracking-[0.02em] text-[#f0b36a]">
-                        {project.role[lang]}
+                      <p className="tabular-nums mt-2.5 text-xs font-semibold tracking-[0.02em] text-[#f0b36a]">
+                        <span>{project.role[lang]}</span>
+                        <span aria-hidden className="mx-2 text-[#f4ecdc]/35">
+                          ·
+                        </span>
+                        <span className="text-[#bed0cd]">{project.period[lang]}</span>
                       </p>
 
-                      <p className="mt-3 text-[14.5px] leading-[1.64] text-[#e5eeec] xl:text-[15.5px]">
+                      <p className="mt-3.5 text-[14.5px] leading-[1.64] text-[#e5eeec] xl:text-[15.5px]">
                         {project.summary[lang]}
                       </p>
 
@@ -529,10 +512,10 @@ export function WorkDioramaStage({
         </div>
       </div>
 
-      {/* Bottom Cavern Kamishibai Rail: Direct Plate Selector + Tactile Prev/Next Stepper */}
+      {/* Bottom Cavern Gallery Rail: Quiet Hairline Plate Notches + Borderless Stepper Arrows */}
       <div className="relative z-20 mx-auto w-full max-w-[920px] px-8 pb-6 xl:max-w-[1040px] xl:pb-8">
-        <div className="flex items-center justify-between gap-4 border-t border-[#f4ecdc]/16 pt-3.5">
-          <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto">
+        <div className="flex items-center justify-between gap-4 border-t border-[#f4ecdc]/14 pt-3">
+          <div className="flex items-center gap-2">
             {filtered.map((proj, idx) => {
               const active = idx === safeIdx;
               return (
@@ -541,34 +524,32 @@ export function WorkDioramaStage({
                   type="button"
                   tabIndex={interactive ? 0 : -1}
                   onClick={() => onSelectPlate(idx)}
-                  aria-label={`${idx + 1}. ${proj.title[lang]}`}
+                  aria-label={proj.title[lang]}
                   aria-current={active ? 'step' : undefined}
-                  className={`inline-flex min-h-9 items-center gap-2 px-2 text-xs font-semibold transition-colors ${
-                    active
-                      ? 'border-b-2 border-[#f0b36a] text-[#fff9ee]'
-                      : 'text-[#9eb5b2] hover:text-[#f4ecdc]'
-                  }`}
+                  title={proj.title[lang]}
+                  className="group inline-flex min-h-9 items-center py-2"
                 >
-                  <span className="tabular-nums">0{idx + 1}</span>
-                  {active && (
-                    <span className="max-w-[180px] truncate text-[#f0b36a]">
-                      {proj.title[lang]}
-                    </span>
-                  )}
+                  <span
+                    className={`block h-[2px] transition-all duration-300 ${
+                      active
+                        ? 'w-9 bg-[#f0b36a]'
+                        : 'w-4 bg-[#f4ecdc]/28 group-hover:w-6 group-hover:bg-[#f4ecdc]/65'
+                    }`}
+                  />
                 </button>
               );
             })}
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               tabIndex={interactive ? 0 : -1}
               onClick={() => handleStep(-1)}
               aria-label={ui.projects.prev[lang]}
-              className="inline-flex min-h-9 min-w-9 items-center justify-center border border-[#f4ecdc]/24 text-[#f4ecdc] transition-colors hover:border-[#f0b36a] hover:text-[#f0b36a]"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center text-[#bed0cd] transition-colors hover:text-[#f0b36a]"
             >
-              <ArrowLeftIcon className="size-3.5" />
+              <ArrowLeftIcon className="size-4" />
             </button>
             <button
               id="work-next-btn"
@@ -576,9 +557,9 @@ export function WorkDioramaStage({
               tabIndex={interactive ? 0 : -1}
               onClick={() => handleStep(1)}
               aria-label={ui.projects.next[lang]}
-              className="inline-flex min-h-9 min-w-9 items-center justify-center border border-[#f4ecdc]/24 text-[#f4ecdc] transition-colors hover:border-[#f0b36a] hover:text-[#f0b36a]"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center text-[#bed0cd] transition-colors hover:text-[#f0b36a]"
             >
-              <ArrowRightIcon className="size-3.5" />
+              <ArrowRightIcon className="size-4" />
             </button>
           </div>
         </div>

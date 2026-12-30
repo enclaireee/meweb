@@ -208,7 +208,7 @@ export function HeroPaperStage({
           height={272}
           priority
           unoptimized
-          className="paper-sky-cutout absolute right-[35%] top-[156px] w-[142px] select-none xl:w-[162px]"
+          className="paper-sky-cutout absolute left-[57%] top-[282px] w-[124px] select-none xl:top-[308px] xl:w-[138px]"
           style={{
             transform:
               'translate3d(calc(var(--hero-zoom, 0) * -16vw + var(--ptr-x, 0) * -14px), calc(var(--hero-zoom, 0) * -10vh + var(--ptr-y, 0) * -6px), 0)',
@@ -221,7 +221,7 @@ export function HeroPaperStage({
           width={515}
           height={262}
           unoptimized
-          className="paper-sky-cutout absolute left-[45%] top-[236px] w-[124px] select-none xl:top-[274px]"
+          className="paper-sky-cutout absolute left-[34%] top-[292px] w-[108px] select-none xl:top-[322px] xl:w-[118px]"
           style={{
             transform:
               'translate3d(calc(var(--hero-zoom, 0) * -22vw + var(--ptr-x, 0) * -20px), calc(var(--hero-zoom, 0) * -8vh + var(--ptr-y, 0) * -9px), 0)',
@@ -246,11 +246,11 @@ export function HeroPaperStage({
         </h1>
 
         <div className="mt-5 grid grid-cols-12 items-end gap-6 border-t border-[#12212b]/26 pt-4">
-          <p className="col-span-7 max-w-[44ch] text-[15px] font-medium leading-[1.55] text-[#142530] xl:text-base">
+          <p className="col-span-8 max-w-[46ch] text-[15px] font-medium leading-[1.55] text-[#142530] xl:text-base">
             {journey.hero.subtitle[lang]}
           </p>
 
-          <div className="col-span-5 flex flex-wrap items-center justify-end gap-5">
+          <div className="col-span-4 flex items-center justify-end">
             <button
               type="button"
               onClick={onExplore}
@@ -260,10 +260,6 @@ export function HeroPaperStage({
               <span>{ui.hero.explore[lang]}</span>
               <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
-
-            <span className="text-xs font-semibold tracking-[0.03em] text-[#1f3440]">
-              {ui.hero.scrollHint[lang]} ↓
-            </span>
           </div>
         </div>
       </div>
