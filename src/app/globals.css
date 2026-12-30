@@ -265,12 +265,89 @@ button {
   animation: origami-wing-flap 2.6s ease-in-out infinite;
 }
 
+/* Cut-paper proscenium header valance (hand-torn deckle edge + tactile paper physics) */
+.header-valance-shadow {
+  filter: drop-shadow(0 5px 10px rgba(10, 22, 28, 0.22));
+}
+
+.header-paper-grain {
+  background-image: url('/art/paper-grain.webp');
+  background-size: 256px 256px;
+  background-repeat: repeat;
+  background-blend-mode: multiply;
+}
+
+.header-deckle-lip {
+  -webkit-mask-image: url('/art/header-deckle-mask.webp');
+  mask-image: url('/art/header-deckle-mask.webp');
+  -webkit-mask-size: 1440px 100%;
+  mask-size: 1440px 100%;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-position: top center;
+  mask-position: top center;
+}
+
+.header-tab-glide {
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease-out;
+}
+
+.header-cv-slip {
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease,
+    color 240ms ease;
+}
+
+.header-cv-slip::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(225deg, transparent 48%, rgba(18, 33, 43, 0.22) 50%);
+  pointer-events: none;
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), height 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-cv-slip:hover {
+  transform: translate3d(0, -1.5px, 0);
+}
+
+@keyframes paper-drawer-unfold {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.header-drawer-unfold {
+  animation: paper-drawer-unfold 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shadowbox-plate-enter,
   .paper-bird-glide,
   .paper-bird-wing-near,
-  .paper-bird-wing-far {
+  .paper-bird-wing-far,
+  .header-drawer-unfold {
     animation: none !important;
+  }
+
+  .header-tab-glide,
+  .header-cv-slip {
+    transition: none !important;
   }
 
   .paper-scada-pulse {

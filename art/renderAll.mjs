@@ -15,6 +15,7 @@ import { PAPER_ENGINE_CLIENT_SOURCE } from './lib/paperEngine.mjs';
 import { SKY_AND_PORTALS_CLIENT_SOURCE } from './generators/skyAndPortals.mjs';
 import { LANDSCAPES_CLIENT_SOURCE } from './generators/landscapes.mjs';
 import { PROJECT_DIORAMAS_CLIENT_SOURCE } from './generators/projectDioramas.mjs';
+import { HEADER_CRAFTS_CLIENT_SOURCE } from './generators/headerCrafts.mjs';
 
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, 'public', 'art');
@@ -35,6 +36,7 @@ ${PAPER_ENGINE_CLIENT_SOURCE}
 ${SKY_AND_PORTALS_CLIENT_SOURCE}
 ${LANDSCAPES_CLIENT_SOURCE}
 ${PROJECT_DIORAMAS_CLIENT_SOURCE}
+${HEADER_CRAFTS_CLIENT_SOURCE}
 
 window.__ART_LIST__ = () => Object.entries(REGISTRY).map(([name, spec]) => ({
   name,
