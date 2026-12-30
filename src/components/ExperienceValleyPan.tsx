@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { journey, profile, ui, type Lang } from '@/content';
 import { ArrowRightIcon } from './Icons';
+import { OrigamiFlockSvg, ScadaCatenaryPulseSvg } from './KineticPaperAccents';
 
 const STATION_TAB_LABELS = [
   { en: 'PGAS · SCADA', id: 'PGAS · SCADA' },
@@ -228,81 +229,83 @@ export function ValleyCanyonLayer({
           }}
         />
 
-        {/* Plane 2: Hazy cerulean mist peaks panning -20vw */}
+        {/* Plane 2: Hazy cerulean mist peaks panning -16vw (natural aspect, zero horizontal clip) */}
         <Image
           src="/art/layer-far-peaks.webp"
           alt=""
           width={1344}
           height={430}
           unoptimized
-          className="paper-shadow-far absolute bottom-[22%] left-0 h-[70%] w-[132vw] max-w-none select-none object-cover object-top"
+          className="paper-shadow-far absolute -bottom-[2vw] left-0 h-auto w-[118vw] max-w-none select-none"
           style={{
             transform:
-              'translate3d(calc(var(--valley-pan, 0) * -20vw), calc(var(--dusk-morph, 0) * 18vh), 0)',
+              'translate3d(calc(var(--valley-pan, 0) * -16vw), calc(var(--dusk-morph, 0) * 18vh), 0)',
             opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.15, 1))',
             willChange: 'transform, opacity',
           }}
         />
 
-        {/* Plane 3: Main hand-inked slate peaks panning -36vw */}
+        {/* Plane 3: Main hand-inked slate peaks panning -22vw (natural aspect, zero horizontal clip) */}
         <Image
           src="/art/layer-mountains.webp"
           alt=""
           width={1344}
           height={481}
           unoptimized
-          className="paper-plane-shadow absolute bottom-[12%] left-0 h-[78%] w-[148vw] max-w-none select-none object-cover object-top"
+          className="paper-plane-shadow absolute -bottom-[6vw] left-0 h-auto w-[124vw] max-w-none select-none"
           style={{
             transform:
-              'translate3d(calc(var(--valley-pan, 0) * -36vw), calc(var(--dusk-morph, 0) * 24vh), 0)',
+              'translate3d(calc(var(--valley-pan, 0) * -22vw), calc(var(--dusk-morph, 0) * 24vh), 0)',
             opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.15, 1))',
             willChange: 'transform, opacity',
           }}
         />
 
         {/* Plane 4: Living Origami Swallow Flock counter-gliding +32vw & banking with --scroll-v */}
-        <Image
-          src="/art/layer-origami-birds.webp"
-          alt=""
-          width={560}
-          height={260}
-          unoptimized
-          className="absolute left-[12%] top-[18%] z-10 w-[195px] select-none"
+        <div
+          className="absolute left-[12%] top-[14%] z-10 w-[195px] select-none"
           style={{
             transform:
               'translate3d(calc(var(--valley-pan, 0) * 32vw), calc(var(--valley-pan, 0) * -22px + var(--dusk-morph, 0) * -18vh), 0) rotate(calc(var(--scroll-v, 0) * -6deg))',
             opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.4, 1))',
             willChange: 'transform, opacity',
           }}
-        />
+        >
+          <OrigamiFlockSvg className="block h-auto w-full" />
+        </div>
 
-        {/* Plane 5: Apricot valley with PGAS Power Pylons & UI Rektorat Dome — nestled seamlessly over mountains */}
-        <Image
-          src="/art/layer-valley-landmarks.webp"
-          alt=""
-          width={1344}
-          height={530}
-          unoptimized
-          className="paper-plane-shadow absolute -bottom-[4%] left-0 z-10 h-[94%] w-[172vw] max-w-none select-none object-cover object-top"
+        {/* Plane 5: Apricot valley with PGAS Power Pylons & UI Rektorat Dome + exact 1:1 living SCADA telemetry pulses */}
+        <div
+          className="paper-plane-shadow absolute -bottom-[11vw] left-0 z-10 aspect-[1344/530] w-[132vw] max-w-none select-none"
           style={{
             transform:
-              'translate3d(calc(var(--valley-pan, 0) * -60vw), calc(var(--dusk-morph, 0) * 32vh), 0)',
+              'translate3d(calc(var(--valley-pan, 0) * -30vw), calc(var(--dusk-morph, 0) * 32vh), 0)',
             opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.2, 1))',
             willChange: 'transform, opacity',
           }}
-        />
+        >
+          <Image
+            src="/art/layer-valley-landmarks.webp"
+            alt=""
+            width={1344}
+            height={530}
+            unoptimized
+            className="block h-full w-full"
+          />
+          <ScadaCatenaryPulseSvg className="absolute inset-0 h-full w-full" />
+        </div>
 
-        {/* Plane 6: Deep pine foreground ridge sweeping fast -92vw */}
+        {/* Plane 6: Deep pine foreground ridge sweeping fast -42vw (natural aspect, frames apricot hills cleanly) */}
         <Image
           src="/art/layer-forest-ridge.webp"
           alt=""
           width={1344}
           height={518}
           unoptimized
-          className="paper-shadow-near absolute -bottom-2 left-0 z-20 h-[58%] w-[204vw] max-w-none select-none object-cover object-top"
+          className="paper-shadow-near absolute -bottom-[17vw] left-0 z-20 h-auto w-[144vw] max-w-none select-none"
           style={{
             transform:
-              'translate3d(calc(var(--valley-pan, 0) * -92vw), calc(var(--dusk-morph, 0) * 36vh), 0)',
+              'translate3d(calc(var(--valley-pan, 0) * -42vw), calc(var(--dusk-morph, 0) * 36vh), 0)',
             opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.2, 1))',
             willChange: 'transform, opacity',
           }}

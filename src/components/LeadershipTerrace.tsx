@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { journey, ui, type Lang } from '@/content';
 import { ArrowLeftIcon, ArrowRightIcon } from './Icons';
+import { DuskLanternCordSvg } from './KineticPaperAccents';
 
 /**
  * Hand-cut pleated washi lanterns flanking the upper twilight veranda, clear of
@@ -298,6 +299,8 @@ export function LeadershipTerrace({
           unoptimized
           className="paper-shadow-wing absolute inset-x-0 top-0 z-20 h-[76px] w-full select-none object-cover object-top xl:h-[86px]"
         />
+
+        <DuskLanternCordSvg className="absolute inset-x-0 top-0 z-10 h-[120px] w-full" />
 
         {/* Four generous hand-cut pleated washi paper lanterns flanking the open twilight sky */}
         {DUSK_LANTERNS.map((lantern, idx) => (

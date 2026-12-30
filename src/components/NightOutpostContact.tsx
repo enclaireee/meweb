@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { journey, profile, ui, type Lang } from '@/content';
 import { ArrowUpIcon, CopyIcon, ExternalIcon } from './Icons';
+import { NightConstellationSvg } from './KineticPaperAccents';
 
 const PAPER_STARS = [
   { left: '19%', top: '16%', size: 5, lift: 28 },
@@ -213,27 +214,8 @@ export function NightOutpostContact({
         className="paper-grain pointer-events-none absolute inset-0 opacity-22 mix-blend-multiply"
       />
 
-      {/* Plane 1: 3-Depth Hand-Punched Circular Brass Paper Pinholes */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-10">
-        {PAPER_STARS.map((st, idx) => (
-          <svg
-            key={idx}
-            viewBox="0 0 8 8"
-            width={st.size}
-            height={st.size}
-            className="absolute fill-[#d4b072]"
-            style={{
-              left: st.left,
-              top: st.top,
-              opacity: 'calc(0.28 + var(--night-reveal, 0) * 0.72)',
-              transform: `translate3d(calc(var(--ptr-x, 0) * ${-4 - idx}px), calc((1 - var(--night-reveal, 0)) * ${st.lift}px), 0)`,
-              willChange: 'transform, opacity',
-            }}
-          >
-            <circle cx="4" cy="4" r="3.4" />
-          </svg>
-        ))}
-      </div>
+      {/* Plane 1: 3-Depth Hand-Punched Circular Brass Paper Pinholes + Starmap Hairlines */}
+      <NightConstellationSvg stars={PAPER_STARS} className="z-10" />
 
       {/* Plane 2: Hand-Cut 300gsm Golden-Ochre Crescent Moon rising gracefully into the starlit clearing */}
       <Image

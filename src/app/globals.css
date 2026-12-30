@@ -230,8 +230,50 @@ button {
   animation: plate-enter 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Subtle folded-paper origami wing glide (pure GPU transform, halted under reduced-motion) */
+@keyframes origami-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes origami-wing-flap {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.76);
+  }
+}
+
+.paper-bird-glide {
+  animation: origami-bob 4.4s ease-in-out infinite;
+}
+
+.paper-bird-wing-near {
+  transform-origin: 4px 0px;
+  animation: origami-wing-flap 2.6s ease-in-out infinite;
+}
+
+.paper-bird-wing-far {
+  transform-origin: 8px -4px;
+  animation: origami-wing-flap 2.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .shadowbox-plate-enter {
+  .shadowbox-plate-enter,
+  .paper-bird-glide,
+  .paper-bird-wing-near,
+  .paper-bird-wing-far {
     animation: none !important;
+  }
+
+  .paper-scada-pulse {
+    display: none;
   }
 }

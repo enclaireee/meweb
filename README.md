@@ -11,15 +11,17 @@ A continuous pure-2D multiplane cut-paper world built with Next.js 16 (App Route
 6. **Starlit Night Observatory (`NightOutpostContact.tsx`):** Unveiled directly behind the parting Shoji cotton screens — midnight alpine pine cliffs (`night-arch-left/right.webp`), 3-depth circular hand-punched brass pinholes, uncropped indigo peaks, and a rising 300gsm golden-ochre crescent moon framing the final contact letter.
 
 ## Architecture
+- `art/`: 100% pure-code procedural 300gsm cut-paper art studio (zero AI image models): `art/lib/paperEngine.mjs` (deterministic PRNG, cotton pulp fiber tooth, cut-edge bevel lighting, hand-inked nibs, engraving cross-hatching, alpine ridges, pine/fern silhouettes, PGAS lattice pylons, UI Rektorat elevation), `art/generators/{skyAndPortals,landscapes,projectDioramas}.mjs`, and `art/renderAll.mjs` (2x HiDPI headless Chrome Skia batch renderer).
 - `src/content/`: Single verified bilingual EN/ID source of truth (`profile.ts`, `journey.ts`, `ui.ts`, `projects/*.ts`).
 - `src/lib/worldTimeline.ts` & `src/lib/scrollMath.ts`: Deterministic 6-act continuous timeline evaluator, causal overlap invariants, camera-damped interpolation, and spring scroll velocity math with 17 Vitest unit tests.
-- `src/components/`: Pure-2D multiplane stage & flow components with zero corner floating HUD pills (`PaperWorldPortfolio.tsx`, `PaperRibbon.tsx`, `HeroPaperStage.tsx`, `WorkDioramaStage.tsx`, `ProjectDossierSheet.tsx`, `ExperienceValleyPan.tsx`, `LeadershipTerrace.tsx`, `SkillsRidgeStrata.tsx`, `NightOutpostContact.tsx`, `Icons.tsx`).
-- `public/art/`: 38 pre-compressed WebP cut-paper multiplane layers, portal archways, woodland curtains, carved dusk eaves, interlocking hand-torn Shoji cotton doors, midnight pines, origami swallows, pleated lanterns, project dioramas, and luminous cotton grain — all carrying embedded provenance metadata.
+- `src/components/`: Pure-2D multiplane stage & flow components (`PaperWorldPortfolio.tsx`, `PaperRibbon.tsx`, `HeroPaperStage.tsx`, `WorkDioramaStage.tsx`, `ProjectDossierSheet.tsx`, `ExperienceValleyPan.tsx`, `LeadershipTerrace.tsx`, `SkillsRidgeStrata.tsx`, `NightOutpostContact.tsx`, `KineticPaperAccents.tsx`, `Icons.tsx`).
+- `public/art/`: 38 pre-compressed WebP cut-paper rasters — all deterministically generated from code (2x HiDPI Skia + Pillow) with embedded provenance metadata.
 
 ## Commands
 ```bash
-npm run dev    # local development server
-npm test       # Vitest unit tests
-npm run lint   # ESLint
-npm run build  # production static build
+node art/renderAll.mjs  # regenerate all 300gsm cut-paper assets from code (2x HiDPI)
+npm run dev             # local development server
+npm test                # Vitest unit tests
+npm run lint            # ESLint
+npm run build           # production static build
 ```

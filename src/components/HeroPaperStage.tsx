@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { journey, profile, ui, type Lang } from '@/content';
 import { ArrowRightIcon } from './Icons';
+import { OrigamiFlockSvg } from './KineticPaperAccents';
 
 /**
  * Act 1 — The 8-Plane Sunlit Overlook & Pine Portal Gate.
@@ -312,14 +313,7 @@ export function HeroPaperStage({
             willChange: 'transform, opacity',
           }}
         >
-          <Image
-            src="/art/layer-origami-birds.webp"
-            alt=""
-            width={560}
-            height={260}
-            unoptimized
-            className="block h-auto w-full"
-          />
+          <OrigamiFlockSvg className="block h-auto w-full" />
         </div>
 
         <Image
