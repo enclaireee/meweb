@@ -267,7 +267,7 @@ button {
 
 /* Cut-paper proscenium header valance (hand-torn deckle edge + tactile paper physics) */
 .header-valance-shadow {
-  filter: drop-shadow(0 5px 10px rgba(10, 22, 28, 0.22));
+  filter: drop-shadow(0 4px 8px rgba(10, 22, 28, 0.18));
 }
 
 .header-paper-grain {
@@ -290,19 +290,19 @@ button {
 
 .header-tab-glide {
   transition:
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 220ms ease-out;
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease-out;
 }
 
 .header-cv-slip {
   position: relative;
-  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
   transition:
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 240ms ease,
-    color 240ms ease;
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    color 220ms ease;
 }
 
 .header-cv-slip::after {
@@ -310,15 +310,14 @@ button {
   position: absolute;
   top: 0;
   right: 0;
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   background: linear-gradient(225deg, transparent 48%, rgba(18, 33, 43, 0.22) 50%);
   pointer-events: none;
-  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), height 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .header-cv-slip:hover {
-  transform: translate3d(0, -1.5px, 0);
+  transform: translate3d(0, -1px, 0);
 }
 
 @keyframes paper-drawer-unfold {
