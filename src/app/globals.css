@@ -335,21 +335,390 @@ button {
   animation: paper-drawer-unfold 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* ============================================================================
+   Cut-Paper World Ambient & Micro-Interaction Motion (Pure GPU transform/opacity)
+   ============================================================================ */
+
+/* Gentle hero opening settle */
+@keyframes hero-copy-unfold {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.paper-hero-unfold-1 {
+  animation: hero-copy-unfold 680ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+
+.paper-hero-unfold-2 {
+  animation: hero-copy-unfold 720ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+/* Drifting cumulus paper clouds */
+@keyframes cloud-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(14px, -5px, 0);
+  }
+}
+
+@keyframes cloud-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-16px, -4px, 0);
+  }
+}
+
+.paper-cloud-drift-a {
+  animation: cloud-drift-a 11s ease-in-out infinite;
+}
+
+.paper-cloud-drift-b {
+  animation: cloud-drift-b 14s ease-in-out infinite;
+}
+
+/* Slow rotational halos (Sunburst drafting ring & Night Moon Astrolabe) */
+@keyframes paper-slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes paper-slow-spin-rev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.paper-sun-halo-spin {
+  animation: paper-slow-spin 72s linear infinite;
+}
+
+.paper-astrolabe-spin {
+  animation: paper-slow-spin 96s linear infinite;
+}
+
+.paper-astrolabe-spin-rev {
+  animation: paper-slow-spin-rev 128s linear infinite;
+}
+
+/* Soaring miniature origami paper glider */
+@keyframes paper-glider-soar {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+  }
+  35% {
+    transform: translate3d(18px, -11px, 0) rotate(-2deg);
+  }
+  70% {
+    transform: translate3d(9px, 5px, 0) rotate(-9deg);
+  }
+}
+
+.paper-glider-soar {
+  animation: paper-glider-soar 9.5s ease-in-out infinite;
+}
+
+/* Gentle scroll fold cue bob */
+@keyframes scroll-cue-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+    opacity: 1;
+  }
+}
+
+.paper-scroll-cue {
+  animation: scroll-cue-bob 2.8s ease-in-out infinite;
+}
+
+/* Floating sunlit cotton motes & rising twilight/midnight fireflies */
+@keyframes paper-mote-float {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.12;
+  }
+  30% {
+    opacity: 0.78;
+  }
+  70% {
+    opacity: 0.58;
+  }
+  100% {
+    transform: translate3d(var(--mote-dx, 24px), var(--mote-dy, -52px), 0) scale(1.1);
+    opacity: 0.08;
+  }
+}
+
+.paper-mote-float {
+  animation: paper-mote-float var(--mote-dur, 9s) ease-in-out infinite;
+}
+
+/* Whisper-soft botanical fern breeze sway */
+@keyframes paper-fern-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(2.6deg);
+  }
+}
+
+.paper-fern-sway {
+  animation: paper-fern-sway 7.5s ease-in-out infinite;
+}
+
+/* Idle evening breeze pendulum sway + flickering backlit candle core for Dusk lanterns */
+@keyframes paper-lantern-breeze {
+  0%,
+  100% {
+    transform: rotate(-2.4deg);
+  }
+  50% {
+    transform: rotate(2.4deg);
+  }
+}
+
+@keyframes paper-lantern-ember {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(0.94);
+  }
+  40% {
+    opacity: 0.72;
+    transform: scale(1.06);
+  }
+  72% {
+    opacity: 0.52;
+    transform: scale(0.98);
+  }
+}
+
+.paper-lantern-breeze {
+  transform-origin: 50% 0%;
+  animation: paper-lantern-breeze 5.6s ease-in-out infinite;
+}
+
+.paper-lantern-ember {
+  animation: paper-lantern-ember 3.8s ease-in-out infinite;
+}
+
+/* Distant twilight swallows crossing the dusk sunset disc */
+@keyframes dusk-swallow-glide {
+  0% {
+    transform: translate3d(-110px, 14px, 0) scale(0.86);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(135px, -24px, 0) scale(1.04);
+    opacity: 0;
+  }
+}
+
+.paper-dusk-swallow {
+  animation: dusk-swallow-glide 15s ease-in-out infinite;
+}
+
+/* Canyon mist ribbon drift & tiny wind vane spin in Act 3B */
+@keyframes mist-ribbon-drift {
+  0%,
+  100% {
+    transform: translate3d(-18px, 0, 0);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(24px, -4px, 0);
+    opacity: 0.52;
+  }
+}
+
+.paper-mist-drift {
+  animation: mist-ribbon-drift 13s ease-in-out infinite;
+}
+
+/* SCADA tower beacon pulse */
+@keyframes scada-beacon-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+.paper-scada-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scada-beacon-ring 3.4s ease-out infinite;
+}
+
+/* Twinkling brass-pinhole stars & periodic shooting paper-comet in Act 6 */
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.paper-star-twinkle {
+  animation: star-twinkle var(--twinkle-dur, 4.2s) ease-in-out infinite;
+}
+
+@keyframes paper-shooting-star {
+  0%,
+  78% {
+    transform: translate3d(0, 0, 0) rotate(24deg) scaleX(0.2);
+    opacity: 0;
+  }
+  81% {
+    opacity: 0.92;
+  }
+  91% {
+    transform: translate3d(240px, 108px, 0) rotate(24deg) scaleX(1.1);
+    opacity: 0.82;
+  }
+  96%,
+  100% {
+    transform: translate3d(310px, 140px, 0) rotate(24deg) scaleX(0.35);
+    opacity: 0;
+  }
+}
+
+.paper-shooting-star {
+  animation: paper-shooting-star 11s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+}
+
+/* Soft content cross-settle when switching valley stations / playbills */
+@keyframes station-copy-settle {
+  from {
+    opacity: 0.25;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.paper-copy-settle {
+  animation: station-copy-settle 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Unfolding archival dossier dialog */
+@keyframes dossier-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dossier-sheet-unfold {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.paper-dossier-backdrop {
+  animation: dossier-backdrop-in 240ms ease-out both;
+}
+
+.paper-dossier-unfold {
+  animation: dossier-sheet-unfold 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Tactile paper swatch lift on hover in Act 5 */
+.paper-swatch-lift {
+  transition:
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 260ms ease;
+}
+
+.paper-swatch-lift:hover {
+  filter: drop-shadow(0 -6px 12px rgba(18, 33, 43, 0.12));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shadowbox-plate-enter,
   .paper-bird-glide,
   .paper-bird-wing-near,
   .paper-bird-wing-far,
-  .header-drawer-unfold {
+  .header-drawer-unfold,
+  .paper-hero-unfold-1,
+  .paper-hero-unfold-2,
+  .paper-cloud-drift-a,
+  .paper-cloud-drift-b,
+  .paper-sun-halo-spin,
+  .paper-astrolabe-spin,
+  .paper-astrolabe-spin-rev,
+  .paper-glider-soar,
+  .paper-scroll-cue,
+  .paper-mote-float,
+  .paper-fern-sway,
+  .paper-lantern-breeze,
+  .paper-lantern-ember,
+  .paper-dusk-swallow,
+  .paper-mist-drift,
+  .paper-scada-beacon,
+  .paper-star-twinkle,
+  .paper-shooting-star,
+  .paper-copy-settle,
+  .paper-dossier-backdrop,
+  .paper-dossier-unfold {
     animation: none !important;
   }
 
   .header-tab-glide,
-  .header-cv-slip {
+  .header-cv-slip,
+  .paper-swatch-lift {
     transition: none !important;
   }
 
-  .paper-scada-pulse {
+  .paper-scada-pulse,
+  .paper-shooting-star {
     display: none;
   }
 }

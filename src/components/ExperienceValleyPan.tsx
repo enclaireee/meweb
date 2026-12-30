@@ -3,7 +3,13 @@
 import Image from 'next/image';
 import { journey, profile, ui, type Lang } from '@/content';
 import { ArrowRightIcon } from './Icons';
-import { OrigamiFlockSvg, ScadaCatenaryPulseSvg } from './KineticPaperAccents';
+import {
+  AboutCraftWatermarkSvg,
+  OrigamiFlockSvg,
+  PaperMotesField,
+  ScadaCatenaryPulseSvg,
+  ValleyAtmosphereSvg,
+} from './KineticPaperAccents';
 
 const STATION_TAB_LABELS = [
   { en: 'PGAS · SCADA', id: 'PGAS · SCADA' },
@@ -55,6 +61,20 @@ export function AboutCottonLayer({
         aria-hidden
         className="pointer-events-none absolute inset-x-0 -top-8 z-20 block h-9 w-full select-none object-cover object-top"
       />
+
+      {/* Blind-embossed topographic contours & rotating drafting compass watermark in open archival margin */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-[6%] right-[4%] z-0 w-[300px] xl:bottom-[8%] xl:right-[6%] xl:w-[350px]"
+        style={{
+          opacity: 'calc((1 - var(--about-fade, 0)) * 0.72)',
+          transform:
+            'translate3d(calc(var(--ptr-x, 0) * -12px), calc(var(--ptr-y, 0) * -8px), 0)',
+          willChange: 'transform, opacity',
+        }}
+      >
+        <AboutCraftWatermarkSvg className="block h-auto w-full" />
+      </div>
 
       {/* Serene Asymmetric Archival Cotton Spread — generous open breathing margins */}
       <div
@@ -159,7 +179,7 @@ export function ValleyCanyonLayer({
         }}
       >
         <div className="flex items-end justify-between gap-8 border-b border-[#12212b]/18 pb-3.5">
-          <div>
+          <div key={`station-hd-${activeStation}`} className="paper-copy-settle">
             <h3 className="font-display text-2xl font-bold leading-tight tracking-[-0.02em] text-[#12212b] xl:text-3xl">
               {activeRole.title[lang]}
             </h3>
@@ -199,35 +219,54 @@ export function ValleyCanyonLayer({
           willChange: 'transform',
         }}
       >
+        {/* Sunlit canyon pollen motes dissolving gracefully during Day-to-Dusk morph */}
+        <div
+          className="absolute inset-0 z-10"
+          style={{
+            opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.4, 1))',
+            willChange: 'opacity',
+          }}
+        >
+          <PaperMotesField variant="sunlit" />
+        </div>
+
         {/* Plane 1: Sun & Cloud — sun sinks behind the mountain ridge during Day-to-Dusk morph */}
-        <Image
-          src="/art/sun-cloud-left.webp"
-          alt=""
-          width={640}
-          height={464}
-          unoptimized
-          className="paper-sky-cutout absolute right-[10%] top-[4%] w-[158px] select-none"
+        <div
+          className="absolute right-[10%] top-[4%] w-[158px]"
           style={{
             transform:
               'translate3d(calc(var(--valley-pan, 0) * -10vw), calc(var(--dusk-morph, 0) * 34vh), 0)',
             opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.4, 1))',
             willChange: 'transform, opacity',
           }}
-        />
-        <Image
-          src="/art/cloud-right-top.webp"
-          alt=""
-          width={552}
-          height={272}
-          unoptimized
-          className="paper-sky-cutout absolute left-[18%] top-[8%] w-[138px] select-none"
+        >
+          <Image
+            src="/art/sun-cloud-left.webp"
+            alt=""
+            width={640}
+            height={464}
+            unoptimized
+            className="paper-sky-cutout paper-cloud-drift-a block h-auto w-full select-none"
+          />
+        </div>
+        <div
+          className="absolute left-[18%] top-[8%] w-[138px]"
           style={{
             transform:
               'translate3d(calc(var(--valley-pan, 0) * -16vw), calc(var(--dusk-morph, 0) * -10vh), 0)',
             opacity: 'calc(clamp(0, 0.92 - var(--dusk-morph, 0) * 1.4, 1))',
             willChange: 'transform, opacity',
           }}
-        />
+        >
+          <Image
+            src="/art/cloud-right-top.webp"
+            alt=""
+            width={552}
+            height={272}
+            unoptimized
+            className="paper-sky-cutout paper-cloud-drift-b block h-auto w-full select-none"
+          />
+        </div>
 
         {/* Plane 2: Hazy cerulean mist peaks panning -16vw (natural aspect, zero horizontal clip) */}
         <Image
@@ -260,6 +299,17 @@ export function ValleyCanyonLayer({
             willChange: 'transform, opacity',
           }}
         />
+
+        {/* Plane 3.5: Soft vellum canyon mist ribbons gliding gently between mountains & valley */}
+        <div
+          className="absolute inset-x-0 bottom-[6%] z-10 h-[38%]"
+          style={{
+            opacity: 'calc(clamp(0, 1 - var(--dusk-morph, 0) * 1.3, 1))',
+            willChange: 'opacity',
+          }}
+        >
+          <ValleyAtmosphereSvg className="block h-full w-full" />
+        </div>
 
         {/* Plane 4: Living Origami Swallow Flock counter-gliding +32vw & banking with --scroll-v */}
         <div
@@ -376,7 +426,10 @@ export function ValleyCanyonLayer({
           </div>
 
           {/* Active station editorial details */}
-          <div className="mt-3.5 grid grid-cols-12 items-start gap-8">
+          <div
+            key={`station-body-${activeStation}`}
+            className="paper-copy-settle mt-3.5 grid grid-cols-12 items-start gap-8"
+          >
             <div className="col-span-9">
               <p className="max-w-[74ch] text-[14.5px] leading-[1.6] text-[#1a2c35]">
                 {activeRole.summary[lang]}

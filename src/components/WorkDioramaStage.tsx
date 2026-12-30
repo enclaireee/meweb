@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { journey, projects, ui, type Lang, type Project, type ProjectGroup } from '@/content';
 import { ArrowLeftIcon, ArrowRightIcon } from './Icons';
+import { CavernBotanicalCornerSvg, PaperMotesField } from './KineticPaperAccents';
 
 export const PROJECT_ART: Record<string, string> = {
   'nest-ui-2026': '/art/proj-nest-ui-2026.webp',
@@ -136,6 +137,7 @@ export function WorkDioramaStage({
           aria-hidden
           className="paper-grain pointer-events-none absolute inset-0 opacity-24 mix-blend-multiply"
         />
+        <PaperMotesField variant="cavern" className="z-0 opacity-85" />
 
         <div className="relative z-10 mx-auto max-w-4xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-4 border-b border-[#f4ecdc]/20 pb-5 sm:flex-row sm:items-end">
@@ -185,9 +187,13 @@ export function WorkDioramaStage({
             <button
               type="button"
               onClick={() => onOpenProject(activeProject.id)}
-              className="shadowbox-mat block w-full p-2.5 text-left sm:p-3.5"
+              className="shadowbox-mat relative block w-full p-2.5 text-left sm:p-3.5"
               aria-label={`${ui.projects.inspect[lang]}: ${activeProject.title[lang]}`}
             >
+              <span aria-hidden className="pointer-events-none absolute left-1.5 top-1.5 size-1.5 rounded-full bg-[#b58446]/80" />
+              <span aria-hidden className="pointer-events-none absolute right-1.5 top-1.5 size-1.5 rounded-full bg-[#b58446]/80" />
+              <span aria-hidden className="pointer-events-none absolute bottom-1.5 left-1.5 size-1.5 rounded-full bg-[#b58446]/80" />
+              <span aria-hidden className="pointer-events-none absolute bottom-1.5 right-1.5 size-1.5 rounded-full bg-[#b58446]/80" />
               <div className="shadowbox-window relative aspect-[10/7] w-full overflow-hidden">
                 <Image
                   key={activeProject.id}
@@ -225,27 +231,29 @@ export function WorkDioramaStage({
               </div>
             </div>
 
-            <h3 className="font-display mt-4 text-2xl font-bold text-[#fff9ee]">
-              {activeProject.title[lang]}
-            </h3>
-            <p className="mt-1.5 text-sm font-semibold text-[#f0b36a]">
-              {activeProject.role[lang]}
-            </p>
-            <p className="mt-3 text-[15px] leading-relaxed text-[#e5eeec]">
-              {activeProject.summary[lang]}
-            </p>
-            <p className="mt-3 text-xs font-medium text-[#b5c9c6]">
-              {activeProject.tags.join(' · ')}
-            </p>
+            <div key={activeProject.id} className="paper-copy-settle">
+              <h3 className="font-display mt-4 text-2xl font-bold text-[#fff9ee]">
+                {activeProject.title[lang]}
+              </h3>
+              <p className="mt-1.5 text-sm font-semibold text-[#f0b36a]">
+                {activeProject.role[lang]}
+              </p>
+              <p className="mt-3 text-[15px] leading-relaxed text-[#e5eeec]">
+                {activeProject.summary[lang]}
+              </p>
+              <p className="mt-3 text-xs font-medium text-[#b5c9c6]">
+                {activeProject.tags.join(' · ')}
+              </p>
 
-            <button
-              type="button"
-              onClick={() => onOpenProject(activeProject.id)}
-              className="mt-5 inline-flex min-h-11 items-center gap-2 border-b-2 border-[#f0b36a] pb-1 text-sm font-bold text-[#f0b36a]"
-            >
-              <span>{ui.projects.inspect[lang]}</span>
-              <ArrowRightIcon className="size-4" />
-            </button>
+              <button
+                type="button"
+                onClick={() => onOpenProject(activeProject.id)}
+                className="mt-5 inline-flex min-h-11 items-center gap-2 border-b-2 border-[#f0b36a] pb-1 text-sm font-bold text-[#f0b36a]"
+              >
+                <span>{ui.projects.inspect[lang]}</span>
+                <ArrowRightIcon className="size-4" />
+              </button>
+            </div>
 
             {/* Compact direct-select plate strip */}
             <div className="mt-7 divide-y divide-[#f4ecdc]/12 border-t border-[#f4ecdc]/14">
@@ -296,7 +304,23 @@ export function WorkDioramaStage({
         className="paper-grain pointer-events-none absolute inset-0 opacity-24 mix-blend-multiply"
       />
 
-      {/* Hand-Cut Layered Woodland Cavern Stage Curtains hugging outer edges cleanly (zero UI collision!) */}
+      {/* Subtle warm gallery overhead spotlight shifting gently with pointer depth */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          background:
+            'radial-gradient(620px 380px at 50% 48%, rgba(240, 179, 106, 0.11) 0%, rgba(240, 179, 106, 0.03) 48%, rgba(20, 38, 42, 0) 76%)',
+          transform:
+            'translate3d(calc(var(--ptr-x, 0) * 28px), calc(var(--ptr-y, 0) * 18px), 0)',
+          willChange: 'transform',
+        }}
+      />
+
+      {/* Drifting amber cavern firefly motes flanking the gallery */}
+      <PaperMotesField variant="cavern" className="z-10" />
+
+      {/* Hand-Cut Layered Woodland Cavern Stage Curtains + Swaying Corner Botanical Ferns */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 top-[52px] z-30 overflow-hidden"
@@ -329,6 +353,28 @@ export function WorkDioramaStage({
             willChange: 'transform',
           }}
         />
+
+        {/* Swaying cut-paper botanical fern corners anchored behind the outer curtains */}
+        <div
+          className="absolute -bottom-3 -left-2 w-[124px] xl:w-[144px]"
+          style={{
+            transform:
+              'translate3d(calc((1 - var(--work-enter, 0)) * -10vw + var(--work-exit, 0) * -14vw + var(--ptr-x, 0) * -14px), 0, 0)',
+            willChange: 'transform',
+          }}
+        >
+          <CavernBotanicalCornerSvg side="left" className="block h-auto w-full opacity-85" />
+        </div>
+        <div
+          className="absolute -bottom-3 -right-2 w-[124px] xl:w-[144px]"
+          style={{
+            transform:
+              'translate3d(calc((1 - var(--work-enter, 0)) * 10vw + var(--work-exit, 0) * 14vw + var(--ptr-x, 0) * -14px), 0, 0)',
+            willChange: 'transform',
+          }}
+        >
+          <CavernBotanicalCornerSvg side="right" className="block h-auto w-full opacity-85" />
+        </div>
       </div>
 
       {/* Top Cavern Header + Hairline Category Filters */}
@@ -443,9 +489,14 @@ export function WorkDioramaStage({
                         onClick={() =>
                           isCentered ? onOpenProject(project.id) : onSelectPlate(idx)
                         }
-                        className="shadowbox-mat group block w-full p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f0b36a] xl:p-3.5"
+                        className="shadowbox-mat group relative block w-full p-3 text-left transition-transform duration-300 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f0b36a] xl:p-3.5"
                         aria-label={`${ui.projects.inspect[lang]}: ${project.title[lang]}`}
                       >
+                        {/* Bookbinder brass corner pins on the 300gsm shadowbox mat */}
+                        <span aria-hidden className="pointer-events-none absolute left-1.5 top-1.5 size-1.5 rounded-full bg-[#b58446]/85 shadow-[inset_0_1px_0_#fff3cf]" />
+                        <span aria-hidden className="pointer-events-none absolute right-1.5 top-1.5 size-1.5 rounded-full bg-[#b58446]/85 shadow-[inset_0_1px_0_#fff3cf]" />
+                        <span aria-hidden className="pointer-events-none absolute bottom-1.5 left-1.5 size-1.5 rounded-full bg-[#b58446]/85 shadow-[inset_0_1px_0_#fff3cf]" />
+                        <span aria-hidden className="pointer-events-none absolute bottom-1.5 right-1.5 size-1.5 rounded-full bg-[#b58446]/85 shadow-[inset_0_1px_0_#fff3cf]" />
                         <div className="shadowbox-window relative aspect-[10/7] w-full overflow-hidden">
                           <div
                             className="h-full w-full transition-transform duration-300 ease-out"

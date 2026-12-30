@@ -68,12 +68,12 @@ export function ProjectDossierSheet({
       role="dialog"
       aria-modal="true"
       aria-labelledby="dossier-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d1820]/80 p-3 sm:p-6"
+      className="paper-dossier-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#0d1820]/80 p-3 sm:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="paper-surface-cream relative flex max-h-[92svh] w-full max-w-3xl flex-col overflow-hidden border border-[#6a5741]">
+      <div className="paper-surface-cream paper-dossier-unfold relative flex max-h-[92svh] w-full max-w-3xl flex-col overflow-hidden border border-[#6a5741]">
         {/* Quiet archival header strip */}
         <div className="flex items-center justify-between gap-3 border-b border-[#12212b]/15 px-5 py-3.5 sm:px-8">
           <div className="tabular-nums flex flex-wrap items-center gap-2 text-xs font-bold tracking-[0.04em] text-[#3d4f58]">
@@ -96,16 +96,22 @@ export function ProjectDossierSheet({
         </div>
 
         {/* Scrollable archival cotton monograph body */}
-        <div className="overflow-y-auto px-5 py-6 sm:px-8 sm:py-8">
-          <div className="shadowbox-window mx-auto aspect-[10/7] w-full max-w-xl overflow-hidden">
-            <Image
-              src={art}
-              alt={project.title[lang]}
-              width={800}
-              height={560}
-              unoptimized
-              className="h-full w-full object-cover"
-            />
+        <div key={project.id} className="paper-copy-settle overflow-y-auto px-5 py-6 sm:px-8 sm:py-8">
+          <div className="shadowbox-mat relative mx-auto max-w-xl p-2.5 sm:p-3">
+            <span aria-hidden className="pointer-events-none absolute left-1.5 top-1.5 size-1.5 rounded-full bg-[#b58446]/80" />
+            <span aria-hidden className="pointer-events-none absolute right-1.5 top-1.5 size-1.5 rounded-full bg-[#b58446]/80" />
+            <span aria-hidden className="pointer-events-none absolute bottom-1.5 left-1.5 size-1.5 rounded-full bg-[#b58446]/80" />
+            <span aria-hidden className="pointer-events-none absolute bottom-1.5 right-1.5 size-1.5 rounded-full bg-[#b58446]/80" />
+            <div className="shadowbox-window aspect-[10/7] w-full overflow-hidden">
+              <Image
+                src={art}
+                alt={project.title[lang]}
+                width={800}
+                height={560}
+                unoptimized
+                className="shadowbox-plate-enter h-full w-full object-cover"
+              />
+            </div>
           </div>
 
           <div className="mt-7">

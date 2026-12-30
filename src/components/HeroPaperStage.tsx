@@ -3,7 +3,13 @@
 import Image from 'next/image';
 import { journey, profile, ui, type Lang } from '@/content';
 import { ArrowRightIcon } from './Icons';
-import { OrigamiFlockSvg } from './KineticPaperAccents';
+import {
+  OrigamiFlockSvg,
+  PaperGliderFlightSvg,
+  PaperMotesField,
+  ScrollFoldCueSvg,
+  SunburstHaloSvg,
+} from './KineticPaperAccents';
 
 /**
  * Act 1 — The 8-Plane Sunlit Overlook & Pine Portal Gate.
@@ -43,37 +49,42 @@ export function HeroPaperStage({
           className="paper-grain pointer-events-none absolute inset-0 opacity-45 mix-blend-multiply"
         />
 
-        {/* Sky sun & cloud cutouts */}
+        <PaperMotesField variant="sunlit" className="z-10" />
+
+        {/* Sky sun & drifting cloud cutouts */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-12 mx-auto h-[420px] max-w-[1440px]"
         >
-          <Image
-            src="/art/sun-cloud-left.webp"
-            alt=""
-            width={640}
-            height={464}
-            priority
-            unoptimized
-            className="paper-sky-cutout absolute right-2 top-[280px] w-[140px] select-none sm:right-[4%] sm:top-6 sm:w-[190px]"
-          />
+          <div className="absolute right-2 top-[280px] w-[140px] sm:right-[4%] sm:top-6 sm:w-[190px]">
+            <SunburstHaloSvg className="absolute -left-[20%] -top-[28%] w-[115%] opacity-75" />
+            <Image
+              src="/art/sun-cloud-left.webp"
+              alt=""
+              width={640}
+              height={464}
+              priority
+              unoptimized
+              className="paper-sky-cutout paper-cloud-drift-a relative block h-auto w-full select-none"
+            />
+          </div>
           <Image
             src="/art/cloud-right-bottom.webp"
             alt=""
             width={515}
             height={262}
             unoptimized
-            className="paper-sky-cutout absolute left-[46%] top-[300px] hidden w-[130px] select-none md:block"
+            className="paper-sky-cutout paper-cloud-drift-b absolute left-[46%] top-[300px] hidden w-[130px] select-none md:block"
           />
         </div>
 
         {/* Poster typography */}
         <div className="relative z-20 mx-auto w-full max-w-[1360px] px-5 pt-7 sm:px-8 sm:pt-10">
-          <h1 className="font-display max-w-[14ch] text-[clamp(2.5rem,7.2vw,4.6rem)] font-bold leading-[0.95] tracking-[-0.03em] text-[#12212b]">
+          <h1 className="font-display paper-hero-unfold-1 max-w-[14ch] text-[clamp(2.5rem,7.2vw,4.6rem)] font-bold leading-[0.95] tracking-[-0.03em] text-[#12212b]">
             {profile.name}
           </h1>
 
-          <div className="mt-5 grid grid-cols-1 items-end gap-4 border-t border-[#12212b]/26 pt-4 md:grid-cols-12">
+          <div className="paper-hero-unfold-2 mt-5 grid grid-cols-1 items-end gap-4 border-t border-[#12212b]/26 pt-4 md:grid-cols-12">
             <p className="max-w-[50ch] text-[15px] font-medium leading-[1.55] text-[#142530] sm:text-base md:col-span-7">
               {journey.hero.subtitle[lang]}
             </p>
@@ -113,14 +124,9 @@ export function HeroPaperStage({
             unoptimized
             className="paper-plane-shadow absolute top-[8%] left-1/2 h-auto min-h-[82%] w-[114%] max-w-none -translate-x-1/2 select-none object-cover object-top"
           />
-          <Image
-            src="/art/layer-origami-birds.webp"
-            alt=""
-            width={560}
-            height={260}
-            unoptimized
-            className="absolute left-[14%] top-[10%] z-10 w-[145px] select-none sm:w-[185px]"
-          />
+          <div className="absolute left-[14%] top-[8%] z-10 w-[140px] select-none sm:w-[175px]">
+            <OrigamiFlockSvg className="block h-auto w-full" />
+          </div>
           <Image
             src="/art/layer-valley-landmarks.webp"
             alt=""
@@ -179,56 +185,86 @@ export function HeroPaperStage({
         <div className="paper-grain absolute inset-0 opacity-45 mix-blend-multiply" />
       </div>
 
-      {/* Plane 1: Hand-cut Sun & Drifting Paper Clouds nestled cleanly inside open sky clearing */}
+      {/* Plane 1: Hand-cut Sun with Rotating Drafting Halo, Drifting Clouds, Origami Glider & Sunlit Motes */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-14 mx-auto h-[420px] max-w-[1440px]"
+        className="pointer-events-none absolute inset-x-0 top-14 mx-auto h-[460px] max-w-[1440px]"
         style={{
           opacity: 'calc(1 - var(--hero-mtn-clear, 0) * 1.15)',
           willChange: 'opacity',
         }}
       >
-        <Image
-          src="/art/sun-cloud-left.webp"
-          alt=""
-          width={640}
-          height={464}
-          priority
-          unoptimized
-          className="paper-sky-cutout absolute right-[17%] top-4 w-[188px] select-none xl:right-[18%] xl:w-[218px]"
+        <PaperMotesField variant="sunlit" />
+
+        <div
+          className="absolute right-[17%] top-4 w-[188px] xl:right-[18%] xl:w-[218px]"
           style={{
             transform:
               'translate3d(calc(var(--hero-zoom, 0) * 18vw + var(--ptr-x, 0) * 16px), calc(var(--hero-zoom, 0) * -14vh + var(--ptr-y, 0) * -8px), 0) rotate(calc(var(--hero-zoom, 0) * 12deg))',
             willChange: 'transform',
           }}
-        />
-        <Image
-          src="/art/cloud-right-top.webp"
-          alt=""
-          width={552}
-          height={272}
-          priority
-          unoptimized
-          className="paper-sky-cutout absolute left-[57%] top-[282px] w-[124px] select-none xl:top-[308px] xl:w-[138px]"
+        >
+          <SunburstHaloSvg className="absolute -left-[22%] -top-[30%] w-[112%] opacity-80" />
+          <Image
+            src="/art/sun-cloud-left.webp"
+            alt=""
+            width={640}
+            height={464}
+            priority
+            unoptimized
+            className="paper-sky-cutout paper-cloud-drift-a relative block h-auto w-full select-none"
+          />
+        </div>
+
+        {/* Soaring folded origami paper glider tracing a stitched sky arc */}
+        <div
+          className="absolute right-[21%] top-[238px] w-[142px] xl:right-[23%] xl:top-[264px] xl:w-[158px]"
+          style={{
+            transform:
+              'translate3d(calc(var(--hero-zoom, 0) * 24vw + var(--ptr-x, 0) * -12px), calc(var(--hero-zoom, 0) * -16vh + var(--ptr-y, 0) * -7px), 0)',
+            willChange: 'transform',
+          }}
+        >
+          <PaperGliderFlightSvg />
+        </div>
+
+        <div
+          className="absolute left-[57%] top-[282px] w-[124px] xl:top-[308px] xl:w-[138px]"
           style={{
             transform:
               'translate3d(calc(var(--hero-zoom, 0) * -16vw + var(--ptr-x, 0) * -14px), calc(var(--hero-zoom, 0) * -10vh + var(--ptr-y, 0) * -6px), 0)',
             willChange: 'transform',
           }}
-        />
-        <Image
-          src="/art/cloud-right-bottom.webp"
-          alt=""
-          width={515}
-          height={262}
-          unoptimized
-          className="paper-sky-cutout absolute left-[34%] top-[292px] w-[108px] select-none xl:top-[322px] xl:w-[118px]"
+        >
+          <Image
+            src="/art/cloud-right-top.webp"
+            alt=""
+            width={552}
+            height={272}
+            priority
+            unoptimized
+            className="paper-sky-cutout paper-cloud-drift-b block h-auto w-full select-none"
+          />
+        </div>
+
+        <div
+          className="absolute left-[34%] top-[292px] w-[108px] xl:top-[322px] xl:w-[118px]"
           style={{
             transform:
               'translate3d(calc(var(--hero-zoom, 0) * -22vw + var(--ptr-x, 0) * -20px), calc(var(--hero-zoom, 0) * -8vh + var(--ptr-y, 0) * -9px), 0)',
             willChange: 'transform',
           }}
-        />
+        >
+          <Image
+            src="/art/cloud-right-bottom.webp"
+            alt=""
+            width={515}
+            height={262}
+            unoptimized
+            className="paper-sky-cutout paper-cloud-drift-a block h-auto w-full select-none"
+            style={{ animationDelay: '-4.2s' }}
+          />
+        </div>
       </div>
 
       {/* Plane 1.5 (Typography Plane): Monumental Bitter Poster centered inside the open pine clearing */}
@@ -242,11 +278,11 @@ export function HeroPaperStage({
           willChange: 'transform, opacity',
         }}
       >
-        <h1 className="font-display max-w-[13ch] text-[clamp(2.75rem,4.9vw,4.55rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#12212b]">
+        <h1 className="font-display paper-hero-unfold-1 max-w-[13ch] text-[clamp(2.75rem,4.9vw,4.55rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#12212b]">
           {profile.name}
         </h1>
 
-        <div className="mt-5 grid grid-cols-12 items-end gap-6 border-t border-[#12212b]/26 pt-4">
+        <div className="paper-hero-unfold-2 mt-5 grid grid-cols-12 items-end gap-6 border-t border-[#12212b]/26 pt-4">
           <p className="col-span-8 max-w-[46ch] text-[15px] font-medium leading-[1.55] text-[#142530] xl:text-base">
             {journey.hero.subtitle[lang]}
           </p>
@@ -263,6 +299,17 @@ export function HeroPaperStage({
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Delicate folded-paper scroll cue at bottom-center clearing, dissolving cleanly on scroll */}
+      <div
+        className="pointer-events-none absolute bottom-5 left-1/2 z-[25] -translate-x-1/2"
+        style={{
+          opacity: 'calc(clamp(0, 1 - var(--hero-fade, 0) * 1.8, 1))',
+          willChange: 'opacity',
+        }}
+      >
+        <ScrollFoldCueSvg />
       </div>
 
       {/* Planes 2–6: Layered Mountain Valley Horizons parting & sinking cleanly OUT of Work's window */}

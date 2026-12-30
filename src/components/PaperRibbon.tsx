@@ -309,7 +309,7 @@ export function PaperNavBar({
         </div>
       </div>
 
-      {/* Delicate hand-torn 300gsm bottom deckle lip */}
+      {/* Delicate hand-torn 300gsm bottom deckle lip + gliding origami scroll thread */}
       <div
         aria-hidden
         className="pointer-events-none relative z-10 -mt-[1px] h-[10px] w-full select-none"
@@ -317,6 +317,38 @@ export function PaperNavBar({
         <div
           className={`header-paper-grain header-deckle-lip h-full w-full transition-colors duration-400 ${activeBg}`}
         />
+
+        {/* Whisper-fine stitched world progress rule + origami paper glider riding --world-p */}
+        <div
+          className={`absolute inset-x-0 -bottom-[2px] h-[2px] transition-opacity duration-300 ${
+            scrolled ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <div
+            className="h-full w-full origin-left"
+            style={{
+              backgroundColor: isDark ? 'rgba(240, 179, 106, 0.58)' : 'rgba(140, 82, 32, 0.45)',
+              transform: 'scaleX(var(--world-p, 0))',
+              willChange: 'transform',
+            }}
+          />
+          <div
+            className="absolute -top-[9px] left-0 w-[26px]"
+            style={{
+              transform: 'translate3d(calc(var(--world-p, 0) * (100vw - 32px)), 0, 0)',
+              willChange: 'transform',
+            }}
+          >
+            <Image
+              src="/art/header-paper-glider.webp"
+              alt=""
+              width={84}
+              height={56}
+              unoptimized
+              className="block h-auto w-full drop-shadow-[0_2px_4px_rgba(10,20,26,0.28)]"
+            />
+          </div>
+        </div>
       </div>
 
       {/* Mobile unfolding archival cotton folio sheet with matching deckle edge */}

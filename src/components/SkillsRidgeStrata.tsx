@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { journey, type Lang } from '@/content';
+import { StudioCraftAccentsSvg } from './KineticPaperAccents';
 
 const SHEET_STOCKS = [
   {
@@ -216,6 +217,8 @@ export function SkillsRidgeStrata({
           className="paper-grain pointer-events-none absolute inset-0 opacity-45 mix-blend-multiply"
         />
 
+        <StudioCraftAccentsSvg className="z-10" />
+
         {/* Upper Archival Colophon: Skills & Education + Universitas Indonesia Electrical Engineering */}
         <div className="relative z-20 mx-auto w-full max-w-[1060px] shrink-0 px-10 pb-8 xl:max-w-[1140px] xl:px-12 xl:pb-10">
           <div className="grid grid-cols-12 items-end gap-8">
@@ -259,7 +262,7 @@ export function SkillsRidgeStrata({
             return (
               <article
                 key={group.label.en}
-                className={`${stock.surface} group relative -mt-1.5 flex items-center ${
+                className={`${stock.surface} paper-swatch-lift group relative -mt-1.5 flex items-center ${
                   isLast ? 'flex-1 items-start pt-8 xl:pt-10' : 'py-6 xl:py-7'
                 }`}
                 style={{
@@ -285,8 +288,12 @@ export function SkillsRidgeStrata({
                 </div>
 
                 <div className="mx-auto grid w-full max-w-[1060px] grid-cols-12 items-baseline gap-8 px-10 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 xl:max-w-[1140px] xl:px-12">
-                  <div className="col-span-4">
-                    <h3 className="font-display text-lg font-bold text-[#12212b] xl:text-xl">
+                  <div className="col-span-4 flex items-center gap-2.5">
+                    <span
+                      aria-hidden
+                      className="inline-block h-[2px] w-0 bg-[#8c5220] transition-all duration-300 ease-out group-hover:w-5"
+                    />
+                    <h3 className="font-display text-lg font-bold text-[#12212b] transition-colors duration-200 group-hover:text-[#784316] xl:text-xl">
                       {group.label[lang]}
                     </h3>
                   </div>
@@ -310,13 +317,23 @@ export function SkillsRidgeStrata({
           willChange: 'opacity',
         }}
       >
+        {/* Warm golden starlight peeking along the vertical hand-torn seam right as screens begin parting */}
+        <div
+          className="absolute inset-y-0 left-1/2 z-0 w-24 -translate-x-1/2"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(240,179,106,0) 0%, rgba(240,179,106,0.34) 50%, rgba(240,179,106,0) 100%)',
+            opacity: 'calc(clamp(0, var(--shoji-split, 0) * 3.5, 1) * (1 - var(--shoji-split, 0)))',
+            willChange: 'opacity',
+          }}
+        />
         <Image
           src="/art/shoji-screen-left.webp"
           alt=""
           width={760}
           height={1000}
           unoptimized
-          className="paper-shoji-shadow-left absolute inset-y-0 left-0 h-full w-[53.5vw] max-w-none select-none object-cover object-right"
+          className="paper-shoji-shadow-left absolute inset-y-0 left-0 z-10 h-full w-[53.5vw] max-w-none select-none object-cover object-right"
           style={{
             transform: 'translate3d(calc(var(--shoji-split, 0) * -58vw), 0, 0)',
             willChange: 'transform',
@@ -328,7 +345,7 @@ export function SkillsRidgeStrata({
           width={760}
           height={1000}
           unoptimized
-          className="paper-shoji-shadow-right absolute inset-y-0 right-0 h-full w-[53.5vw] max-w-none select-none object-cover object-left"
+          className="paper-shoji-shadow-right absolute inset-y-0 right-0 z-10 h-full w-[53.5vw] max-w-none select-none object-cover object-left"
           style={{
             transform: 'translate3d(calc(var(--shoji-split, 0) * 58vw), 0, 0)',
             willChange: 'transform',

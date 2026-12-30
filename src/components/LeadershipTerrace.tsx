@@ -4,17 +4,21 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { journey, ui, type Lang } from '@/content';
 import { ArrowLeftIcon, ArrowRightIcon } from './Icons';
-import { DuskLanternCordSvg } from './KineticPaperAccents';
+import {
+  DuskLanternCordSvg,
+  DuskSwallowSilhouetteSvg,
+  PaperMotesField,
+} from './KineticPaperAccents';
 
 /**
  * Hand-cut pleated washi lanterns flanking the upper twilight veranda, clear of
- * all center typography while swinging softly with scroll velocity (`--scroll-v`).
+ * all center typography while swinging softly with both idle breeze and scroll velocity (`--scroll-v`).
  */
 const DUSK_LANTERNS = [
-  { left: '4.5%', top: '60px', size: 46, sway: 16 },
-  { left: '11.5%', top: '72px', size: 38, sway: -13 },
-  { left: '88.5%', top: '72px', size: 38, sway: 13 },
-  { left: '95.5%', top: '60px', size: 46, sway: -16 },
+  { left: '4.5%', top: '60px', size: 46, sway: 16, breezeDur: '5.8s', delay: '-0.6s' },
+  { left: '11.5%', top: '72px', size: 38, sway: -13, breezeDur: '4.9s', delay: '-2.1s' },
+  { left: '88.5%', top: '72px', size: 38, sway: 13, breezeDur: '5.3s', delay: '-3.4s' },
+  { left: '95.5%', top: '60px', size: 46, sway: -16, breezeDur: '6.2s', delay: '-1.5s' },
 ] as const;
 
 export const DUSK_PLAYBILL_COUNT = journey.leadership.roles.length + 1; // 4 roles + 1 Recognition Ledger
@@ -78,6 +82,7 @@ export function LeadershipTerrace({
           className="relative h-[220px] w-full overflow-hidden bg-gradient-to-b from-[#1e1726] via-[#34263b] to-[#241a28] sm:h-[270px]"
         >
           <div className="paper-grain absolute inset-0 opacity-24 mix-blend-multiply" />
+          <PaperMotesField variant="dusk" className="z-20 opacity-85" />
           <Image
             src="/art/dusk-pavilion-eaves.webp"
             alt=""
@@ -87,6 +92,7 @@ export function LeadershipTerrace({
             className="paper-shadow-wing absolute inset-x-0 top-0 z-30 h-[72px] w-full select-none object-cover object-top sm:h-[96px]"
           />
           <div className="paper-sky-cutout absolute left-1/2 top-[34%] z-0 size-20 -translate-x-1/2 rounded-full border-2 border-[#8e462c] bg-[#e59256] sm:size-26" />
+          <DuskSwallowSilhouetteSvg className="absolute left-1/2 top-[28%] z-10 w-[180px] -translate-x-1/2" />
           <Image
             src="/art/layer-dusk-mountains.webp"
             alt=""
@@ -148,61 +154,63 @@ export function LeadershipTerrace({
           </div>
 
           <div className="mt-7">
-            {activeRole ? (
-              <div>
-                <h3 className="font-display text-2xl font-bold leading-tight text-[#fff7e8] sm:text-3xl">
-                  {activeRole.title[lang]}
-                </h3>
-                <p className="tabular-nums mt-2 text-sm font-semibold text-[#f0b36a]">
-                  <span>
-                    {typeof activeRole.org === 'string' ? activeRole.org : activeRole.org[lang]}
-                  </span>
-                  <span aria-hidden className="mx-2 text-[#f4ecdc]/35">
-                    ·
-                  </span>
-                  <span className="text-[#d9c4b0]">{activeRole.period[lang]}</span>
-                  {activeRole.badge && (
-                    <>
-                      <span aria-hidden className="mx-2 text-[#f4ecdc]/35">
-                        ·
-                      </span>
-                      <span className="whitespace-nowrap italic text-[#f0b36a]">
-                        {activeRole.badge[lang]}
-                      </span>
-                    </>
-                  )}
-                </p>
-                <p className="mt-4 max-w-[58ch] text-[15.5px] leading-[1.7] text-[#e6dcd6]">
-                  {activeRole.summary[lang]}
-                </p>
-                {activeRole.projectId && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenProject(activeRole.projectId!)}
-                    className="mt-5 inline-flex min-h-11 items-center gap-2 border-b-2 border-[#f0b36a] pb-0.5 text-sm font-bold text-[#f0b36a]"
-                  >
-                    <span>{ui.projects.related[lang]}</span>
-                    <ArrowRightIcon className="size-3.5" />
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className="divide-y divide-[#f4ecdc]/14">
-                {awards.map((award, idx) => (
-                  <div key={`${award.year}-${idx}`} className="grid grid-cols-12 gap-3 py-4">
-                    <span className="font-display tabular-nums col-span-3 text-lg font-bold text-[#f0b36a]">
-                      {award.year}
+            <div key={`flow-dusk-body-${safeIdx}`} className="paper-copy-settle">
+              {activeRole ? (
+                <div>
+                  <h3 className="font-display text-2xl font-bold leading-tight text-[#fff7e8] sm:text-3xl">
+                    {activeRole.title[lang]}
+                  </h3>
+                  <p className="tabular-nums mt-2 text-sm font-semibold text-[#f0b36a]">
+                    <span>
+                      {typeof activeRole.org === 'string' ? activeRole.org : activeRole.org[lang]}
                     </span>
-                    <div className="col-span-9">
-                      <h3 className="font-display text-base font-bold text-[#fff7e8]">
-                        {award.title[lang]}
-                      </h3>
-                      <p className="mt-0.5 text-xs text-[#d6c9c2]">{award.detail[lang]}</p>
+                    <span aria-hidden className="mx-2 text-[#f4ecdc]/35">
+                      ·
+                    </span>
+                    <span className="text-[#d9c4b0]">{activeRole.period[lang]}</span>
+                    {activeRole.badge && (
+                      <>
+                        <span aria-hidden className="mx-2 text-[#f4ecdc]/35">
+                          ·
+                        </span>
+                        <span className="whitespace-nowrap italic text-[#f0b36a]">
+                          {activeRole.badge[lang]}
+                        </span>
+                      </>
+                    )}
+                  </p>
+                  <p className="mt-4 max-w-[58ch] text-[15.5px] leading-[1.7] text-[#e6dcd6]">
+                    {activeRole.summary[lang]}
+                  </p>
+                  {activeRole.projectId && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenProject(activeRole.projectId!)}
+                      className="mt-5 inline-flex min-h-11 items-center gap-2 border-b-2 border-[#f0b36a] pb-0.5 text-sm font-bold text-[#f0b36a]"
+                    >
+                      <span>{ui.projects.related[lang]}</span>
+                      <ArrowRightIcon className="size-3.5" />
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="divide-y divide-[#f4ecdc]/14">
+                  {awards.map((award, idx) => (
+                    <div key={`${award.year}-${idx}`} className="grid grid-cols-12 gap-3 py-4">
+                      <span className="font-display tabular-nums col-span-3 text-lg font-bold text-[#f0b36a]">
+                        {award.year}
+                      </span>
+                      <div className="col-span-9">
+                        <h3 className="font-display text-base font-bold text-[#fff7e8]">
+                          {award.title[lang]}
+                        </h3>
+                        <p className="mt-0.5 text-xs text-[#d6c9c2]">{award.detail[lang]}</p>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+            </div>
 
             <div className="mt-8 flex items-center justify-between border-t border-[#f4ecdc]/14 pt-4">
               <div className="flex items-center gap-2">
@@ -280,6 +288,18 @@ export function LeadershipTerrace({
         <div className="paper-grain absolute inset-0 opacity-24 mix-blend-multiply" />
       </div>
 
+      {/* Rising twilight lantern fireflies drifting gently up from the dusk peaks */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-10"
+        style={{
+          opacity: 'calc(var(--dusk-enter, 0) * (1 - var(--dusk-exit, 0)))',
+          willChange: 'opacity',
+        }}
+      >
+        <PaperMotesField variant="dusk" />
+      </div>
+
       {/* TOP CANOPY PLANE: Carved Twilight Eaves + Flanking Pleated Washi Lanterns (zero text overlap) */}
       <div
         aria-hidden
@@ -316,19 +336,37 @@ export function LeadershipTerrace({
               willChange: 'transform',
             }}
           >
-            <Image
-              src="/art/lantern-cutout.webp"
-              alt=""
-              width={180}
-              height={260}
-              unoptimized
-              className="paper-lantern-shadow block h-auto w-full select-none"
-            />
+            <div
+              className="paper-lantern-breeze relative"
+              style={{
+                animationDuration: lantern.breezeDur,
+                animationDelay: lantern.delay,
+              }}
+            >
+              {/* Soft flickering backlit candle-core aura behind pleated washi body */}
+              <span
+                aria-hidden
+                className="paper-lantern-ember pointer-events-none absolute left-1/2 top-[43%] -z-10 size-[135%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(247, 197, 107, 0.52) 0%, rgba(232, 146, 72, 0.16) 52%, rgba(232, 146, 72, 0) 74%)',
+                  animationDelay: lantern.delay,
+                }}
+              />
+              <Image
+                src="/art/lantern-cutout.webp"
+                alt=""
+                width={180}
+                height={260}
+                unoptimized
+                className="paper-lantern-shadow relative block h-auto w-full select-none"
+              />
+            </div>
           </div>
         ))}
       </div>
 
-      {/* LOWER HORIZON DEPTH PLANES: Low Sinking Sunset Disc + Terracotta Peaks + Deep Plum Pines */}
+      {/* LOWER HORIZON DEPTH PLANES: Low Sinking Sunset Disc + Twilight Swallows + Terracotta Peaks + Deep Plum Pines */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[36vh] overflow-hidden"
@@ -340,13 +378,16 @@ export function LeadershipTerrace({
       >
         {/* Sinking sunset paper disc nestled low behind the terracotta mountain crest */}
         <div
-          className="paper-sky-cutout absolute left-1/2 top-[24%] z-0 size-28 rounded-full border-2 border-[#8e462c] bg-[#e59256] xl:size-32"
+          className="paper-sky-cutout absolute left-1/2 top-[24%] z-0 size-28 rounded-full border-2 border-[#8e462c] bg-[#e59256] shadow-[0_0_54px_rgba(229,146,86,0.35)] xl:size-32"
           style={{
             transform:
               'translate3d(calc(-50% + var(--dusk-scroll, 0) * -4vw), calc(var(--dusk-scroll, 0) * 44px), 0)',
             willChange: 'transform',
           }}
         />
+
+        {/* Distant twilight swallow silhouettes crossing the sunset glow */}
+        <DuskSwallowSilhouetteSvg className="absolute left-1/2 top-[16%] z-10 w-[230px] -translate-x-1/2" />
 
         <Image
           src="/art/layer-dusk-mountains.webp"

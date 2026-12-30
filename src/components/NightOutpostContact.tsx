@@ -4,7 +4,11 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { journey, profile, ui, type Lang } from '@/content';
 import { ArrowUpIcon, CopyIcon, ExternalIcon } from './Icons';
-import { NightConstellationSvg } from './KineticPaperAccents';
+import {
+  MoonAstrolabeHaloSvg,
+  NightConstellationSvg,
+  PaperMotesField,
+} from './KineticPaperAccents';
 
 const PAPER_STARS = [
   { left: '19%', top: '16%', size: 5, lift: 28 },
@@ -74,21 +78,24 @@ export function NightOutpostContact({
                 viewBox="0 0 8 8"
                 width={st.size}
                 height={st.size}
-                className="absolute fill-[#a68652]"
-                style={{ left: st.left, top: st.top }}
+                className="paper-star-twinkle absolute fill-[#a68652]"
+                style={{ left: st.left, top: st.top, animationDelay: `${-idx * 0.9}s` }}
               >
                 <circle cx="4" cy="4" r="3.4" />
               </svg>
             ))}
           </div>
-          <Image
-            src="/art/layer-crescent-moon.webp"
-            alt=""
-            width={220}
-            height={220}
-            unoptimized
-            className="paper-sky-cutout absolute right-[12%] top-[8%] z-10 w-[72px] select-none sm:w-[96px]"
-          />
+          <div className="absolute right-[12%] top-[8%] z-10 w-[72px] sm:w-[96px]">
+            <MoonAstrolabeHaloSvg className="absolute -inset-[44%] h-[188%] w-[188%] opacity-65" />
+            <Image
+              src="/art/layer-crescent-moon.webp"
+              alt=""
+              width={220}
+              height={220}
+              unoptimized
+              className="paper-sky-cutout relative block h-auto w-full select-none"
+            />
+          </div>
           <Image
             src="/art/layer-night-mountains.webp"
             alt=""
@@ -119,6 +126,7 @@ export function NightOutpostContact({
             aria-hidden
             className="paper-grain pointer-events-none absolute inset-0 opacity-18 mix-blend-multiply"
           />
+          <PaperMotesField variant="night" className="z-0 opacity-75" />
 
           <div className="relative z-10 mx-auto max-w-4xl px-5 sm:px-8">
             <h2
@@ -214,25 +222,42 @@ export function NightOutpostContact({
         className="paper-grain pointer-events-none absolute inset-0 opacity-22 mix-blend-multiply"
       />
 
-      {/* Plane 1: 3-Depth Hand-Punched Circular Brass Paper Pinholes + Starmap Hairlines */}
+      {/* Plane 1: 3-Depth Twinkling Brass Paper Pinholes + Starmap Hairlines + Shooting Comet */}
       <NightConstellationSvg stars={PAPER_STARS} className="z-10" />
 
-      {/* Plane 2: Hand-Cut 300gsm Golden-Ochre Crescent Moon rising gracefully into the starlit clearing */}
-      <Image
-        src="/art/layer-crescent-moon.webp"
-        alt=""
-        width={220}
-        height={220}
-        unoptimized
+      {/* Rising pale-gold midnight fireflies hovering near the lower alpine pines */}
+      <div
         aria-hidden
-        className="paper-sky-cutout pointer-events-none absolute right-[18%] top-[13%] z-10 w-[112px] select-none xl:right-[20%] xl:top-[14%] xl:w-[130px]"
+        className="pointer-events-none absolute inset-0 z-10"
+        style={{
+          opacity: 'var(--night-reveal, 0)',
+          willChange: 'opacity',
+        }}
+      >
+        <PaperMotesField variant="night" />
+      </div>
+
+      {/* Plane 2: Hand-Cut 300gsm Golden-Ochre Crescent Moon + Counter-Rotating Brass Astrolabe Halo */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute right-[18%] top-[13%] z-10 w-[112px] select-none xl:right-[20%] xl:top-[14%] xl:w-[130px]"
         style={{
           transform:
             'translate3d(calc(var(--ptr-x, 0) * 10px), calc((1 - var(--night-reveal, 0)) * 135px + var(--ptr-y, 0) * -6px), 0) rotate(calc((1 - var(--night-reveal, 0)) * -20deg))',
           opacity: 'calc(0.15 + var(--night-reveal, 0) * 0.85)',
           willChange: 'transform, opacity',
         }}
-      />
+      >
+        <MoonAstrolabeHaloSvg className="absolute -inset-[46%] h-[192%] w-[192%] opacity-85" />
+        <Image
+          src="/art/layer-crescent-moon.webp"
+          alt=""
+          width={220}
+          height={220}
+          unoptimized
+          className="paper-sky-cutout relative block h-auto w-full select-none"
+        />
+      </div>
 
       {/* Plane 3 & 4: Uncropped Twilight Indigo Peaks & Midnight Pines along lower observatory horizon */}
       <div
@@ -274,37 +299,51 @@ export function NightOutpostContact({
         />
       </div>
 
-      {/* Plane 5 (OBSERVATORY PINE ARCHWAY): Uncropped tall cut-paper midnight pines framing outer clearing */}
+      {/* Plane 5 (OBSERVATORY PINE ARCHWAY): Uncropped tall cut-paper midnight pines breathing gently in night air */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 top-[52px] z-20 overflow-hidden"
       >
-        <Image
-          src="/art/night-arch-left.webp"
-          alt=""
-          width={400}
-          height={732}
-          unoptimized
-          className="paper-shadow-wing absolute bottom-0 left-0 h-[86%] w-auto max-w-none select-none"
+        <div
+          className="absolute bottom-0 left-0 h-[86%]"
           style={{
             transform:
               'translate3d(calc(-40% + (1 - var(--night-reveal, 0)) * -14vw + var(--ptr-x, 0) * -14px), 0, 0)',
             willChange: 'transform',
           }}
-        />
-        <Image
-          src="/art/night-arch-right.webp"
-          alt=""
-          width={402}
-          height={732}
-          unoptimized
-          className="paper-shadow-wing absolute bottom-0 right-0 h-[86%] w-auto max-w-none select-none"
+        >
+          <Image
+            src="/art/night-arch-left.webp"
+            alt=""
+            width={400}
+            height={732}
+            unoptimized
+            className="paper-shadow-wing paper-fern-sway block h-full w-auto max-w-none select-none"
+            style={{ transformOrigin: '0% 100%', animationDuration: '11.5s' }}
+          />
+        </div>
+        <div
+          className="absolute bottom-0 right-0 h-[86%]"
           style={{
             transform:
               'translate3d(calc(40% + (1 - var(--night-reveal, 0)) * 14vw + var(--ptr-x, 0) * -14px), 0, 0)',
             willChange: 'transform',
           }}
-        />
+        >
+          <Image
+            src="/art/night-arch-right.webp"
+            alt=""
+            width={402}
+            height={732}
+            unoptimized
+            className="paper-shadow-wing paper-fern-sway block h-full w-auto max-w-none select-none"
+            style={{
+              transformOrigin: '100% 100%',
+              animationDuration: '12.8s',
+              animationDelay: '-4.5s',
+            }}
+          />
+        </div>
       </div>
 
       {/* CENTER OBSERVATORY CONTACT LETTER (emerges cleanly once Shoji cotton tear opens wide) */}
