@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { journey, profile, ui, type Lang } from '@/content';
-import { ArrowRightIcon } from './Icons';
+import { ArrowDownIcon, ArrowRightIcon } from './Icons';
 import {
   OrigamiFlockSvg,
   PaperGliderFlightSvg,
@@ -14,15 +14,11 @@ import {
 /**
  * Act 1 — The 8-Plane Sunlit Overlook & Pine Portal Gate.
  *
- * In continuous desktop stage mode (`stage`):
- * Scrolling zooms the camera straight THROUGH the layered cut-paper valley:
- * 1. Typography lifts & dissolves cleanly (`--hero-fade`)
- * 2. Sky cerulean backdrop & drifting clouds dissolve as the valley opens (`--hero-portal`)
- * 3. Far mist peaks, slate mountains, origami swallows, apricot pylons/UI dome, and pine
- *    ridge zoom past & part downward/outward
- * 4. Our newly crafted deep-pine cut-paper forest archway (`portal-pine-left/right.webp`)
- *    scales up and parts wide left & right (±48vw), physically unveiling Act 2 (The Hollow
- *    Exhibition Chamber) emerging directly through the central opening!
+ * - Mobile / Tablet (`flow`): Re-composed vertically as a handheld Cut-Paper
+ *   Pop-Up Diorama with portrait pine portal framing wings, soaring origami
+ *   glider across the upper sunlit sky, tactile thumb-reachable CTA pair, and
+ *   featherweight GPU multiplane parallax (`--m-hero-p`).
+ * - Desktop (`stage`): Full-viewport continuous 100svh portal zoom-through.
  */
 export function HeroPaperStage({
   lang,
@@ -42,7 +38,7 @@ export function HeroPaperStage({
       <section
         id="sky"
         aria-label={profile.name}
-        className="relative flex min-h-svh flex-col justify-between overflow-hidden bg-gradient-to-b from-[#78a6bc] via-[#89b3c6] to-[#9cc0ce] pt-16 sm:pt-20"
+        className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#78a6bc] via-[#89b3c6] to-[#9cc0ce] pt-14 sm:pt-16"
       >
         <div
           aria-hidden
@@ -51,13 +47,21 @@ export function HeroPaperStage({
 
         <PaperMotesField variant="sunlit" className="z-10" />
 
-        {/* Sky sun & drifting cloud cutouts */}
+        {/* Portrait Sky Composition: Marigold Sun + Rotating Halo + Soaring Origami Glider */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-12 mx-auto h-[420px] max-w-[1440px]"
+          className="pointer-events-none absolute inset-x-0 top-12 mx-auto h-[54svh] max-w-[1024px] overflow-hidden"
         >
-          <div className="absolute right-2 top-[280px] w-[140px] sm:right-[4%] sm:top-6 sm:w-[190px]">
-            <SunburstHaloSvg className="absolute -left-[20%] -top-[28%] w-[115%] opacity-75" />
+          {/* Sun & cloud nestled in upper-right breathing space without colliding with headline */}
+          <div
+            className="absolute -right-5 top-5 w-[142px] sm:right-[4%] sm:top-6 sm:w-[192px]"
+            style={{
+              transform:
+                'translate3d(calc(var(--m-hero-p, 0) * 18px), calc(var(--m-hero-p, 0) * -28px), 0)',
+              willChange: 'transform',
+            }}
+          >
+            <SunburstHaloSvg className="absolute -left-[22%] -top-[28%] w-[114%] opacity-78" />
             <Image
               src="/art/sun-cloud-left.webp"
               alt=""
@@ -68,44 +72,125 @@ export function HeroPaperStage({
               className="paper-sky-cutout paper-cloud-drift-a relative block h-auto w-full select-none"
             />
           </div>
+
+          {/* Soaring origami paper glider & stitched trail animating across the portrait mid-sky */}
+          <div
+            className="absolute right-[6%] top-[62%] w-[120px] sm:right-[10%] sm:top-[58%] sm:w-[152px]"
+            style={{
+              transform:
+                'translate3d(calc(var(--m-hero-p, 0) * 28px), calc(var(--m-hero-p, 0) * -22px), 0)',
+              willChange: 'transform',
+            }}
+          >
+            <PaperGliderFlightSvg />
+          </div>
+        </div>
+
+        {/* Full-Height Framing Pine Portal Proscenium Wings — anchored cleanly beneath top valance, zero mid-air cut */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 top-[48px] z-20 overflow-hidden"
+        >
           <Image
-            src="/art/cloud-right-bottom.webp"
+            src="/art/portal-pine-left.webp"
             alt=""
-            width={515}
-            height={262}
+            width={720}
+            height={810}
+            priority
             unoptimized
-            className="paper-sky-cutout paper-cloud-drift-b absolute left-[46%] top-[300px] hidden w-[130px] select-none md:block"
+            className="paper-shadow-wing absolute bottom-0 left-0 h-full w-auto max-w-none select-none opacity-90"
+            style={{
+              transform:
+                'translate3d(calc(-78% - var(--m-hero-p, 0) * 18vw), calc(var(--m-hero-p, 0) * 16px), 0)',
+              willChange: 'transform',
+            }}
+          />
+          <Image
+            src="/art/portal-pine-right.webp"
+            alt=""
+            width={720}
+            height={810}
+            priority
+            unoptimized
+            className="paper-shadow-wing absolute bottom-0 right-0 h-full w-auto max-w-none select-none opacity-90"
+            style={{
+              transform:
+                'translate3d(calc(78% + var(--m-hero-p, 0) * 18vw), calc(var(--m-hero-p, 0) * 16px), 0)',
+              willChange: 'transform',
+            }}
           />
         </div>
 
-        {/* Poster typography */}
-        <div className="relative z-20 mx-auto w-full max-w-[1360px] px-5 pt-7 sm:px-8 sm:pt-10">
-          <h1 className="font-display paper-hero-unfold-1 max-w-[14ch] text-[clamp(2.5rem,7.2vw,4.6rem)] font-bold leading-[0.95] tracking-[-0.03em] text-[#12212b]">
+        {/* Portrait Editorial Title & Tactile Thumb Action Block */}
+        <div
+          className="relative z-20 mx-auto w-full max-w-4xl px-5 pt-7 sm:px-8 sm:pt-12"
+          style={{
+            transform: 'translate3d(0, calc(var(--m-hero-p, 0) * -24px), 0)',
+            opacity: 'calc(clamp(0.15, 1 - var(--m-hero-p, 0) * 0.9, 1))',
+            willChange: 'transform, opacity',
+          }}
+        >
+          <h1 className="font-display paper-hero-unfold-1 max-w-[10.5ch] text-[clamp(2.45rem,10.2vw,4.35rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#12212b] sm:max-w-[14ch]">
             {profile.name}
           </h1>
 
-          <div className="paper-hero-unfold-2 mt-5 grid grid-cols-1 items-end gap-4 border-t border-[#12212b]/26 pt-4 md:grid-cols-12">
-            <p className="max-w-[50ch] text-[15px] font-medium leading-[1.55] text-[#142530] sm:text-base md:col-span-7">
-              {journey.hero.subtitle[lang]}
-            </p>
-            <div className="flex flex-wrap items-center gap-6 md:col-span-5 md:justify-end">
+          <div className="paper-hero-unfold-2 mt-5 border-t border-[#12212b]/24 pt-4 sm:mt-6 sm:flex sm:items-end sm:justify-between sm:gap-8">
+            <div className="max-w-[34ch] sm:max-w-[44ch]">
+              <p className="text-[15.5px] font-semibold leading-[1.48] text-[#12212b] sm:text-base">
+                {journey.hero.subtitle[lang]}
+              </p>
+              <p className="mt-1.5 text-[13px] font-medium tracking-[0.015em] text-[#1d3340]/88">
+                {profile.location[lang]}
+              </p>
+            </div>
+
+            {/* Tactile folded-paper primary CTA + direct Contact anchor */}
+            <div className="mt-5 flex flex-wrap items-center gap-5 sm:mt-0 sm:shrink-0">
               <button
                 type="button"
                 onClick={onExplore}
-                className="group inline-flex min-h-11 items-center gap-2.5 border-b-2 border-[#12212b] pb-1 text-[15px] font-bold tracking-[0.01em] text-[#12212b] transition-colors hover:border-[#784316] hover:text-[#66360f]"
+                className="header-cv-slip inline-flex min-h-11 items-center gap-2 border border-[#8a7357]/45 bg-[#f6efe0] px-4 py-2 text-sm font-bold tracking-[0.01em] text-[#12212b] shadow-[0_6px_14px_rgba(16,32,42,0.18)] active:scale-[0.97]"
               >
                 <span>{ui.hero.explore[lang]}</span>
-                <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <ArrowDownIcon className="size-4 text-[#8c5220]" />
               </button>
+
+              <a
+                href="#contact"
+                className="inline-flex min-h-11 items-center gap-1.5 border-b-2 border-[#12212b]/65 pb-0.5 text-sm font-bold text-[#12212b] transition-colors active:opacity-75"
+              >
+                <span>{ui.nav.contact[lang]}</span>
+                <ArrowRightIcon className="size-3.5 text-[#12212b]" />
+              </a>
             </div>
           </div>
         </div>
 
-        {/* Multiplane landscape base */}
+        {/* Portrait Multiplane Pop-Up Diorama Stage */}
         <div
           aria-hidden
-          className="relative z-10 mt-6 h-[290px] w-full overflow-hidden sm:h-[360px] md:h-[420px]"
+          className="relative z-10 mt-6 h-[40svh] min-h-[268px] max-h-[410px] w-full overflow-hidden sm:h-[42svh] sm:max-h-[440px]"
         >
+          {/* Soft low cloud gliding cleanly above far mountain ridges (never overlaps CTA on short screens) */}
+          <div
+            className="absolute -left-5 top-0 z-0 w-[96px] opacity-88 sm:left-[6%] sm:w-[130px]"
+            style={{
+              transform:
+                'translate3d(calc(var(--m-hero-p, 0) * -20px), calc(var(--m-hero-p, 0) * 10px), 0)',
+              willChange: 'transform',
+            }}
+          >
+            <Image
+              src="/art/cloud-right-bottom.webp"
+              alt=""
+              width={515}
+              height={262}
+              unoptimized
+              className="paper-sky-cutout paper-cloud-drift-b block h-auto w-full select-none"
+            />
+          </div>
+
+          {/* Plane 1: Far cerulean mist peaks */}
           <Image
             src="/art/layer-far-peaks.webp"
             alt=""
@@ -113,8 +198,15 @@ export function HeroPaperStage({
             height={430}
             priority
             unoptimized
-            className="paper-shadow-far absolute -top-[4%] left-1/2 h-auto min-h-[82%] w-[114%] max-w-none -translate-x-1/2 select-none object-cover object-top"
+            className="paper-shadow-far absolute -top-[2%] left-1/2 h-auto min-h-[84%] w-[134%] max-w-none select-none object-cover object-top sm:w-[114%]"
+            style={{
+              transform:
+                'translate3d(-50%, calc(var(--m-hero-p, 0) * 18px), 0)',
+              willChange: 'transform',
+            }}
           />
+
+          {/* Plane 2: Hand-inked slate peaks */}
           <Image
             src="/art/layer-mountains.webp"
             alt=""
@@ -122,11 +214,27 @@ export function HeroPaperStage({
             height={481}
             priority
             unoptimized
-            className="paper-plane-shadow absolute top-[8%] left-1/2 h-auto min-h-[82%] w-[114%] max-w-none -translate-x-1/2 select-none object-cover object-top"
+            className="paper-plane-shadow absolute top-[9%] left-1/2 h-auto min-h-[84%] w-[134%] max-w-none select-none object-cover object-top sm:w-[114%]"
+            style={{
+              transform:
+                'translate3d(-50%, calc(var(--m-hero-p, 0) * 30px), 0)',
+              willChange: 'transform',
+            }}
           />
-          <div className="absolute left-[14%] top-[8%] z-10 w-[140px] select-none sm:w-[175px]">
+
+          {/* Plane 3: Living origami swallow flock soaring above the ridge */}
+          <div
+            className="absolute left-[10%] top-[6%] z-10 w-[132px] select-none sm:left-[18%] sm:w-[180px]"
+            style={{
+              transform:
+                'translate3d(calc(var(--m-hero-p, 0) * 32px), calc(var(--m-hero-p, 0) * -14px), 0)',
+              willChange: 'transform',
+            }}
+          >
             <OrigamiFlockSvg className="block h-auto w-full" />
           </div>
+
+          {/* Plane 4: Apricot valley landmarks framed cleanly for portrait screens */}
           <Image
             src="/art/layer-valley-landmarks.webp"
             alt=""
@@ -134,8 +242,15 @@ export function HeroPaperStage({
             height={530}
             priority
             unoptimized
-            className="paper-plane-shadow absolute top-[20%] left-1/2 z-10 h-auto min-h-[78%] w-[114%] max-w-none -translate-x-1/2 select-none object-cover object-top"
+            className="paper-plane-shadow absolute top-[21%] left-1/2 z-10 h-auto min-h-[80%] w-[124%] max-w-none select-none object-cover object-[56%_top] sm:w-[114%]"
+            style={{
+              transform:
+                'translate3d(-50%, calc(var(--m-hero-p, 0) * 42px), 0)',
+              willChange: 'transform',
+            }}
           />
+
+          {/* Plane 5: Deep pine foreground ridge */}
           <Image
             src="/art/layer-forest-ridge.webp"
             alt=""
@@ -143,8 +258,26 @@ export function HeroPaperStage({
             height={518}
             priority
             unoptimized
-            className="paper-shadow-near absolute -bottom-[2px] left-1/2 z-20 h-[62%] w-[114%] max-w-none -translate-x-1/2 select-none object-cover object-top"
+            className="paper-shadow-near absolute -bottom-[2px] left-1/2 z-20 h-[62%] w-[132%] max-w-none select-none object-cover object-top sm:w-[114%]"
+            style={{
+              transform:
+                'translate3d(-50%, calc(var(--m-hero-p, 0) * 50px), 0)',
+              willChange: 'transform',
+            }}
           />
+
+          {/* Subtle folded scroll cue sitting cleanly above the mobile bottom dock */}
+          <div
+            className="pointer-events-none absolute bottom-[78px] left-1/2 z-30 -translate-x-1/2 md:bottom-8"
+            style={{
+              opacity: 'calc(clamp(0, 1 - var(--m-hero-p, 0) * 3.2, 1))',
+              willChange: 'opacity',
+            }}
+          >
+            <ScrollFoldCueSvg />
+          </div>
+
+          {/* Torn deep-pine deckle edge joining Act 2 seamlessly */}
           <Image
             src="/art/deckle-pine.webp"
             alt=""

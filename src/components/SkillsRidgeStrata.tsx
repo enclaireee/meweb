@@ -56,11 +56,15 @@ export function SkillsRidgeStrata({
   // MOBILE / TABLET / REDUCED-MOTION FLOW EDITION
   if (mode === 'flow') {
     return (
-      <section id="skills" aria-labelledby="skills-heading-flow" className="relative bg-[#f3ebd9]">
-        {/* 3-Plane Uncropped Sage-Limestone Horizon */}
+      <section
+        id="skills"
+        aria-labelledby="skills-heading-flow"
+        className="relative scroll-mt-14 bg-[#f3ebd9]"
+      >
+        {/* 3-Plane Uncropped Sage-Limestone Horizon blending seamlessly into #f3ebd9 warm cotton */}
         <div
           aria-hidden
-          className="relative h-[200px] w-full overflow-hidden bg-[#241a28] sm:h-[260px]"
+          className="relative h-[176px] w-full overflow-hidden bg-[#241a28] sm:h-[240px]"
         >
           <Image
             src="/art/layer-ridge-peaks.webp"
@@ -68,7 +72,7 @@ export function SkillsRidgeStrata({
             width={1344}
             height={320}
             unoptimized
-            className="paper-plane-shadow absolute bottom-0 left-1/2 z-10 h-[78%] w-[108%] max-w-none -translate-x-1/2 select-none object-cover object-top"
+            className="paper-plane-shadow absolute bottom-0 left-1/2 z-10 h-[82%] w-[118%] max-w-none -translate-x-1/2 select-none object-cover object-top"
           />
           <Image
             src="/art/layer-ridge-pines.webp"
@@ -76,58 +80,83 @@ export function SkillsRidgeStrata({
             width={1344}
             height={270}
             unoptimized
-            className="paper-shadow-near absolute -bottom-1 left-1/2 z-20 h-[62%] w-[108%] max-w-none -translate-x-1/2 select-none object-cover object-top"
+            className="paper-shadow-near absolute -bottom-1 left-1/2 z-20 h-[66%] w-[118%] max-w-none -translate-x-1/2 select-none object-cover object-top"
           />
           <div
-            className="absolute inset-x-0 bottom-0 z-30 h-12"
+            className="absolute inset-x-0 bottom-0 z-30 h-5"
             style={{
               background:
-                'linear-gradient(180deg, rgba(243,235,217,0) 0%, rgba(243,235,217,0.85) 70%, #f3ebd9 100%)',
+                'linear-gradient(180deg, rgba(243,235,217,0) 0%, #f3ebd9 100%)',
             }}
           />
         </div>
 
-        <div className="relative -mt-1 overflow-hidden bg-[#f3ebd9] pb-16 pt-6">
+        <div className="relative -mt-1 overflow-hidden bg-[#f3ebd9] pb-0 pt-5">
           <div
             aria-hidden
             className="paper-grain pointer-events-none absolute inset-0 opacity-45 mix-blend-multiply"
           />
 
-          <div className="relative z-10 mx-auto max-w-4xl px-5 pb-8 sm:px-8">
+          {/* Subtle blind-embossed botanical leaf corner motif */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 110 110"
+            fill="none"
+            className="pointer-events-none absolute right-4 top-3 z-0 size-20 select-none opacity-30"
+          >
+            <path d="M102 24 L102 8 L86 8" stroke="#8c5220" strokeWidth="1.2" />
+            <g className="paper-fern-sway" style={{ transformOrigin: '86px 96px', animationDuration: '9.2s' }}>
+              <path d="M86 96 Q74 62 46 34" stroke="#638b82" strokeWidth="1.4" strokeLinecap="round" />
+              <path d="M74 74 Q58 72 52 62 Q66 62 74 74 Z" fill="#638b82" fillOpacity="0.48" />
+              <path d="M64 58 Q74 44 84 42 Q76 54 64 58 Z" fill="#638b82" fillOpacity="0.42" />
+              <path d="M56 46 Q42 46 36 36 Q48 36 56 46 Z" fill="#638b82" fillOpacity="0.38" />
+            </g>
+          </svg>
+
+          <div className="relative z-10 mx-auto max-w-4xl px-5 pb-9 sm:px-8">
             <h2
               id="skills-heading-flow"
-              className="font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-[#12212b] sm:text-4xl"
+              className="font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-[#12212b] sm:text-4xl"
             >
               {journey.skillsAndEducation.heading[lang]}
             </h2>
 
             <div className="mt-5 border-t border-[#12212b]/16 pt-4">
-              <p className="font-display text-xl font-bold text-[#12212b]">
+              <p className="font-display text-[1.3rem] font-bold leading-snug text-[#12212b] sm:text-2xl">
                 {edu.degree[lang]}
               </p>
-              <p className="tabular-nums mt-1 text-sm font-semibold text-[#3d4f58]">
-                {edu.school} · {edu.period[lang]}
+              <p className="tabular-nums mt-1.5 text-[13.5px] font-semibold text-[#8c5220]">
+                <span>{edu.school}</span>
+                <span aria-hidden className="mx-2 text-[#12212b]/35">
+                  ·
+                </span>
+                <span className="text-[#3d4f58]">{edu.period[lang]}</span>
               </p>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#293b44]">
+              <p className="mt-3 max-w-[58ch] text-[14.5px] leading-[1.65] text-[#293b44]">
                 {edu.coursework[lang]}
               </p>
             </div>
           </div>
 
+          {/* Four Tactile Hand-Torn Archival Paper Stock Swatches */}
           <div className="relative z-10">
             {groups.map((group, idx) => {
               const itemsText =
                 typeof group.items === 'string' ? group.items : group.items[lang];
               const stock = SHEET_STOCKS[idx % SHEET_STOCKS.length] ?? SHEET_STOCKS[0];
+              const isLast = idx === groups.length - 1;
 
               return (
                 <article
                   key={`${group.label.en}-mobile`}
-                  className={`${stock.surface} relative mt-4 px-5 py-6 sm:px-8`}
+                  className={`${stock.surface} relative mt-5 px-5 sm:px-8 ${
+                    isLast ? 'pb-10 pt-6 sm:pb-12 sm:pt-7' : 'py-6 sm:py-7'
+                  }`}
+                  style={{ zIndex: 10 + idx }}
                 >
                   <div
                     aria-hidden
-                    className="pointer-events-none absolute inset-x-0 -top-6 h-7 overflow-hidden"
+                    className="paper-deckle-cast pointer-events-none absolute inset-x-0 -top-6 h-7 overflow-hidden"
                   >
                     <Image
                       src={stock.deckle}
@@ -135,15 +164,18 @@ export function SkillsRidgeStrata({
                       width={1440}
                       height={52}
                       unoptimized
-                      className="block h-full w-[120%] max-w-none select-none object-cover object-top"
+                      className="block h-full w-[124%] max-w-none select-none object-cover object-top"
                       style={{ transform: stock.deckleTransform }}
                     />
                   </div>
                   <div className="mx-auto max-w-4xl">
-                    <h3 className="font-display text-lg font-bold text-[#12212b]">
-                      {group.label[lang]}
-                    </h3>
-                    <p className="mt-2 text-[15.5px] font-medium leading-[1.68] text-[#1e3039]">
+                    <div className="flex items-center gap-2.5">
+                      <span aria-hidden className="inline-block h-[2px] w-4 bg-[#8c5220]" />
+                      <h3 className="font-display text-[1.15rem] font-bold text-[#12212b] sm:text-xl">
+                        {group.label[lang]}
+                      </h3>
+                    </div>
+                    <p className="mt-2.5 text-[15.5px] font-medium leading-[1.72] text-[#1e3039]">
                       {itemsText}
                     </p>
                   </div>

@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { journey, profile, ui, type Lang } from '@/content';
-import { ArrowUpIcon, CopyIcon, ExternalIcon } from './Icons';
+import { ArrowUpIcon, CopyIcon, DownloadIcon, ExternalIcon, MailIcon } from './Icons';
 import {
   MoonAstrolabeHaloSvg,
   NightConstellationSvg,
@@ -24,13 +24,11 @@ const PAPER_STARS = [
 /**
  * Act 6 — The Starlit Night Observatory & Cut-Paper Moonrise Finale.
  *
- * Waits shimmering directly behind Act 5's parting hand-torn cotton Shoji doors (`z-25`):
- * - Deep starlit midnight indigo paper sky + 3-depth hand-cut bronze 4-point paper stars
- * - Newly crafted midnight alpine observatory archway (`night-arch-left/right.webp`) easing
- *   inward along the outer clearing wings
- * - 300gsm golden-ochre crescent moon (`layer-crescent-moon.webp`) smoothly rising upward
- *   above uncropped indigo peaks & midnight pines
- * - Quiet monumental contact letter, oversized mailto, copy action, and balanced colophon!
+ * - Mobile / Tablet (`flow`): Tears cleanly out of Skills' warm cotton paper
+ *   straight into a true deep starlit midnight sky with constellations, a
+ *   scroll-rising golden crescent moon + brass astrolabe, alpine pine flanks,
+ *   thumb-first Email/Copy controls, and full bottom-dock clearance.
+ * - Desktop (`stage`): Continuous 100svh starlit observatory behind parting Shoji screens.
  */
 export function NightOutpostContact({
   lang,
@@ -63,30 +61,44 @@ export function NightOutpostContact({
       <footer
         id="contact"
         aria-labelledby="contact-heading-flow"
-        className="relative bg-[#111e2e]"
+        className="relative scroll-mt-14 overflow-hidden bg-gradient-to-b from-[#132234] via-[#101d2d] to-[#0b1521]"
       >
-        {/* Uncropped Starlit Moonrise Horizon */}
+        {/* Hand-Torn Cotton Paper Rim opening straight into the True Starlit Night Sky */}
+        <div aria-hidden className="pointer-events-none relative z-30 -mt-px h-9 w-full overflow-hidden sm:h-11">
+          <Image
+            src="/art/deckle-cotton.webp"
+            alt=""
+            width={1440}
+            height={52}
+            unoptimized
+            className="block h-full w-full rotate-180 select-none object-cover object-top drop-shadow-[0_6px_12px_rgba(6,12,20,0.45)]"
+          />
+        </div>
+
+        {/* True Starlit Midnight Observatory Horizon + Scroll-Rising Crescent Moon */}
         <div
           aria-hidden
-          className="relative h-[220px] w-full overflow-hidden bg-[#f3ebd9] sm:h-[290px]"
+          className="relative -mt-4 h-[238px] w-full overflow-hidden sm:h-[300px]"
         >
-          <div className="paper-grain absolute inset-0 opacity-45 mix-blend-multiply" />
-          <div className="absolute inset-0 z-10">
-            {PAPER_STARS.slice(0, 5).map((st, idx) => (
-              <svg
-                key={idx}
-                viewBox="0 0 8 8"
-                width={st.size}
-                height={st.size}
-                className="paper-star-twinkle absolute fill-[#a68652]"
-                style={{ left: st.left, top: st.top, animationDelay: `${-idx * 0.9}s` }}
-              >
-                <circle cx="4" cy="4" r="3.4" />
-              </svg>
-            ))}
-          </div>
-          <div className="absolute right-[12%] top-[8%] z-10 w-[72px] sm:w-[96px]">
-            <MoonAstrolabeHaloSvg className="absolute -inset-[44%] h-[188%] w-[188%] opacity-65" />
+          <div className="paper-grain absolute inset-0 opacity-22 mix-blend-multiply" />
+
+          {/* Twinkling brass-pinhole constellation + shooting paper comet */}
+          <NightConstellationSvg
+            stars={PAPER_STARS}
+            interactiveReveal={false}
+            className="z-10"
+          />
+
+          {/* 300gsm Golden Crescent Moon + Rotating Brass Astrolabe rising smoothly into the night sky */}
+          <div
+            className="absolute right-[11%] top-[16%] z-10 w-[76px] sm:right-[14%] sm:w-[104px]"
+            style={{
+              transform:
+                'translate3d(0, calc((1 - var(--m-night-p, 1)) * 46px), 0) rotate(calc((1 - var(--m-night-p, 1)) * -16deg))',
+              willChange: 'transform',
+            }}
+          >
+            <MoonAstrolabeHaloSvg className="absolute -inset-[44%] h-[188%] w-[188%] opacity-80" />
             <Image
               src="/art/layer-crescent-moon.webp"
               alt=""
@@ -96,13 +108,33 @@ export function NightOutpostContact({
               className="paper-sky-cutout relative block h-auto w-full select-none"
             />
           </div>
+
+          {/* Framing midnight alpine pine cliffs hugging the outer left & right flanks */}
+          <Image
+            src="/art/night-arch-left.webp"
+            alt=""
+            width={400}
+            height={732}
+            unoptimized
+            className="paper-shadow-wing pointer-events-none absolute -bottom-1 left-0 z-20 h-[78%] w-auto max-w-none -translate-x-[46%] select-none opacity-90"
+          />
+          <Image
+            src="/art/night-arch-right.webp"
+            alt=""
+            width={402}
+            height={732}
+            unoptimized
+            className="paper-shadow-wing pointer-events-none absolute -bottom-1 right-0 z-20 h-[78%] w-auto max-w-none translate-x-[46%] select-none opacity-90"
+          />
+
+          {/* Uncropped twilight indigo peaks & midnight pines */}
           <Image
             src="/art/layer-night-mountains.webp"
             alt=""
             width={1344}
             height={360}
             unoptimized
-            className="paper-plane-shadow absolute bottom-0 left-1/2 z-20 h-[72%] w-[108%] max-w-none -translate-x-1/2 select-none object-cover object-top"
+            className="paper-plane-shadow absolute bottom-0 left-1/2 z-10 h-[66%] w-[118%] max-w-none -translate-x-1/2 select-none object-cover object-top"
           />
           <Image
             src="/art/layer-night-pines.webp"
@@ -110,94 +142,122 @@ export function NightOutpostContact({
             width={1344}
             height={310}
             unoptimized
-            className="paper-shadow-near absolute -bottom-1 left-1/2 z-30 h-[56%] w-[108%] max-w-none -translate-x-1/2 select-none object-cover object-top"
+            className="paper-shadow-near absolute -bottom-1 left-1/2 z-20 h-[50%] w-[118%] max-w-none -translate-x-1/2 select-none object-cover object-top"
           />
           <div
-            className="absolute inset-x-0 bottom-0 z-30 h-12"
+            className="absolute inset-x-0 bottom-0 z-30 h-14"
             style={{
               background:
-                'linear-gradient(180deg, rgba(17,30,46,0) 0%, rgba(17,30,46,0.82) 68%, #111e2e 100%)',
+                'linear-gradient(180deg, rgba(14,26,41,0) 0%, rgba(14,26,41,0.86) 70%, #0e1a29 100%)',
             }}
           />
         </div>
 
-        <div className="relative -mt-1 overflow-hidden bg-gradient-to-b from-[#111e2e] to-[#0c1724] pb-14 pt-6 sm:pb-16">
+        {/* Thumb-First Observatory Contact Letter (clears MobileChapterDock comfortably!) */}
+        <div
+          className="relative -mt-1 overflow-hidden bg-gradient-to-b from-[#0e1a29] to-[#0b1521] pt-5 md:pb-16"
+          style={{ paddingBottom: 'calc(104px + env(safe-area-inset-bottom))' }}
+        >
           <div
             aria-hidden
             className="paper-grain pointer-events-none absolute inset-0 opacity-18 mix-blend-multiply"
           />
-          <PaperMotesField variant="night" className="z-0 opacity-75" />
+          <PaperMotesField variant="night" className="z-0 opacity-80" />
 
           <div className="relative z-10 mx-auto max-w-4xl px-5 sm:px-8">
             <h2
               id="contact-heading-flow"
-              className="font-display max-w-[14ch] text-[clamp(2.25rem,6vw,3.8rem)] font-bold leading-[0.98] tracking-[-0.03em] text-[#f4ecdc]"
+              className="font-display max-w-[14ch] text-[clamp(2.25rem,8.4vw,3.6rem)] font-bold leading-[0.98] tracking-[-0.03em] text-[#f4ecdc]"
             >
               {journey.contact.heading[lang]}
             </h2>
 
-            <p className="mt-4 max-w-[50ch] text-base leading-[1.68] text-[#cad6e2]">
+            <p className="mt-3.5 max-w-[46ch] text-[15.5px] leading-[1.68] text-[#cad6e2] sm:text-base">
               {journey.contact.note[lang]}
             </p>
 
-            <div className="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-4">
+            {/* Thumb-First Primary Email + One-Tap Copy Action Block */}
+            <div className="mt-6 border border-[#f4ecdc]/20 bg-[#142336]/88 p-4 sm:p-5">
               <a
                 href={`mailto:${profile.contact.email}`}
-                className="font-display break-all text-[clamp(1.2rem,3.6vw,2rem)] font-bold leading-snug text-[#f0b36a] underline decoration-[#f0b36a]/45 decoration-2 underline-offset-8 transition-colors hover:text-[#fbd093]"
+                className="font-display flex items-center gap-2.5 break-all text-[1.12rem] font-bold leading-snug text-[#f0b36a] underline decoration-[#f0b36a]/45 decoration-2 underline-offset-4 active:text-[#fbd093] sm:text-2xl"
               >
-                {profile.contact.email}
+                <MailIcon className="size-5 shrink-0 text-[#f0b36a]" />
+                <span>{profile.contact.email}</span>
               </a>
 
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="inline-flex min-h-11 items-center gap-2 border-b border-[#cad6e2]/40 pb-1 text-sm font-semibold text-[#dce6f0]"
-              >
-                <CopyIcon copied={copied} className="size-4" />
-                <span>{copied ? ui.contact.copied[lang] : ui.contact.copy[lang]}</span>
-              </button>
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
+                <a
+                  href={`mailto:${profile.contact.email}`}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 bg-[#f0b36a] px-3 text-sm font-bold text-[#12212b] transition-transform active:scale-[0.98]"
+                >
+                  <MailIcon className="size-4" />
+                  <span>{ui.contact.email[lang]}</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className={`inline-flex min-h-11 items-center justify-center gap-2 border px-3 text-sm font-bold transition-colors active:scale-[0.98] ${
+                    copied
+                      ? 'border-[#f0b36a] bg-[#243850] text-[#f0b36a]'
+                      : 'border-[#f4ecdc]/28 bg-[#1a2c42] text-[#f4ecdc]'
+                  }`}
+                >
+                  <CopyIcon copied={copied} className="size-4" />
+                  <span>{copied ? ui.contact.copied[lang] : ui.contact.copy[lang]}</span>
+                </button>
+              </div>
             </div>
 
-            <div className="mt-10 flex flex-col justify-between gap-5 border-t border-[#f4ecdc]/16 pt-6 sm:flex-row sm:items-center">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-[#f4ecdc]">
+            {/* Structured Thumb-Friendly External Links Row */}
+            <div className="mt-5 grid grid-cols-3 gap-2.5">
+              <a
+                href={profile.contact.cv}
+                download
+                className="inline-flex min-h-12 items-center justify-center gap-1.5 border border-[#f0b36a]/38 bg-[#152538]/80 px-2 text-xs font-bold text-[#f4ecdc] active:scale-[0.98] sm:text-sm"
+              >
+                <DownloadIcon className="size-3.5 text-[#f0b36a]" />
+                <span className="truncate">{ui.nav.cvShort[lang]}</span>
+              </a>
+
+              {profile.contact.github && (
                 <a
-                  href={profile.contact.cv}
-                  download
-                  className="inline-flex min-h-11 items-center gap-1.5 underline decoration-[#f0b36a]/55"
+                  href={profile.contact.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-12 items-center justify-center gap-1.5 border border-[#f4ecdc]/20 bg-[#152538]/80 px-2 text-xs font-bold text-[#f4ecdc] active:scale-[0.98] sm:text-sm"
                 >
-                  <span>{ui.contact.cv[lang]}</span>
-                  <ExternalIcon className="size-3.5" />
+                  <span>{ui.contact.github[lang]}</span>
+                  <ExternalIcon className="size-3.5 text-[#a4b7c9]" />
                 </a>
-                {profile.contact.github && (
-                  <a
-                    href={profile.contact.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-11 items-center gap-1.5 underline decoration-[#f4ecdc]/35"
-                  >
-                    <span>{ui.contact.github[lang]}</span>
-                    <ExternalIcon className="size-3.5" />
-                  </a>
-                )}
-                {profile.contact.linkedin && (
-                  <a
-                    href={profile.contact.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-11 items-center gap-1.5 underline decoration-[#f4ecdc]/35"
-                  >
-                    <span>{ui.contact.linkedin[lang]}</span>
-                    <ExternalIcon className="size-3.5" />
-                  </a>
-                )}
-              </div>
+              )}
+
+              {profile.contact.linkedin && (
+                <a
+                  href={profile.contact.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-12 items-center justify-center gap-1.5 border border-[#f4ecdc]/20 bg-[#152538]/80 px-2 text-xs font-bold text-[#f4ecdc] active:scale-[0.98] sm:text-sm"
+                >
+                  <span>{ui.contact.linkedin[lang]}</span>
+                  <ExternalIcon className="size-3.5 text-[#a4b7c9]" />
+                </a>
+              )}
+            </div>
+
+            {/* Balanced Colophon + Back to Sky */}
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#f4ecdc]/16 pt-5">
+              <p className="text-xs font-medium text-[#a4b7c9]">
+                {profile.name} · {profile.location[lang]}
+              </p>
 
               <button
                 type="button"
                 onClick={onBackToSky}
-                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#f4ecdc]"
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#f4ecdc] active:text-[#f0b36a]"
               >
-                <ArrowUpIcon className="size-4" />
+                <ArrowUpIcon className="size-4 text-[#f0b36a]" />
                 <span>{ui.contact.backToTop[lang]}</span>
               </button>
             </div>

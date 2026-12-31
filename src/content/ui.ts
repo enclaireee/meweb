@@ -20,7 +20,15 @@ export const ui = {
     skills: l('Skills', 'Keahlian'),
     contact: l('Contact', 'Kontak'),
     cv: l('Download CV', 'Unduh CV'),
+    cvShort: l('CV', 'CV'),
     language: l('Switch language', 'Ganti bahasa'),
+    dockShort: {
+      work: l('Work', 'Karya'),
+      experience: l('Experience', 'Pengalaman'),
+      leadership: l('Leadership', 'Organisasi'),
+      skills: l('Skills', 'Keahlian'),
+      contact: l('Contact', 'Kontak'),
+    },
   },
   hero: {
     explore: l('Explore', 'Jelajahi'),
@@ -48,6 +56,7 @@ export const ui = {
     related: l('View project', 'Lihat proyek'),
     now: l('Current', 'Kini'),
     countSuffix: l('projects', 'proyek'),
+    indexList: l('All plates', 'Semua karya'),
   },
   leadership: {
     rolesTab: l('Leadership', 'Kepemimpinan'),

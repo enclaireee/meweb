@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { profile, ui, type ChapterId, type Lang } from '@/content';
-import { ExternalIcon, MenuIcon } from './Icons';
+import { DownloadIcon, ExternalIcon } from './Icons';
 
 const CHAPTER_THEMES: Record<
   ChapterId,
@@ -79,7 +79,9 @@ const CHAPTER_THEMES: Record<
   },
 };
 
-const NAV_CHAPTERS: ChapterId[] = [
+type NavChapterId = Exclude<ChapterId, 'sky'>;
+
+const NAV_CHAPTERS: NavChapterId[] = [
   'work',
   'experience',
   'leadership',
@@ -90,14 +92,11 @@ const NAV_CHAPTERS: ChapterId[] = [
 /**
  * Compact 300gsm Cut-Paper Proscenium Header.
  *
- * - Hand-torn fibrous paper bottom valance (`header-deckle-mask.webp`) adapting
- *   across all 6 world chapters with a soft cast shadow.
- * - Standalone 3-layer folded origami mountain-and-sun crest logo
- *   (`header-origami-crest.webp`, matched by `/icon.svg`).
- * - Sliding die-cut paper bookmark rail (`header-tab-light/dark.webp`) gliding
- *   smoothly behind hovered, focused, and active chapters.
- * - Compact folded EN / ID flip-tab, dog-eared archival CV slip, and unfolding
- *   hand-torn cotton mobile folio drawer.
+ * - Desktop / Tablet (`>= 768px`): full sliding die-cut paper bookmark rail,
+ *   folded EN/ID flip-tab, and dog-eared archival CV slip.
+ * - Mobile (`< 768px`): ultra-clean top micro-valance (origami crest + live
+ *   chapter whisper when scrolled + folded EN/ID switch + compact CV slip)
+ *   paired with the thumb-first `MobileChapterDock` at the bottom of the screen.
  */
 export function PaperNavBar({
   lang,
@@ -112,7 +111,6 @@ export function PaperNavBar({
   onJump: (id: ChapterId) => void;
   onSwitchLang: (next: Lang) => void;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredChapter, setHoveredChapter] = useState<ChapterId | null>(null);
   const [tabRect, setTabRect] = useState<{ left: number; width: number } | null>(null);
 
@@ -123,9 +121,9 @@ export function PaperNavBar({
   const isDark = theme.darkBg;
   const activeBg = scrolled ? theme.paperBg : theme.restBg;
 
-  const navItems: { id: ChapterId; label: string }[] = NAV_CHAPTERS.map((id) => ({
+  const navItems: { id: NavChapterId; label: string }[] = NAV_CHAPTERS.map((id) => ({
     id,
-    label: ui.nav[id as keyof typeof ui.nav][lang],
+    label: ui.nav[id][lang],
   }));
 
   const targetTabChapter: ChapterId | null =
@@ -158,7 +156,6 @@ export function PaperNavBar({
   }, [syncTabRect, lang]);
 
   const handleJump = (id: ChapterId) => {
-    setMenuOpen(false);
     setHoveredChapter(null);
     onJump(id);
   };
@@ -170,30 +167,45 @@ export function PaperNavBar({
 
   return (
     <header className="header-valance-shadow fixed inset-x-0 top-0 z-40">
-      {/* Compact 300gsm fibrous paper valance body */}
+      {/* Compact 300gsm fibrous paper valance body with safe-area top inset */}
       <div
         className={`header-paper-grain relative z-20 transition-colors duration-400 ${activeBg}`}
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="mx-auto flex h-12 max-w-[1360px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-          {/* Left: Standalone 3-layer folded origami crest logo */}
-          <button
-            type="button"
-            onClick={() => handleJump('sky')}
-            aria-label={profile.name}
-            className="group inline-flex size-10 shrink-0 items-center justify-center focus-visible:outline-offset-2"
-          >
-            <Image
-              src="/art/header-origami-crest.webp"
-              alt=""
-              width={112}
-              height={112}
-              unoptimized
-              aria-hidden
-              className="size-8 select-none object-contain transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:-rotate-6 group-hover:scale-105 group-active:scale-95"
-            />
-          </button>
+        <div className="mx-auto flex h-12 max-w-[1360px] items-center justify-between gap-3 px-4 sm:px-8 lg:px-12">
+          {/* Left: Standalone 3-layer folded origami crest logo + quiet monograph running header on mobile */}
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleJump('sky')}
+              aria-label={profile.name}
+              className="group inline-flex size-10 shrink-0 items-center justify-center focus-visible:outline-offset-2"
+            >
+              <Image
+                src="/art/header-origami-crest.webp"
+                alt=""
+                width={112}
+                height={112}
+                unoptimized
+                aria-hidden
+                className="size-8 select-none object-contain transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:-rotate-6 group-hover:scale-105 group-active:scale-95"
+              />
+            </button>
 
-          {/* Center: Sleek chapter rail with sliding die-cut paper bookmark tab */}
+            <button
+              type="button"
+              onClick={() => handleJump('sky')}
+              tabIndex={scrolled ? 0 : -1}
+              aria-hidden={!scrolled}
+              className={`font-display truncate text-left text-[13.5px] font-bold tracking-[-0.015em] transition-opacity duration-300 md:hidden ${inkPrimary} ${
+                scrolled ? 'opacity-90' : 'pointer-events-none opacity-0'
+              }`}
+            >
+              Fatih Zamzami
+            </button>
+          </div>
+
+          {/* Center (Tablet & Desktop md+): Sleek chapter rail with sliding die-cut paper bookmark tab */}
           <nav
             ref={navRef}
             aria-label={ui.nav.label[lang]}
@@ -250,8 +262,8 @@ export function PaperNavBar({
             })}
           </nav>
 
-          {/* Right: Compact folded EN/ID flip-tab + dog-eared CV slip + mobile toggle */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Right: Compact folded EN/ID flip-tab + dog-eared CV slip (always accessible on phone too!) */}
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <div
               role="group"
               aria-label={ui.nav.language[lang]}
@@ -287,6 +299,18 @@ export function PaperNavBar({
               </button>
             </div>
 
+            {/* Compact mobile CV slip (< sm) */}
+            <a
+              href={profile.contact.cv}
+              download
+              aria-label={ui.nav.cv[lang]}
+              className={`header-cv-slip inline-flex h-8 items-center gap-1 whitespace-nowrap border px-2.5 text-xs font-bold active:scale-95 sm:hidden ${theme.cvClass}`}
+            >
+              <DownloadIcon className="size-3.5" />
+              <span>{ui.nav.cvShort[lang]}</span>
+            </a>
+
+            {/* Full dog-eared CV slip (sm+) */}
             <a
               href={profile.contact.cv}
               download
@@ -295,16 +319,6 @@ export function PaperNavBar({
               <span>{ui.nav.cv[lang]}</span>
               <ExternalIcon className="size-3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
-
-            <button
-              type="button"
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-expanded={menuOpen}
-              aria-label={ui.nav.label[lang]}
-              className={`inline-flex size-9 items-center justify-center border transition-colors md:hidden ${theme.seamBorder} ${theme.trackBg} ${inkPrimary}`}
-            >
-              <MenuIcon open={menuOpen} />
-            </button>
           </div>
         </div>
       </div>
@@ -350,54 +364,7 @@ export function PaperNavBar({
           </div>
         </div>
       </div>
-
-      {/* Mobile unfolding archival cotton folio sheet with matching deckle edge */}
-      {menuOpen && (
-        <div className="header-drawer-unfold relative z-40 -mt-[9px] md:hidden">
-          <div className="paper-sheet-cotton border-t border-[#12212b]/14 px-5 pb-5 pt-4">
-            <div className="flex flex-col divide-y divide-[#12212b]/12">
-              {navItems.map((item) => {
-                const isActive = activeChapter === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleJump(item.id)}
-                    aria-current={isActive ? 'location' : undefined}
-                    className="font-display flex min-h-11 items-center justify-between py-2 text-left text-lg font-bold text-[#12212b]"
-                  >
-                    <span className="inline-flex items-center gap-2.5">
-                      {isActive && (
-                        <span
-                          aria-hidden
-                          className="inline-block size-2 rotate-45 bg-[#8c5220]"
-                        />
-                      )}
-                      <span>{item.label}</span>
-                    </span>
-                    <span aria-hidden className="font-sans text-sm text-[#8c5220]">
-                      →
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <a
-              href={profile.contact.cv}
-              download
-              className="header-cv-slip mt-4 inline-flex min-h-10 items-center gap-2 border border-[#8a7357]/42 bg-[#faf4e8] px-3.5 py-2 text-sm font-bold text-[#12212b]"
-            >
-              <span>{ui.nav.cv[lang]}</span>
-              <ExternalIcon className="size-3.5 text-[#8c5220]" />
-            </a>
-          </div>
-          <div
-            aria-hidden
-            className="paper-sheet-cotton header-deckle-lip -mt-[1px] h-[12px] w-full"
-          />
-        </div>
-      )}
     </header>
   );
 }
+

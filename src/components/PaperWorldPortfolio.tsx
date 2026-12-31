@@ -34,6 +34,7 @@ import {
 } from './ExperienceValleyPan';
 import { HeroPaperStage } from './HeroPaperStage';
 import { DUSK_PLAYBILL_COUNT, LeadershipTerrace } from './LeadershipTerrace';
+import { MobileChapterDock } from './MobileChapterDock';
 import { NightOutpostContact } from './NightOutpostContact';
 import { PaperNavBar } from './PaperRibbon';
 import { ProjectDossierSheet } from './ProjectDossierSheet';
@@ -112,7 +113,7 @@ export function PaperWorldPortfolio({
   initialProjectId?: string;
 }) {
   const [lang, setLang] = useState<Lang>(initialLang);
-  const [cinemaMode, setCinemaMode] = useState<boolean>(true);
+  const [cinemaMode, setCinemaMode] = useState<boolean>(false);
   const [activeChapter, setActiveChapter] = useState<ChapterId>('sky');
   const [scrolled, setScrolled] = useState(false);
   const [activeGroup, setActiveGroup] = useState<'all' | ProjectGroup>('all');
@@ -145,19 +146,22 @@ export function PaperWorldPortfolio({
     filteredCountRef.current = Math.max(1, filteredProjects.length);
   }, [filteredProjects.length]);
 
-  // Detect desktop cinema mode vs mobile / reduced-motion flow mode cleanly
+  // Mobile-first mode detection: flow by default, progressively upgrade to 100svh cinema on lg+ with standard motion
   useEffect(() => {
+    const mqDesktop = window.matchMedia('(min-width: 1024px)');
     const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const evaluateMode = () => {
-      const nextCinema = window.innerWidth >= 1024 && !mqReduced.matches;
+      const nextCinema = mqDesktop.matches && !mqReduced.matches;
       setCinemaMode(nextCinema);
     };
     evaluateMode();
-    window.addEventListener('resize', evaluateMode, { passive: true });
+    mqDesktop.addEventListener('change', evaluateMode);
     mqReduced.addEventListener('change', evaluateMode);
+    window.addEventListener('resize', evaluateMode, { passive: true });
     return () => {
-      window.removeEventListener('resize', evaluateMode);
+      mqDesktop.removeEventListener('change', evaluateMode);
       mqReduced.removeEventListener('change', evaluateMode);
+      window.removeEventListener('resize', evaluateMode);
     };
   }, []);
 
@@ -341,17 +345,37 @@ export function PaperWorldPortfolio({
     };
   }, [cinemaMode]);
 
-  // MOBILE / REDUCED-MOTION FLOW MODE: lightweight scroll observer for adaptive header
+  // MOBILE / REDUCED-MOTION FLOW MODE: lightweight scroll observer for adaptive header, dock & subtle depth parallax
   useEffect(() => {
     if (cinemaMode) return;
 
-    const onFlowScroll = () => {
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let rafId = 0;
+
+    const updateFlow = () => {
+      rafId = 0;
       const vh = window.innerHeight || 812;
       const currY = window.scrollY;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
       const frac = clamp(currY / maxScroll, 0, 1);
+
       if (rootRef.current) {
         rootRef.current.style.setProperty('--world-p', frac.toFixed(4));
+
+        if (mqReduced.matches) {
+          rootRef.current.style.setProperty('--m-hero-p', '0');
+          rootRef.current.style.setProperty('--m-night-p', '1');
+        } else {
+          const heroP = clamp(currY / Math.max(1, vh * 0.85), 0, 1);
+          rootRef.current.style.setProperty('--m-hero-p', heroP.toFixed(4));
+
+          const contactEl = document.getElementById('contact');
+          if (contactEl) {
+            const cTop = contactEl.getBoundingClientRect().top;
+            const nightP = clamp((vh * 1.05 - cTop) / Math.max(1, vh * 0.65), 0, 1);
+            rootRef.current.style.setProperty('--m-night-p', nightP.toFixed(4));
+          }
+        }
       }
 
       const nextScrolled = currY > 28;
@@ -370,12 +394,19 @@ export function PaperWorldPortfolio({
       }
     };
 
-    onFlowScroll();
-    window.addEventListener('scroll', onFlowScroll, { passive: true });
-    window.addEventListener('resize', onFlowScroll, { passive: true });
+    const scheduleFlow = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateFlow);
+    };
+
+    updateFlow();
+    window.addEventListener('scroll', scheduleFlow, { passive: true });
+    window.addEventListener('resize', scheduleFlow, { passive: true });
+    mqReduced.addEventListener('change', scheduleFlow);
     return () => {
-      window.removeEventListener('scroll', onFlowScroll);
-      window.removeEventListener('resize', onFlowScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleFlow);
+      window.removeEventListener('resize', scheduleFlow);
+      mqReduced.removeEventListener('change', scheduleFlow);
     };
   }, [cinemaMode]);
 
@@ -412,8 +443,11 @@ export function PaperWorldPortfolio({
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const targetEl =
+        id === 'experience'
+          ? document.getElementById('experience-valley') ?? document.getElementById(id)
+          : document.getElementById(id);
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
     [cinemaMode, scrollToWorldProgress],
   );
@@ -497,7 +531,13 @@ export function PaperWorldPortfolio({
     <div
       ref={rootRef}
       className="relative min-h-svh w-full overflow-x-clip"
-      style={{ '--world-p': 0 } as React.CSSProperties}
+      style={
+        {
+          '--world-p': 0,
+          '--m-hero-p': 0,
+          '--m-night-p': 1,
+        } as React.CSSProperties
+      }
     >
       <a
         href="#work"
@@ -633,7 +673,7 @@ export function PaperWorldPortfolio({
           </main>
         </div>
       ) : (
-        /* MOBILE / TABLET / REDUCED-MOTION: CRISP VERTICAL LAYERED CUT-PAPER FLOW */
+        /* MOBILE / TABLET / REDUCED-MOTION: MOBILE-FIRST HANDHELD CUT-PAPER THEATER */
         <>
           <main>
             <HeroPaperStage
@@ -670,6 +710,12 @@ export function PaperWorldPortfolio({
             lang={lang}
             mode="flow"
             onBackToSky={() => handleJump('sky')}
+          />
+
+          <MobileChapterDock
+            lang={lang}
+            activeChapter={activeChapter}
+            onJump={handleJump}
           />
         </>
       )}

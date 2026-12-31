@@ -1,8 +1,15 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { ui, type Lang } from '@/content';
 import { fontVars } from '../fonts';
 import '../globals.css';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#78a6bc',
+};
 
 export const dynamicParams = false;
 export const generateStaticParams = () => [{ lang: 'en' }, { lang: 'id' }];
