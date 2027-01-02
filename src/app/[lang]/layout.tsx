@@ -8,7 +8,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#78a6bc',
+  themeColor: '#639cbe',
 };
 
 export const dynamicParams = false;

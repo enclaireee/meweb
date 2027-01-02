@@ -1,29 +1,26 @@
 /**
  * Pure-Code 2x HiDPI Skia Batch Renderer (`node art/renderAll.mjs`).
  *
- * Uses zero external npm dependencies: spins up `/usr/bin/google-chrome` over
- * native Node WebSocket CDP, executes `art/lib/paperEngine.mjs` + all 3 scene
- * generator suites at 2x supersampled resolution (`dpr = 2`), Lanczos-downsamples
- * and encodes crisp WebP rasters into `public/art/`, and stamps `.webp.json`
- * provenance metadata for every generated asset.
+ * Renders all Floating Paper Archipelago 300gsm cut-paper environments, clouds,
+ * deckle stocks, and the 8 recessed project diorama exhibition plates at 2x HiDPI
+ * via headless Chrome CDP + Pillow Lanczos WebP encoding.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { PAPER_ENGINE_CLIENT_SOURCE } from './lib/paperEngine.mjs';
-import { SKY_AND_PORTALS_CLIENT_SOURCE } from './generators/skyAndPortals.mjs';
-import { LANDSCAPES_CLIENT_SOURCE } from './generators/landscapes.mjs';
+import { ARCHIPELAGO_SKY_CLIENT_SOURCE } from './generators/archipelagoSky.mjs';
+import { ARCHIPELAGO_ISLANDS_CLIENT_SOURCE } from './generators/archipelagoIslands.mjs';
 import { PROJECT_DIORAMAS_CLIENT_SOURCE } from './generators/projectDioramas.mjs';
-import { HEADER_CRAFTS_CLIENT_SOURCE } from './generators/headerCrafts.mjs';
 
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, 'public', 'art');
-const TMP_DIR = '/tmp/meweb_pure_code_art';
+const TMP_DIR = '/tmp/meweb_archipelago_art';
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.mkdirSync(TMP_DIR, { recursive: true });
 
-// Optional filter: `node art/renderAll.mjs proj-nest-ui-2026 layer-mountains`
+// Optional filter: `node art/renderAll.mjs arch-cloud-quay arch-bridge-arch`
 const FILTER = new Set(process.argv.slice(2));
 
 const htmlContent = `<!doctype html>
@@ -33,10 +30,9 @@ const htmlContent = `<!doctype html>
 <script>
 const REGISTRY = {};
 ${PAPER_ENGINE_CLIENT_SOURCE}
-${SKY_AND_PORTALS_CLIENT_SOURCE}
-${LANDSCAPES_CLIENT_SOURCE}
+${ARCHIPELAGO_SKY_CLIENT_SOURCE}
+${ARCHIPELAGO_ISLANDS_CLIENT_SOURCE}
 ${PROJECT_DIORAMAS_CLIENT_SOURCE}
-${HEADER_CRAFTS_CLIENT_SOURCE}
 
 window.__ART_LIST__ = () => Object.entries(REGISTRY).map(([name, spec]) => ({
   name,
@@ -67,7 +63,7 @@ window.__RENDER_ART__ = (name, scale = 2) => {
 const htmlPath = path.join(TMP_DIR, 'renderer.html');
 fs.writeFileSync(htmlPath, htmlContent, 'utf8');
 
-const PORT = 9244;
+const PORT = 9246;
 const chrome = spawn(
   '/usr/bin/google-chrome',
   [
@@ -75,7 +71,7 @@ const chrome = spawn(
     '--no-sandbox',
     '--disable-gpu',
     `--remote-debugging-port=${PORT}`,
-    '--window-size=1600,1200',
+    '--window-size=1920,1200',
     `file://${htmlPath}`,
   ],
   { stdio: 'ignore' },
@@ -141,7 +137,7 @@ async function main() {
     const assets = JSON.parse(listEval.result.value);
     const targets = FILTER.size > 0 ? assets.filter((a) => FILTER.has(a.name)) : assets;
 
-    console.log(`Rendering ${targets.length} pure-code 300gsm cut-paper assets at 2x HiDPI...`);
+    console.log(`Rendering ${targets.length} Floating Paper Archipelago 2x HiDPI assets...`);
     const manifest = [];
 
     for (const item of targets) {
@@ -150,7 +146,9 @@ async function main() {
         returnByValue: true,
       });
       if (evalRes.exceptionDetails) {
-        throw new Error(`Render failed for ${item.name}: ${JSON.stringify(evalRes.exceptionDetails)}`);
+        throw new Error(
+          `Render failed for ${item.name}: ${JSON.stringify(evalRes.exceptionDetails)}`,
+        );
       }
       const dataUrl = evalRes.result.value;
       const b64 = dataUrl.replace(/^data:image\/png;base64,/, '');
@@ -169,9 +167,8 @@ async function main() {
 
     cdp.close();
 
-    // Lanczos-downsample 2x HiDPI PNGs -> crisp high-craft WebP via Pillow + stamp provenance
     const pyScript = `
-import json, sys
+import json, os, sys
 from PIL import Image
 from datetime import datetime, timezone
 
@@ -185,21 +182,22 @@ for it in items:
     else:
         im = im.convert('RGB')
     im = im.resize((it['width'], it['height']), Image.Resampling.LANCZOS)
-    im.save(it['outPath'], 'WEBP', quality=92, method=6)
+    im.save(it['outPath'], 'WEBP', quality=90, method=6)
+    kb = os.path.getsize(it['outPath']) / 1024.0
     sidecar = {
         'prompt': it['prompt'],
-        'generator': 'pure-code-skia-paper-engine-v1',
+        'generator': 'floating-paper-archipelago-skia-v2',
         'createdAt': now,
     }
     with open(it['outPath'] + '.json', 'w') as f:
         json.dump(sidecar, f, indent=2)
-    print(f"  OK {it['name']}.webp ({it['width']}x{it['height']} {'RGBA' if it['transparent'] else 'RGB'})")
+    print(f"  OK {it['name']}.webp ({it['width']}x{it['height']}, {kb:.1f} KB)")
 `;
     execFileSync('python3', ['-c', pyScript], {
       input: JSON.stringify(manifest),
       stdio: ['pipe', 'inherit', 'inherit'],
     });
-    console.log('All pure-code cut-paper rasters rendered and encoded cleanly.');
+    console.log('All Floating Paper Archipelago cut-paper rasters rendered cleanly.');
   } finally {
     chrome.kill('SIGKILL');
   }

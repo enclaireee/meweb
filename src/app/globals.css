@@ -733,6 +733,127 @@ button {
   }
 }
 
+/* ============================================================================
+ * THE FLOATING PAPER ARCHIPELAGO — 2.5D SHADOWBOX & LIVING WORLD MOTION
+ * ============================================================================ */
+
+.arch-viewport-stage {
+  perspective: 1150px;
+  perspective-origin: 50% 48%;
+}
+
+.arch-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@keyframes arch-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes arch-spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.arch-halo-spin {
+  animation: arch-spin-cw 68s linear infinite;
+}
+
+.arch-halo-spin-rev {
+  animation: arch-spin-ccw 52s linear infinite;
+}
+
+.arch-windmill-spin {
+  animation: arch-spin-cw 15s linear infinite;
+}
+
+.arch-gear-cw {
+  animation: arch-spin-cw 28s linear infinite;
+}
+
+.arch-gear-ccw {
+  animation: arch-spin-ccw 19s linear infinite;
+}
+
+.arch-propeller-spin {
+  animation: arch-spin-cw 0.85s linear infinite;
+}
+
+@keyframes arch-airship-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(1.1deg);
+  }
+}
+
+.arch-airship-bob {
+  animation: arch-airship-bob 6.6s ease-in-out infinite;
+}
+
+@keyframes arch-pennant-wave {
+  0%,
+  100% {
+    transform: scaleX(1) skewY(0deg);
+  }
+  50% {
+    transform: scaleX(0.92) skewY(5deg);
+  }
+}
+
+.arch-pennant-wave {
+  animation: arch-pennant-wave 2.6s ease-in-out infinite;
+}
+
+@keyframes arch-lantern-pendulum {
+  0%,
+  100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+.arch-lantern-pendulum {
+  animation: arch-lantern-pendulum 5.6s ease-in-out infinite;
+}
+
+@keyframes arch-mote-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(18px, -22px, 0);
+    opacity: 0.82;
+  }
+}
+
+.arch-mote-drift {
+  animation: arch-mote-drift 13s ease-in-out infinite;
+}
+
+.arch-star-twinkle {
+  animation: star-twinkle 4.4s ease-in-out infinite;
+}
+
+.arch-shooting-star {
+  animation: paper-shooting-star 12s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shadowbox-plate-enter,
   .paper-bird-glide,
@@ -759,7 +880,19 @@ button {
   .paper-shooting-star,
   .paper-copy-settle,
   .paper-dossier-backdrop,
-  .paper-dossier-unfold {
+  .paper-dossier-unfold,
+  .arch-halo-spin,
+  .arch-halo-spin-rev,
+  .arch-windmill-spin,
+  .arch-gear-cw,
+  .arch-gear-ccw,
+  .arch-propeller-spin,
+  .arch-airship-bob,
+  .arch-pennant-wave,
+  .arch-lantern-pendulum,
+  .arch-mote-drift,
+  .arch-star-twinkle,
+  .arch-shooting-star {
     animation: none !important;
   }
 
@@ -770,7 +903,8 @@ button {
   }
 
   .paper-scada-pulse,
-  .paper-shooting-star {
+  .paper-shooting-star,
+  .arch-shooting-star {
     display: none;
   }
 }
