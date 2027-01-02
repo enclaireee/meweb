@@ -150,6 +150,27 @@ export function ScriptoriumScene({
         visible ? 'visible' : 'invisible'
       } ${interactive ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
+      {/* Deep Starlit Night Sky & Moonlit Paper Clouds visible right through the circular oculus */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-[27%] z-0 w-[390px] -translate-x-1/2 -translate-y-1/2 xl:w-[410px]"
+        style={{
+          opacity: 'calc(var(--s5-enter, 0) * (1 - var(--s5-exit, 0)))',
+          transform:
+            'translate3d(calc(var(--ptr-x, 0) * -5px), calc(var(--s5-exit, 0) * 76svh + var(--ptr-y, 0) * -3px), -160px) scale(calc(0.92 + var(--s5-enter, 0) * 0.08))',
+          willChange: 'transform, opacity',
+        }}
+      >
+        <Image
+          src="/art/arch-scriptorium-sky.webp"
+          alt=""
+          width={640}
+          height={640}
+          unoptimized
+          className="h-auto w-full select-none"
+        />
+      </div>
+
       {/* Meshed Turning Brass Clockwork Gears visible cleanly inside the elevated upper oculus */}
       <div
         aria-hidden="true"
@@ -164,7 +185,7 @@ export function ScriptoriumScene({
         <ClockworkGearsSvg className="h-auto w-full" />
       </div>
 
-      {/* Candlelit Timber Study Wall & Elevated Circular Leaded-Glass Oculus Window */}
+      {/* Candlelit Timber Study Wall with Recessed Arched Bookshelves, Candle Sconces & Elevated Oculus */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10"
@@ -185,9 +206,9 @@ export function ScriptoriumScene({
         />
       </div>
 
-      {/* Drafting Board Artifacts cleanly anchored below the upper skylight */}
+      {/* Drafting Board Artifacts cleanly framed between the left & right recessed bookshelves */}
       <div
-        className="relative z-20 mx-auto flex h-full w-full max-w-[1100px] flex-col justify-end px-10 pb-[6.5vh] pt-[12vh] xl:max-w-[1180px] xl:px-12"
+        className="relative z-20 mx-auto flex h-full w-full max-w-[1020px] flex-col justify-end px-8 pb-[6.5vh] pt-[12vh] xl:max-w-[1060px]"
         style={{
           opacity:
             'calc(clamp(0, (var(--s5-enter, 0) - 0.35) * 1.55, 1) * clamp(0, 1 - var(--s5-exit, 0) * 2.5, 1))',
@@ -196,11 +217,11 @@ export function ScriptoriumScene({
           willChange: 'transform, opacity',
         }}
       >
-        {/* Left/Right Heading flanking the upper skylight + Embossed Vellum Charter on the drafting ledge */}
+        {/* Heading flanking the upper skylight cleanly inside the timber study */}
         <div className="mb-auto pt-4">
           <h2
             id="scriptorium-heading"
-            className="font-display max-w-[10ch] text-[clamp(2rem,3.2vw,2.95rem)] font-bold leading-[1.02] tracking-[-0.025em] text-[#f6efe0]"
+            className="font-display max-w-[10ch] text-[clamp(1.95rem,3vw,2.75rem)] font-bold leading-[1.02] tracking-[-0.025em] text-[#f6efe0]"
           >
             {journey.skillsAndEducation.heading[lang]}
           </h2>

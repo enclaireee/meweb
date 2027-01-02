@@ -50,6 +50,25 @@ export function ObservatorySpireScene({
         aria-labelledby="spire-heading-portrait"
         className="relative scroll-mt-12 overflow-hidden bg-gradient-to-b from-[#162740] via-[#101e33] to-[#0a1424] pb-16 pt-12"
       >
+        {/* Moonlit Silver Cloud Sea & Distant Domed Observatory Spires */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-12 h-[320px] opacity-85"
+          style={{
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%)',
+            maskImage: 'linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%)',
+          }}
+        >
+          <Image
+            src="/art/arch-spire-horizon.webp"
+            alt=""
+            width={1440}
+            height={520}
+            unoptimized
+            className="h-full w-full select-none object-cover object-bottom"
+          />
+        </div>
+
         {/* Starfield + Rising Astrolabe Crescent Moon */}
         <div aria-hidden="true" className="pointer-events-none relative mx-auto h-[160px] max-w-3xl">
           <div className="absolute right-[10%] top-2 w-[88px] sm:w-[110px]">
@@ -187,10 +206,52 @@ export function ObservatorySpireScene({
         visible ? 'visible' : 'invisible'
       } ${interactive ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
+      {/* Far Horizon (Z: -220px): Silver-Rimmed Midnight Cloud Banks & Distant Domed Observatory Spires */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-[16%] z-0 h-[56vh]"
+        style={{
+          opacity: 'var(--s6-enter, 0)',
+          transform:
+            'translate3d(calc(var(--ptr-x, 0) * -5px), calc((1 - var(--s6-enter, 0)) * -14vh), -220px) scale(1.20)',
+          willChange: 'transform, opacity',
+        }}
+      >
+        <Image
+          src="/art/arch-spire-horizon.webp"
+          alt=""
+          width={1440}
+          height={520}
+          unoptimized
+          className="h-full w-full select-none object-cover object-bottom"
+        />
+      </div>
+
+      {/* Upper Observatory Dome Stone Arch Corner Proscenium (Z: +85px, outer corners only!) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[36vh]"
+        style={{
+          opacity: 'var(--s6-enter, 0)',
+          transform:
+            'translate3d(calc(var(--ptr-x, 0) * -14px), calc((1 - var(--s6-enter, 0)) * -16vh), 85px)',
+          willChange: 'transform, opacity',
+        }}
+      >
+        <Image
+          src="/art/arch-spire-frame.webp"
+          alt=""
+          width={1440}
+          height={360}
+          unoptimized
+          className="h-full w-full select-none object-cover object-top"
+        />
+      </div>
+
       {/* Rising 300gsm Golden Crescent Moon + Counter-Rotating Brass Astrolabe Rings */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[14%] top-[13%] z-10 w-[114px] xl:right-[16%] xl:w-[132px]"
+        className="pointer-events-none absolute right-[15%] top-[13%] z-10 w-[114px] xl:right-[17%] xl:w-[132px]"
         style={{
           opacity: 'var(--s6-enter, 0)',
           transform:
@@ -209,10 +270,10 @@ export function ObservatorySpireScene({
         />
       </div>
 
-      {/* Observatory Spire Stone Balcony & Flanking Midnight Cypresses */}
+      {/* Observatory Spire Stone Cloister Balcony, Telescope, Armillary Sphere & Midnight Cypresses */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -bottom-2 z-10 h-[36vh]"
+        className="pointer-events-none absolute inset-x-0 -bottom-2 z-10 h-[38vh]"
         style={{
           opacity: 'var(--s6-enter, 0)',
           transform:
@@ -224,7 +285,7 @@ export function ObservatorySpireScene({
           src="/art/arch-spire-balcony.webp"
           alt=""
           width={1440}
-          height={440}
+          height={480}
           unoptimized
           className="mx-auto h-full w-full max-w-[1480px] select-none object-cover object-top"
         />

@@ -151,13 +151,25 @@ export function ConservatoryScene({
         aria-labelledby="conservatory-heading-portrait"
         className="relative scroll-mt-12 overflow-hidden bg-gradient-to-b from-[#1e3a3b] via-[#1b3436] to-[#233f3f] pb-16 pt-2"
       >
+        {/* Recessed Conservatory Arched Glasshouse Windows */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-75">
+          <Image
+            src="/art/arch-conservatory-backdrop.webp"
+            alt=""
+            width={1440}
+            height={900}
+            unoptimized
+            className="h-full w-full select-none object-cover"
+          />
+        </div>
+
         {/* Vaulted Conservatory Glasshouse Canopy */}
         <div aria-hidden="true" className="pointer-events-none relative h-[110px] w-full overflow-hidden sm:h-[146px]">
           <Image
             src="/art/arch-conservatory-vault.webp"
             alt=""
             width={1440}
-            height={280}
+            height={240}
             unoptimized
             className="h-full w-full select-none object-cover object-top"
           />
@@ -335,24 +347,27 @@ export function ConservatoryScene({
         visible ? 'visible' : 'invisible'
       } ${interactive ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
-      {/* Conservatory Interior Glasshouse Backdrop (fades cleanly on enter/exit — leaf element!) */}
+      {/* Conservatory Interior Glasshouse Backdrop (Recessed Arched Mullioned Glass & Sunbeams) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           opacity: 'calc(var(--s2-enter, 0) * (1 - var(--s2-exit, 0)))',
           background:
-            'radial-gradient(900px 540px at 50% 42%, rgba(44, 78, 76, 0.88) 0%, rgba(24, 46, 48, 0.96) 72%, rgba(16, 33, 36, 0.98) 100%)',
+            'radial-gradient(920px 560px at 50% 42%, rgba(44, 80, 78, 0.90) 0%, rgba(22, 44, 46, 0.97) 72%, rgba(14, 30, 33, 0.99) 100%)',
           willChange: 'opacity',
         }}
       >
         <div className="paper-grain absolute inset-0 opacity-24 mix-blend-multiply" />
-        {/* Warm sunlit diagonal greenhouse rays pouring through glass vault */}
-        <div
-          className="absolute inset-0"
+        <Image
+          src="/art/arch-conservatory-backdrop.webp"
+          alt=""
+          width={1440}
+          height={900}
+          unoptimized
+          className="h-full w-full select-none object-cover opacity-90"
           style={{
-            background:
-              'linear-gradient(124deg, rgba(252,228,176,0) 18%, rgba(252,228,176,0.09) 34%, rgba(252,228,176,0) 48%, rgba(252,228,176,0.07) 64%, rgba(252,228,176,0) 78%)',
+            transform: 'translate3d(calc(var(--ptr-x, 0) * -6px), calc(var(--ptr-y, 0) * -4px), 0)',
           }}
         />
       </div>
@@ -360,11 +375,11 @@ export function ConservatoryScene({
       {/* Upper Arched Greenhouse Vault Ribbing (high clearance — zero text overlap!) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[108px]"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[96px]"
         style={{
           opacity: 'calc(var(--s2-enter, 0) * (1 - var(--s2-exit, 0)))',
           transform:
-            'translate3d(calc(var(--s2-exit, 0) * -24vw), calc((1 - var(--s2-enter, 0)) * -100px), 30px)',
+            'translate3d(calc(var(--s2-exit, 0) * -24vw + var(--ptr-x, 0) * -8px), calc((1 - var(--s2-enter, 0)) * -100px), 35px)',
           willChange: 'transform, opacity',
         }}
       >
@@ -378,14 +393,35 @@ export function ConservatoryScene({
         />
       </div>
 
-      {/* Vine-Draped Stone Portal Pillars framing Left & Right Conservatory Wings */}
+      {/* Lower Botanical Conservatory Planter Ledge & Garden Lanterns (outer corners — pagination rail stays clear!) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[196px]"
+        style={{
+          opacity: 'calc(var(--s2-enter, 0) * (1 - var(--s2-exit, 0)))',
+          transform:
+            'translate3d(calc(var(--s2-exit, 0) * -32vw + var(--ptr-x, 0) * -14px), calc((1 - var(--s2-enter, 0)) * 90px), 65px)',
+          willChange: 'transform, opacity',
+        }}
+      >
+        <Image
+          src="/art/arch-conservatory-floor.webp"
+          alt=""
+          width={1440}
+          height={240}
+          unoptimized
+          className="h-full w-full select-none object-cover object-bottom"
+        />
+      </div>
+
+      {/* Multi-Layer Monstera, Fern & Terrarium Portal Pillars framing Left & Right Conservatory Wings */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute bottom-0 left-0 top-[44px] z-30 h-[calc(100svh-44px)]"
         style={{
           opacity: 'calc(var(--s2-enter, 0) * (1 - var(--s2-exit, 0)))',
           transform:
-            'translate3d(calc(-38% + (1 - var(--s2-enter, 0)) * -24vw + var(--s2-exit, 0) * -42vw + var(--ptr-x, 0) * -12px), 0, 80px)',
+            'translate3d(calc(-24% + (1 - var(--s2-enter, 0)) * -24vw + var(--s2-exit, 0) * -42vw + var(--ptr-x, 0) * -16px), 0, 95px)',
           willChange: 'transform, opacity',
         }}
       >
@@ -404,7 +440,7 @@ export function ConservatoryScene({
         style={{
           opacity: 'calc(var(--s2-enter, 0) * (1 - var(--s2-exit, 0)))',
           transform:
-            'translate3d(calc(38% + (1 - var(--s2-enter, 0)) * 24vw + var(--s2-exit, 0) * -36vw + var(--ptr-x, 0) * -12px), 0, 80px)',
+            'translate3d(calc(24% + (1 - var(--s2-enter, 0)) * 24vw + var(--s2-exit, 0) * -36vw + var(--ptr-x, 0) * -16px), 0, 95px)',
           willChange: 'transform, opacity',
         }}
       >

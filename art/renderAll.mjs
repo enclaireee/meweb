@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { PAPER_ENGINE_CLIENT_SOURCE } from './lib/paperEngine.mjs';
+import { ARCHIPELAGO_MOTIFS_CLIENT_SOURCE } from './generators/archipelagoMotifs.mjs';
 import { ARCHIPELAGO_SKY_CLIENT_SOURCE } from './generators/archipelagoSky.mjs';
 import { ARCHIPELAGO_ISLANDS_CLIENT_SOURCE } from './generators/archipelagoIslands.mjs';
 import { PROJECT_DIORAMAS_CLIENT_SOURCE } from './generators/projectDioramas.mjs';
@@ -30,6 +31,7 @@ const htmlContent = `<!doctype html>
 <script>
 const REGISTRY = {};
 ${PAPER_ENGINE_CLIENT_SOURCE}
+${ARCHIPELAGO_MOTIFS_CLIENT_SOURCE}
 ${ARCHIPELAGO_SKY_CLIENT_SOURCE}
 ${ARCHIPELAGO_ISLANDS_CLIENT_SOURCE}
 ${PROJECT_DIORAMAS_CLIENT_SOURCE}

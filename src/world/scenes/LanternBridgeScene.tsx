@@ -47,13 +47,32 @@ export function LanternBridgeScene({
         aria-labelledby="bridge-heading-portrait"
         className="relative scroll-mt-12 overflow-hidden bg-gradient-to-b from-[#452e4a] via-[#2c1e34] to-[#23192c] pb-14 pt-2"
       >
+        {/* Distant Twilight Pagodas & Rising Kongming Sky-Lanterns */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-[90px] h-[380px] opacity-85"
+          style={{
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%)',
+            maskImage: 'linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%)',
+          }}
+        >
+          <Image
+            src="/art/arch-bridge-horizon.webp"
+            alt=""
+            width={1440}
+            height={580}
+            unoptimized
+            className="h-full w-full select-none object-cover object-top"
+          />
+        </div>
+
         {/* Dusk Timber Bridge Canopy */}
         <div aria-hidden="true" className="pointer-events-none relative h-[108px] w-full overflow-hidden sm:h-[138px]">
           <Image
             src="/art/arch-bridge-canopy.webp"
             alt=""
             width={1440}
-            height={260}
+            height={240}
             unoptimized
             className="h-full w-full select-none object-cover object-top"
           />
@@ -142,14 +161,35 @@ export function LanternBridgeScene({
         visible ? 'visible' : 'invisible'
       } ${interactive ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
-      {/* Upper Dusk Pavilion Canopy (high clearance on outer wings!) */}
+      {/* Deep Horizon (Z: -220px): Dusk Mountain-Islands, Warm-Lit Pagodas & Rising Sky-Lanterns */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[112px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[76vh]"
         style={{
           opacity: 'calc(var(--s4-enter, 0) * (1 - var(--s4-exit, 0)))',
           transform:
-            'translate3d(0, calc((1 - var(--s4-enter, 0)) * -95px + var(--s4-exit, 0) * -60px), 40px) scale(calc(1 + var(--s4-exit, 0) * 0.35))',
+            'translate3d(calc(var(--s4-drift, 0) * -4vw + var(--ptr-x, 0) * -5px), calc((1 - var(--s4-enter, 0)) * 18vh + var(--s4-exit, 0) * -10vh), -220px) scale(calc(1.20 + var(--s4-exit, 0) * 0.18))',
+          willChange: 'transform, opacity',
+        }}
+      >
+        <Image
+          src="/art/arch-bridge-horizon.webp"
+          alt=""
+          width={1440}
+          height={580}
+          unoptimized
+          className="h-full w-full select-none object-cover object-bottom"
+        />
+      </div>
+
+      {/* Upper Dusk Pavilion Canopy (Layered Curved Tiled Eaves + Corner Mini-Lanterns) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[122px]"
+        style={{
+          opacity: 'calc(var(--s4-enter, 0) * (1 - var(--s4-exit, 0)))',
+          transform:
+            'translate3d(calc(var(--ptr-x, 0) * -8px), calc((1 - var(--s4-enter, 0)) * -95px + var(--s4-exit, 0) * -60px), 40px) scale(calc(1 + var(--s4-exit, 0) * 0.35))',
           willChange: 'transform, opacity',
         }}
       >
@@ -157,7 +197,7 @@ export function LanternBridgeScene({
           src="/art/arch-bridge-canopy.webp"
           alt=""
           width={1440}
-          height={220}
+          height={240}
           unoptimized
           className="h-full w-full select-none object-cover object-top"
         />
@@ -177,14 +217,14 @@ export function LanternBridgeScene({
         <SwallowFlockSvg tone="dusk" className="h-auto w-full opacity-80" />
       </div>
 
-      {/* Lower Arched Stone-and-Timber Twilight Sky-Bridge */}
+      {/* Lower Arched Stone-and-Timber Twilight Sky-Bridge with Toro Lanterns & Fairy Lights */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -bottom-4 z-10 h-[36vh]"
+        className="pointer-events-none absolute inset-x-0 -bottom-4 z-10 h-[38vh]"
         style={{
           opacity: 'calc(var(--s4-enter, 0) * (1 - var(--s4-exit, 0)))',
           transform:
-            'translate3d(calc(var(--s4-drift, 0) * -8vw + var(--ptr-x, 0) * -10px), calc((1 - var(--s4-enter, 0)) * 34vh + var(--s4-exit, 0) * 28vh), 40px) scale(calc(1 + var(--s4-exit, 0) * 0.42))',
+            'translate3d(calc(var(--s4-drift, 0) * -8vw + var(--ptr-x, 0) * -12px), calc((1 - var(--s4-enter, 0)) * 34vh + var(--s4-exit, 0) * 28vh), 40px) scale(calc(1 + var(--s4-exit, 0) * 0.42))',
           willChange: 'transform, opacity',
         }}
       >
@@ -192,9 +232,30 @@ export function LanternBridgeScene({
           src="/art/arch-bridge-arch.webp"
           alt=""
           width={1440}
-          height={520}
+          height={540}
           unoptimized
           className="mx-auto h-full w-[112%] max-w-none select-none object-cover object-top"
+        />
+      </div>
+
+      {/* Foreground Shadowbox Twilight Willow Boughs & Glowing Firefly Motes (outer corners) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[24vh]"
+        style={{
+          opacity: 'calc(var(--s4-enter, 0) * (1 - var(--s4-exit, 0)))',
+          transform:
+            'translate3d(calc(var(--ptr-x, 0) * -18px), calc((1 - var(--s4-enter, 0)) * 36vh + var(--s4-exit, 0) * 32vh), 105px)',
+          willChange: 'transform, opacity',
+        }}
+      >
+        <Image
+          src="/art/arch-bridge-fore.webp"
+          alt=""
+          width={1440}
+          height={280}
+          unoptimized
+          className="h-full w-full select-none object-cover object-bottom"
         />
       </div>
 

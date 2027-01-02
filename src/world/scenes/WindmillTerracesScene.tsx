@@ -132,14 +132,35 @@ export function WindmillTerracesScene({
         visible ? 'visible' : 'invisible'
       } ${interactive ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
-      {/* Plane 1 (Far Z: -180px): Distant Golden Viaduct Sky-Islets */}
+      {/* Plane 0 (Deep Horizon Z: -240px): Golden Cloud-Sea & Distant Waterfall Cliffs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[18vh] h-[38vh]"
+        className="pointer-events-none absolute inset-x-0 bottom-[22%] h-[58vh]"
         style={{
           opacity: 'calc(var(--s3-enter, 0) * (1 - var(--s3-exit, 0)))',
           transform:
-            'translate3d(calc((1 - var(--s3-enter, 0)) * 22vw + var(--s3-pan, 0) * -10vw + var(--ptr-x, 0) * -6px), calc(var(--s3-exit, 0) * -18vh), -160px)',
+            'translate3d(calc((1 - var(--s3-enter, 0)) * 14vw + var(--s3-pan, 0) * -5vw + var(--ptr-x, 0) * -4px), calc(var(--s3-exit, 0) * -14vh), -240px) scale(1.22)',
+          willChange: 'transform, opacity',
+        }}
+      >
+        <Image
+          src="/art/arch-terraces-horizon.webp"
+          alt=""
+          width={1440}
+          height={520}
+          unoptimized
+          className="h-full w-full select-none object-cover object-bottom"
+        />
+      </div>
+
+      {/* Plane 1 (Far Z: -160px): Distant Golden Viaduct Sky-Islets & Village Cliffs */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-[16vh] h-[42vh]"
+        style={{
+          opacity: 'calc(var(--s3-enter, 0) * (1 - var(--s3-exit, 0)))',
+          transform:
+            'translate3d(calc((1 - var(--s3-enter, 0)) * 22vw + var(--s3-pan, 0) * -10vw + var(--ptr-x, 0) * -8px), calc(var(--s3-exit, 0) * -18vh), -160px)',
           willChange: 'transform, opacity',
         }}
       >
@@ -147,9 +168,30 @@ export function WindmillTerracesScene({
           src="/art/arch-terraces-far.webp"
           alt=""
           width={1440}
-          height={420}
+          height={440}
           unoptimized
           className="h-full w-full select-none object-contain"
+        />
+      </div>
+
+      {/* Plane 4 (Foreground Z: +100px): Cut-Paper Golden Meadow Corner Ridges */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[24vh]"
+        style={{
+          opacity: 'calc(var(--s3-enter, 0) * (1 - var(--s3-exit, 0)))',
+          transform:
+            'translate3d(calc((1 - var(--s3-enter, 0)) * 34vw + var(--s3-pan, 0) * -16vw + var(--ptr-x, 0) * -18px), calc(var(--s3-exit, 0) * -28vh), 100px)',
+          willChange: 'transform, opacity',
+        }}
+      >
+        <Image
+          src="/art/arch-terraces-fore.webp"
+          alt=""
+          width={1440}
+          height={300}
+          unoptimized
+          className="h-full w-full select-none object-cover object-bottom"
         />
       </div>
 

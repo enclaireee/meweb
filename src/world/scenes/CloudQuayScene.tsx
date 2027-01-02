@@ -176,14 +176,14 @@ export function CloudQuayScene({
         visible ? 'visible' : 'invisible'
       } ${interactive ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
-      {/* Plane 1 (Far Z: -200px): Distant Floating Archipelago Silhouettes */}
+      {/* Plane 1 (Far Z: -240px): Distant Populated Laputa Archipelago (Observatory, Lighthouse, Waterfall, Sky-Skiff) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-[26%] h-[36vh]"
+        className="pointer-events-none absolute inset-x-0 bottom-[21%] h-[42vh]"
         style={{
-          opacity: 'calc(var(--s1-op, 1) * (1 - var(--s1-launch, 0) * 0.7))',
+          opacity: 'calc(var(--s1-op, 1) * (1 - var(--s1-launch, 0) * 0.72))',
           transform:
-            'translate3d(calc(var(--ptr-x, 0) * -6px), calc(var(--s1-launch, 0) * -14vh + var(--ptr-y, 0) * -3px), -200px) scale(calc(1.18 + var(--s1-launch, 0) * 0.24))',
+            'translate3d(calc(var(--ptr-x, 0) * -6px), calc(var(--s1-launch, 0) * -14vh + var(--ptr-y, 0) * -3px), -240px) scale(calc(1.22 + var(--s1-launch, 0) * 0.24))',
           willChange: 'transform, opacity',
         }}
       >
@@ -191,7 +191,29 @@ export function CloudQuayScene({
           src="/art/arch-distant-archipelago.webp"
           alt=""
           width={1440}
-          height={360}
+          height={440}
+          priority
+          unoptimized
+          className="mx-auto h-full w-auto max-w-none select-none object-contain"
+        />
+      </div>
+
+      {/* Plane 1B (Mid-Far Z: -165px): Flanking Sunlit Garden Cottage & Stone Ruin Terraces */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-[17%] h-[46vh]"
+        style={{
+          opacity: 'calc(var(--s1-op, 1) * (1 - var(--s1-journal, 0) * 0.35) * (1 - var(--s1-launch, 0) * 0.8))',
+          transform:
+            'translate3d(calc(var(--ptr-x, 0) * -10px), calc(var(--s1-launch, 0) * 14vh + var(--ptr-y, 0) * -4px), -165px) scale(calc(1.14 + var(--s1-launch, 0) * 0.32))',
+          willChange: 'transform, opacity',
+        }}
+      >
+        <Image
+          src="/art/arch-quay-mid-islets.webp"
+          alt=""
+          width={1440}
+          height={460}
           priority
           unoptimized
           className="mx-auto h-full w-auto max-w-none select-none object-contain"
@@ -205,7 +227,7 @@ export function CloudQuayScene({
         style={{
           opacity: 'var(--s1-op, 1)',
           transform:
-            'translate3d(calc(var(--ptr-x, 0) * -12px), calc(var(--s1-launch, 0) * 28vh + var(--ptr-y, 0) * -5px), -110px) scale(calc(1.10 + var(--s1-launch, 0) * 0.48))',
+            'translate3d(calc(var(--ptr-x, 0) * -13px), calc(var(--s1-launch, 0) * 28vh + var(--ptr-y, 0) * -5px), -110px) scale(calc(1.10 + var(--s1-launch, 0) * 0.48))',
           willChange: 'transform, opacity',
         }}
       >

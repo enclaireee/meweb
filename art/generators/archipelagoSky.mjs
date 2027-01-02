@@ -68,28 +68,29 @@ function drawCloudCluster(ctx, cx, cy, puffs, opts = {}) {
   const body = buildMask(0);
   const bg = body.getContext('2d');
   bg.globalCompositeOperation = 'source-in';
+  const topHighlight = opts.topHighlight || mixHex(fill, '#fffdf7', 0.55);
   const gr = bg.createLinearGradient(0, 8, 0, baseY - minY);
-  gr.addColorStop(0, '#fffdf7');
-  gr.addColorStop(0.58, fill);
+  gr.addColorStop(0, topHighlight);
+  gr.addColorStop(0.55, fill);
   gr.addColorStop(1, fillBottom);
   bg.fillStyle = gr;
   bg.fillRect(0, 0, w, h);
 
-  // Soft sunlit inner upper highlight shifted down-right (cut-paper bevel feel)
+  // True seamless outer-silhouette top bevel rim (mask minus mask shifted down-right — ZERO interior circle arcs!)
+  const rimStrip = buildMask(0);
+  const rg = rimStrip.getContext('2d');
+  rg.globalCompositeOperation = 'destination-out';
+  rg.drawImage(buildMask(0), 1.5, 4.5);
+  rg.globalCompositeOperation = 'source-in';
+  rg.fillStyle = opts.rimColor || rgba(mixHex(fill, '#ffffff', 0.72), 0.72);
+  rg.fillRect(0, 0, w, h);
   bg.globalCompositeOperation = 'source-atop';
-  bg.fillStyle = 'rgba(255, 255, 255, 0.55)';
-  for (const p of puffs) {
-    bg.beginPath();
-    bg.arc(cx + p.dx - minX - 2, cy + p.dy - minY - 3, p.r * 0.88, Math.PI * 1.05, Math.PI * 1.85);
-    bg.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-    bg.lineWidth = 2.6;
-    bg.stroke();
-  }
+  bg.drawImage(rimStrip, 0, 0);
 
-  // Soft sky-blue ambient shadow along bottom edge of cloud
-  const botGrad = bg.createLinearGradient(0, baseY - minY - 42, 0, baseY - minY);
-  botGrad.addColorStop(0, 'rgba(98, 144, 172, 0)');
-  botGrad.addColorStop(1, 'rgba(92, 138, 166, 0.24)');
+  // Soft ambient underside shading along bottom edge of cloud
+  const botGrad = bg.createLinearGradient(0, baseY - minY - 46, 0, baseY - minY);
+  botGrad.addColorStop(0, rgba(fillBottom, 0));
+  botGrad.addColorStop(1, rgba(mixHex(fillBottom, '#0e1b28', 0.35), 0.28));
   bg.fillStyle = botGrad;
   bg.fillRect(0, 0, w, h);
 
@@ -457,14 +458,33 @@ REGISTRY['arch-clouds-fore-left'] = {
   width: 680,
   height: 520,
   transparent: true,
-  prompt: 'Sculptural seamless foreground cut-paper cloud wing anchoring the left edge of Cloud Quay.',
+  prompt: 'Multi-tier sculptural foreground cut-paper cloud wing with shadowbox foliage tips anchoring the left edge of Cloud Quay.',
   draw(ctx, W, H) {
-    drawCloudCluster(ctx, W * 0.32, H * 0.68, [
-      { dx: -220, dy: 12, r: 142 },
-      { dx: -76, dy: -42, r: 152 },
-      { dx: 84, dy: -2, r: 124 },
-      { dx: 215, dy: 58, r: 96 },
-    ], { fill: '#fffbf2', fillBottom: '#e7e0d0', inkColor: 'rgba(36,56,70,0.40)', shadowBlur: 18 });
+    // Back sunlit tier casting depth
+    drawCloudCluster(ctx, W * 0.42, H * 0.56, [
+      { dx: -210, dy: 24, r: 120 },
+      { dx: -52, dy: -36, r: 132 },
+      { dx: 112, dy: 28, r: 108 },
+    ], { fill: '#f6f0e2', fillBottom: '#d9e3e6', inkColor: 'rgba(36,58,72,0.34)', shadowBlur: 14 });
+
+    // Front bright 300gsm cloud wing
+    drawCloudCluster(ctx, W * 0.30, H * 0.72, [
+      { dx: -230, dy: 10, r: 146 },
+      { dx: -78, dy: -46, r: 156 },
+      { dx: 82, dy: -6, r: 128 },
+      { dx: 214, dy: 54, r: 98 },
+    ], { fill: '#fffcf4', fillBottom: '#e5dfd0', inkColor: 'rgba(34,54,68,0.42)', shadowBlur: 20 });
+
+    // Subtle foreground cut-paper fern sprig emerging from extreme bottom-left corner
+    drawCutPaperFern(ctx, 18, H - 10, 155, -0.78, {
+      fill: '#467464',
+      inkColor: '#17282c',
+      bevelLight: '#a6ceb9',
+      leafPairs: 7,
+      maxLeafLen: 26,
+      curve: 0.22,
+      shadowBlur: 10,
+    });
   },
 };
 
@@ -472,111 +492,275 @@ REGISTRY['arch-clouds-fore-right'] = {
   width: 680,
   height: 520,
   transparent: true,
-  prompt: 'Sculptural seamless foreground cut-paper cloud wing anchoring the right edge of Cloud Quay.',
+  prompt: 'Multi-tier sculptural foreground cut-paper cloud wing with shadowbox foliage tips anchoring the right edge of Cloud Quay.',
   draw(ctx, W, H) {
-    drawCloudCluster(ctx, W * 0.68, H * 0.68, [
-      { dx: -215, dy: 58, r: 96 },
-      { dx: -84, dy: -2, r: 124 },
-      { dx: 76, dy: -42, r: 152 },
-      { dx: 220, dy: 12, r: 142 },
-    ], { fill: '#fffbf2', fillBottom: '#e7e0d0', inkColor: 'rgba(36,56,70,0.40)', shadowBlur: 18 });
+    drawCloudCluster(ctx, W * 0.58, H * 0.56, [
+      { dx: -112, dy: 28, r: 108 },
+      { dx: 52, dy: -36, r: 132 },
+      { dx: 210, dy: 24, r: 120 },
+    ], { fill: '#f6f0e2', fillBottom: '#d9e3e6', inkColor: 'rgba(36,58,72,0.34)', shadowBlur: 14 });
+
+    drawCloudCluster(ctx, W * 0.70, H * 0.72, [
+      { dx: -214, dy: 54, r: 98 },
+      { dx: -82, dy: -6, r: 128 },
+      { dx: 78, dy: -46, r: 156 },
+      { dx: 230, dy: 10, r: 146 },
+    ], { fill: '#fffcf4', fillBottom: '#e5dfd0', inkColor: 'rgba(34,54,68,0.42)', shadowBlur: 20 });
+
+    drawCutPaperFern(ctx, W - 18, H - 10, 155, -Math.PI + 0.78, {
+      fill: '#467464',
+      inkColor: '#17282c',
+      bevelLight: '#a6ceb9',
+      leafPairs: 7,
+      maxLeafLen: 26,
+      curve: -0.22,
+      shadowBlur: 10,
+    });
   },
 };
 
 REGISTRY['arch-distant-archipelago'] = {
   width: 1440,
-  height: 360,
+  height: 440,
   transparent: true,
-  prompt: 'Distant misty silhouettes of floating Laputa-inspired sky-islands and drifting cloud ribbons.',
+  prompt: 'Populated distant misty Laputa archipelago with domed observatory island, cascading sky-waterfall, stone ruin arch, and sky-lighthouse.',
   draw(ctx, W, H) {
-    drawFloatingIslandMass(ctx, W * 0.16, H * 0.44, 210, 124, {
-      rockFill: '#9fb8c4',
-      rockBottom: '#7e9cac',
-      rockShadow: '#648396',
-      grassFill: '#87a89f',
-      grassBottom: '#6f928a',
-      inkColor: 'rgba(38,60,74,0.42)',
+    // 1. Far-left domed observatory citadel island + thin cascading waterfall
+    drawPaperWaterfall(ctx, W * 0.145, H * 0.44, 155, 16, {
+      waterLight: '#edf6f9',
+      waterMid: '#b5d6e3',
+      waterDeep: '#7aa9be',
+      mistAlpha: 0.72,
+    });
+    drawFloatingIslandMass(ctx, W * 0.12, H * 0.44, 240, 138, {
+      rockFill: '#9bb6c4',
+      rockBottom: '#7898aa',
+      rockShadow: '#5e7e92',
+      grassFill: '#80a49b',
+      grassBottom: '#658a82',
+      inkColor: 'rgba(34,56,70,0.44)',
       seed: 911,
+      vines: true,
+      pebbles: true,
+      wildflowers: false,
+    });
+    drawPaperObservatoryDome(ctx, W * 0.11, H * 0.44, 34, {
+      wallFill: '#d2e2e6',
+      wallBottom: '#9eb8c2',
+      domeFill: '#e4eeef',
+      domeBottom: '#adc4cc',
+      bevelLight: '#ffffff',
+      windowGlow: '#f6d88b',
+      inkColor: 'rgba(34,56,70,0.45)',
+    });
+    drawCutPaperPine(ctx, W * 0.165, H * 0.44, 62, 26, {
+      fill: '#6c928c',
+      shadowFill: '#547874',
+      inkColor: 'rgba(34,56,70,0.42)',
+      tiers: 4,
+      seed: 919,
+    });
+
+    // 2. Mid-left weathered stone arch islet
+    drawFloatingIslandMass(ctx, W * 0.34, H * 0.56, 152, 86, {
+      rockFill: '#a8c0cc',
+      rockBottom: '#88a5b5',
+      rockShadow: '#6d8c9e',
+      grassFill: '#8eb0a6',
+      grassBottom: '#74968d',
+      inkColor: 'rgba(38,60,74,0.36)',
+      seed: 929,
       vines: false,
       pebbles: true,
       wildflowers: false,
     });
-    paintCutPaper(
-      ctx,
-      (c) => {
-        c.arc(W * 0.16, H * 0.43, 38, Math.PI, 0, false);
-        c.closePath();
-      },
-      {
-        fill: '#d8e6e6',
-        fillBottom: '#abc2c9',
-        inkColor: 'rgba(38,60,74,0.40)',
-        inkWidth: 1.0,
-        shadowBlur: 5,
-        grainAlpha: 0.25,
-      },
-    );
-
-    drawFloatingIslandMass(ctx, W * 0.84, H * 0.38, 185, 134, {
-      rockFill: '#9cb5c2',
-      rockBottom: '#7a98a8',
-      rockShadow: '#607f92',
-      grassFill: '#84a59c',
-      grassBottom: '#6b8e86',
-      inkColor: 'rgba(38,60,74,0.40)',
-      seed: 937,
-      vines: false,
-      pebbles: true,
-      wildflowers: false,
+    drawPaperStoneArch(ctx, W * 0.34, H * 0.56, 56, 44, {
+      stoneFill: '#dce7e8',
+      stoneBottom: '#b0c4cb',
+      inkColor: 'rgba(38,60,74,0.4)',
+      mossFill: '#7ca195',
     });
-    paintCutPaper(
-      ctx,
-      (c) => {
-        c.moveTo(W * 0.84 - 16, H * 0.37);
-        c.lineTo(W * 0.84 - 9, H * 0.18);
-        c.lineTo(W * 0.84, H * 0.12);
-        c.lineTo(W * 0.84 + 9, H * 0.18);
-        c.lineTo(W * 0.84 + 16, H * 0.37);
-        c.closePath();
-      },
-      {
-        fill: '#cedee2',
-        fillBottom: '#9eb6c0',
-        inkColor: 'rgba(38,60,74,0.38)',
-        inkWidth: 1.0,
-        shadowBlur: 4,
-        grainAlpha: 0.22,
-      },
-    );
 
-    drawFloatingIslandMass(ctx, W * 0.56, H * 0.56, 118, 70, {
-      rockFill: '#a8bfc9',
-      rockBottom: '#88a4b2',
-      rockShadow: '#6e8c9c',
-      grassFill: '#91b0a6',
+    // 3. Center distant stepping-stone crag + tiny pine
+    drawFloatingIslandMass(ctx, W * 0.55, H * 0.62, 118, 68, {
+      rockFill: '#acc3ce',
+      rockBottom: '#8ca8b6',
+      rockShadow: '#7390a0',
+      grassFill: '#93b3a9',
       grassBottom: '#799990',
       inkColor: 'rgba(38,60,74,0.34)',
       seed: 967,
       vines: false,
-      pebbles: false,
+      pebbles: true,
       wildflowers: false,
+    });
+
+    // 4. Far-right tall sky-lighthouse island + waterfall
+    drawPaperWaterfall(ctx, W * 0.87, H * 0.38, 175, 18, {
+      waterLight: '#edf6f9',
+      waterMid: '#b5d6e3',
+      waterDeep: '#7aa9be',
+      mistAlpha: 0.72,
+    });
+    drawFloatingIslandMass(ctx, W * 0.85, H * 0.38, 225, 148, {
+      rockFill: '#96b2c0',
+      rockBottom: '#7494a6',
+      rockShadow: '#5b7b8f',
+      grassFill: '#7ea299',
+      grassBottom: '#638880',
+      inkColor: 'rgba(34,56,70,0.44)',
+      seed: 937,
+      vines: true,
+      pebbles: true,
+      wildflowers: false,
+    });
+    drawPaperLighthouse(ctx, W * 0.84, H * 0.38, 112, {
+      stoneFill: '#e6ecec',
+      stoneBottom: '#b8cbd1',
+      capFill: '#c7836e',
+      capBottom: '#985c4b',
+      inkColor: 'rgba(34,56,70,0.45)',
+      lit: true,
+    });
+    drawCutPaperPine(ctx, W * 0.895, H * 0.39, 68, 28, {
+      fill: '#678d88',
+      shadowFill: '#4e7370',
+      inkColor: 'rgba(34,56,70,0.42)',
+      tiers: 4,
+      seed: 947,
+    });
+
+    // 5. Tiny distant drifting paper sky-skiff sailing across the upper horizon
+    ctx.save();
+    ctx.translate(W * 0.69, H * 0.25);
+    paintCutPaper(
+      ctx,
+      (c) => {
+        c.ellipse(0, -14, 24, 10, 0, 0, Math.PI * 2);
+      },
+      {
+        fill: '#f5efe0',
+        fillBottom: '#cfd9dc',
+        inkColor: 'rgba(38,58,72,0.45)',
+        inkWidth: 1.0,
+        shadowBlur: 4,
+        grainAlpha: 0.2,
+      },
+    );
+    ctx.strokeStyle = 'rgba(38,58,72,0.42)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-8, -5);
+    ctx.lineTo(-5, 5);
+    ctx.moveTo(8, -5);
+    ctx.lineTo(5, 5);
+    ctx.stroke();
+    ctx.fillStyle = '#a47d58';
+    ctx.fillRect(-7, 5, 14, 5);
+    ctx.restore();
+  },
+};
+
+REGISTRY['arch-quay-mid-islets'] = {
+  width: 1440,
+  height: 460,
+  transparent: true,
+  prompt: 'Mid-ground sunlit floating garden terraces flanking Cloud Quay with a Ghibli hillside cottage, stone ruin arch, and cascading waterfall.',
+  draw(ctx, W, H) {
+    // Left mid-ground cottage terrace
+    drawPaperWaterfall(ctx, W * 0.165, H * 0.50, 148, 16, {
+      waterLight: '#f2fafc',
+      waterMid: '#bce0ec',
+      waterDeep: '#83b5c9',
+    });
+    drawFloatingIslandMass(ctx, W * 0.11, H * 0.50, 290, 165, {
+      rockFill: '#d2be9e',
+      rockBottom: '#9f8768',
+      rockShadow: '#735e46',
+      grassFill: '#6d9878',
+      grassBottom: '#4b735a',
+      inkColor: '#1d2d34',
+      seed: 1031,
+      vines: true,
+      pebbles: true,
+      wildflowers: true,
+    });
+    drawPaperCottage(ctx, W * 0.105, H * 0.495, 0.88, {
+      wallFill: '#f5ead3',
+      wallBottom: '#d4c19f',
+      roofFill: '#c7684b',
+      roofBottom: '#91422d',
+      chimneySmoke: true,
+    });
+    drawCutPaperPine(ctx, W * 0.048, H * 0.50, 108, 46, {
+      fill: '#416f62',
+      shadowFill: '#284d45',
+      inkColor: '#16262a',
+      tiers: 5,
+      seed: 1049,
+    });
+    drawCutPaperPine(ctx, W * 0.165, H * 0.50, 82, 36, {
+      fill: '#51806f',
+      shadowFill: '#335a4e',
+      inkColor: '#16262a',
+      tiers: 4,
+      seed: 1051,
+    });
+
+    // Right mid-ground stone ruin & beacon terrace
+    drawPaperWaterfall(ctx, W * 0.845, H * 0.54, 152, 18, {
+      waterLight: '#f2fafc',
+      waterMid: '#bce0ec',
+      waterDeep: '#83b5c9',
+    });
+    drawFloatingIslandMass(ctx, W * 0.89, H * 0.54, 295, 168, {
+      rockFill: '#d2be9e',
+      rockBottom: '#9f8768',
+      rockShadow: '#735e46',
+      grassFill: '#719b7b',
+      grassBottom: '#4d755b',
+      inkColor: '#1d2d34',
+      seed: 1063,
+      vines: true,
+      pebbles: true,
+      wildflowers: true,
+    });
+    drawPaperStoneArch(ctx, W * 0.875, H * 0.535, 76, 58, {
+      stoneFill: '#ede0c6',
+      stoneBottom: '#c0aa88',
+      inkColor: '#1e2c32',
+    });
+    drawCutPaperPine(ctx, W * 0.945, H * 0.54, 114, 48, {
+      fill: '#416f62',
+      shadowFill: '#284d45',
+      inkColor: '#16262a',
+      tiers: 5,
+      seed: 1087,
     });
   },
 };
 
 // ---------------------------------------------------------------------------
-// 5. SCENE 1: CLOUD QUAY FLOATING SKY-ISLAND & TIMBER PIER
+// 5. SCENE 1: CLOUD QUAY FLOATING SKY-ISLAND & STORYBOOK TIMBER HARBOR
 // ---------------------------------------------------------------------------
 
 REGISTRY['arch-cloud-quay'] = {
   width: 1344,
-  height: 520,
+  height: 540,
   transparent: true,
-  prompt: 'Cut-paper floating Cloud Quay sky-island with chiseled limestone facets, wildflowers, pines, and a sunlit timber sky-pier jutting over the clouds.',
+  prompt: 'Richly populated cut-paper Cloud Quay sky-harbor with terraced stone retaining walls, Ghibli harbormaster cottage, rope bridge, festival bunting, and beacon pier.',
   draw(ctx, W, H) {
-    const topY = H * 0.38;
+    const topY = H * 0.40;
 
-    drawFloatingIslandMass(ctx, W * 0.11, topY + 28, 220, 148, {
+    // Cascading spring waterfall tumbling off the left shoulder of the main quay
+    drawPaperWaterfall(ctx, W * 0.305, topY + 12, 195, 22, {
+      waterLight: '#f4fbfd',
+      waterMid: '#c2e4ef',
+      waterDeep: '#84b8cc',
+    });
+
+    // Satellite left lookout rock connected by a sagging rope footbridge
+    drawFloatingIslandMass(ctx, W * 0.11, topY + 26, 232, 155, {
       rockFill: '#ccb796',
       rockBottom: '#988162',
       rockShadow: '#6d5a43',
@@ -589,8 +773,25 @@ REGISTRY['arch-cloud-quay'] = {
       wildflowers: true,
     });
 
-    drawFloatingIslandMass(ctx, W * 0.48, topY, 820, 265, {
-      rockFill: '#ddc9a7',
+    // Rope footbridge linking lookout rock to main quay meadow
+    ctx.save();
+    ctx.strokeStyle = '#6c4d30';
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.175, topY + 24);
+    ctx.quadraticCurveTo(W * 0.21, topY + 38, W * 0.245, topY + 12);
+    ctx.stroke();
+    ctx.strokeStyle = '#cbb894';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.175, topY + 10);
+    ctx.quadraticCurveTo(W * 0.21, topY + 24, W * 0.245, topY - 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Main sculpted Cloud Quay sky-island mass
+    drawFloatingIslandMass(ctx, W * 0.48, topY, 845, 275, {
+      rockFill: '#dfc9a7',
       rockBottom: '#a78f6d',
       rockShadow: '#786248',
       grassFill: '#729d7a',
@@ -602,20 +803,46 @@ REGISTRY['arch-cloud-quay'] = {
       wildflowers: true,
     });
 
+    // Stepped cut-paper limestone terrace retaining wall on the quay meadow
+    paintCutPaper(
+      ctx,
+      (c) => {
+        c.roundRect(W * 0.30, topY - 14, W * 0.35, 16, 3);
+      },
+      {
+        fill: '#eee1c7',
+        fillBottom: '#cab592',
+        bevelLight: '#fffaf0',
+        inkColor: '#242b30',
+        inkWidth: 1.15,
+        shadowBlur: 7,
+        extraInside: (c) => {
+          c.strokeStyle = 'rgba(36,43,48,0.26)';
+          c.lineWidth = 0.9;
+          for (let x = W * 0.32; x < W * 0.64; x += 26) {
+            c.beginPath();
+            c.moveTo(x, topY - 14);
+            c.lineTo(x, topY + 2);
+            c.stroke();
+          }
+        },
+      },
+    );
+
     // Sunlit timber sky-pier jutting rightwards into the open sky
-    const pierStartX = W * 0.66;
-    const pierEndX = W * 0.91;
+    const pierStartX = W * 0.65;
+    const pierEndX = W * 0.92;
     const pierY = topY - 4;
 
     ctx.save();
-    for (let i = 0; i < 3; i++) {
-      const px = lerp(pierStartX + 32, pierEndX - 30, i / 2);
+    for (let i = 0; i < 4; i++) {
+      const px = lerp(pierStartX + 26, pierEndX - 24, i / 3);
       ctx.strokeStyle = '#6c4f33';
-      ctx.lineWidth = 6.5;
+      ctx.lineWidth = 6.2;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(px, pierY + 12);
-      ctx.lineTo(px - 68, pierY + 84);
+      ctx.lineTo(px - 68, pierY + 86);
       ctx.stroke();
       ctx.strokeStyle = '#1c2429';
       ctx.lineWidth = 1.25;
@@ -639,7 +866,7 @@ REGISTRY['arch-cloud-quay'] = {
         extraInside: (c) => {
           c.strokeStyle = 'rgba(35,27,20,0.42)';
           c.lineWidth = 1.1;
-          for (let x = pierStartX + 18; x < pierEndX; x += 22) {
+          for (let x = pierStartX + 18; x < pierEndX; x += 20) {
             c.beginPath();
             c.moveTo(x, pierY - 6);
             c.lineTo(x, pierY + 12);
@@ -649,10 +876,10 @@ REGISTRY['arch-cloud-quay'] = {
       },
     );
 
-    const posts = [pierStartX + 16, pierStartX + 95, pierStartX + 180, pierStartX + 265, pierEndX - 16];
+    const posts = [pierStartX + 16, pierStartX + 95, pierStartX + 182, pierStartX + 270, pierEndX - 18];
     for (let i = 0; i < posts.length; i++) {
       const px = posts[i];
-      const ph = i === posts.length - 1 ? 46 : 36;
+      const ph = i === posts.length - 1 ? 66 : 38;
       paintCutPaper(
         ctx,
         (c) => {
@@ -669,6 +896,25 @@ REGISTRY['arch-cloud-quay'] = {
       );
     }
 
+    // Glowing harbor beacon lantern hanging from the outermost mooring post
+    const endPostX = posts[posts.length - 1];
+    ctx.save();
+    ctx.strokeStyle = '#382a1e';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(endPostX, pierY - 62);
+    ctx.lineTo(endPostX + 24, pierY - 62);
+    ctx.lineTo(endPostX + 24, pierY - 52);
+    ctx.stroke();
+    ctx.restore();
+    drawPaperHangingOrb(ctx, endPostX + 24, pierY - 54, 6, 10, {
+      glowColor: '#ffd478',
+      glassTint: '#fff2c4',
+      brassColor: '#9c6e38',
+      withPlant: false,
+    });
+
+    // Rope rails + colorful fluttering festival bunting along pier
     ctx.save();
     ctx.strokeStyle = '#dfd0ad';
     ctx.lineWidth = 2.2;
@@ -680,15 +926,40 @@ REGISTRY['arch-cloud-quay'] = {
     }
     ctx.restore();
 
-    drawCutPaperPine(ctx, W * 0.24, topY + 2, 142, 64, {
-      fill: '#3d695e',
-      shadowFill: '#244741',
+    drawPaperBunting(ctx, posts[0], pierY - 34, posts[2], pierY - 34, 15, 7, {
+      colors: ['#c46246', '#e8b658', '#4f8270', '#f5e9ce'],
+      pennantSize: 9,
+    });
+    drawPaperBunting(ctx, posts[2], pierY - 34, posts[4], pierY - 56, 16, 7, {
+      colors: ['#e8b658', '#4f8270', '#c46246', '#f5e9ce'],
+      pennantSize: 9,
+    });
+
+    // Cozy Ghibli harbormaster cottage on the left-center quay meadow (clear of center Field Journal book!)
+    drawPaperCottage(ctx, W * 0.355, topY - 12, 1.08, {
+      wallFill: '#f5e9d2',
+      wallBottom: '#d0bc98',
+      roofFill: '#c46548',
+      roofBottom: '#8c3f2a',
+      chimneySmoke: true,
+    });
+
+    // Stone ruin archway on the left satellite islet
+    drawPaperStoneArch(ctx, W * 0.135, topY + 26, 62, 48, {
+      stoneFill: '#e8dac0',
+      stoneBottom: '#b8a280',
+    });
+
+    // Layered pine & cypress grove framing the left quay shoulder
+    drawCutPaperPine(ctx, W * 0.23, topY + 2, 152, 68, {
+      fill: '#3a665b',
+      shadowFill: '#22443e',
       inkColor: '#16262a',
       tiers: 5,
       seed: 1201,
       lean: 5,
     });
-    drawCutPaperPine(ctx, W * 0.29, topY + 6, 104, 48, {
+    drawCutPaperPine(ctx, W * 0.285, topY + 4, 114, 50, {
       fill: '#4d7c6c',
       shadowFill: '#2e574c',
       inkColor: '#16262a',
@@ -696,7 +967,7 @@ REGISTRY['arch-cloud-quay'] = {
       seed: 1217,
       lean: 3,
     });
-    drawCutPaperPine(ctx, W * 0.11, topY + 28, 96, 46, {
+    drawCutPaperPine(ctx, W * 0.085, topY + 26, 108, 48, {
       fill: '#447064',
       shadowFill: '#284c45',
       inkColor: '#16262a',
@@ -704,37 +975,14 @@ REGISTRY['arch-cloud-quay'] = {
       seed: 1231,
       lean: -4,
     });
-
-    // Small weathered Ghibli terracotta-roofed wind-shrine on the quay meadow
-    paintCutPaper(
-      ctx,
-      (c) => {
-        c.roundRect(W * 0.36, topY - 46, 26, 48, 3);
-      },
-      {
-        fill: '#eadcc3',
-        fillBottom: '#c2ae8c',
-        inkColor: '#242b30',
-        inkWidth: 1.25,
-        shadowBlur: 8,
-      },
-    );
-    paintCutPaper(
-      ctx,
-      (c) => {
-        c.moveTo(W * 0.36 - 10, topY - 44);
-        c.lineTo(W * 0.36 + 13, topY - 62);
-        c.lineTo(W * 0.36 + 36, topY - 44);
-        c.closePath();
-      },
-      {
-        fill: '#c46c4e',
-        fillBottom: '#934832',
-        inkColor: '#242b30',
-        inkWidth: 1.25,
-        shadowBlur: 6,
-      },
-    );
+    drawCutPaperPine(ctx, W * 0.615, topY - 8, 86, 38, {
+      fill: '#4a7a69',
+      shadowFill: '#2d5449',
+      inkColor: '#16262a',
+      tiers: 4,
+      seed: 1249,
+      lean: 4,
+    });
   },
 };
 `;
